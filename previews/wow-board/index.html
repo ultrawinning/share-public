@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>body{margin:0;font:14px -apple-system,system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><script>/* Stand-in for the Claude artifact runtime, so board/wow-board.html runs as a plain web page (bin/board-publish,
    the player 27 Nov 03:36). It answers the board's own calls from data.json, which bin/board-publish rewrites after each
    game save: mcp.callTool / mcp.watchTool for list_characters, get_character_sitrep, get_needs and get_stash, and the db's
-   `steps` (the checklist). Read-only: notes and ticks live on the Claude board, so saving them here fails politely. */
+   `steps` (the checklist) and `route` (levelling ticks, empty unless data.json has route_ticks). Read-only: notes and ticks live on the Claude board, so saving them here fails politely. */
 (() => {
   let data = null, at = 0, pending = null;
   const load = () => {
@@ -38,13 +38,13 @@
         add: readOnly,
         onSnapshot(cb, onErr) {
           return every(() => load().then((d) => {
-            const rows = name === "steps" ? d.steps || [] : [];
+            const rows = name === "steps" ? d.steps || [] : name === "route" ? d.route_ticks || [] : [];
             cb({ metadata: { fromCache: false }, docs: rows.map((r) => ({ id: r.id, data: () => r })) });
           }, (e) => onErr && onErr(asError(e))));
         },
       };
     },
-    doc() { return { update: readOnly }; },
+    doc() { return { update: readOnly, set: readOnly }; },
   };
   window.claude = { use: async (what) => (what === "mcp" ? mcp : what === "db" ? db : null) };
 })();
@@ -325,6 +325,27 @@ ul.qlist li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8p
 .stab th, .stab td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
 .stab th { color: var(--muted); font-weight: 500; font-size: 12px; }
 .tablewrap { overflow-x: auto; }
+/* Per-character sub-tabs (the player 1 Dec 00:58): one panel per area, the chosen one remembered. */
+.subtabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.subtab { flex: none; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 13px; white-space: nowrap; }
+.subtab[aria-selected="true"] { border-color: var(--accent); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.panel[hidden] { display: none; }
+.panel > .card-head { align-items: baseline; }
+.route { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.stop { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: start; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.stop input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+.stop .band { font-family: var(--mono); font-size: 12.5px; color: var(--accent); margin-right: 8px; }
+.stop .zone-n { font-weight: 600; }
+.stop .kv { margin: 4px 0 0; }
+.stop.now { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--panel-2); }
+.stop.mile { border-style: dashed; }
+.stop.done { border-color: var(--q-green); padding: 4px 10px; }
+.stop.done label { color: var(--q-green); text-decoration: line-through; text-decoration-color: var(--line); cursor: pointer; }
+.stop .nowtag { font-size: 11px; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 7px; margin-left: 6px; }
+.rc-orange { color: var(--q-orange); } .rc-yellow { color: var(--q-yellow); } .rc-green { color: var(--q-green); } .rc-grey { color: var(--q-grey); }
+.rline { font-size: 13px; margin: 2px 0; } .rline b { font-weight: 600; margin-right: 6px; }
+.recipe-q { max-width: 360px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 8px; padding: 6px 10px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
@@ -356,27 +377,54 @@ ul.qlist li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8p
     </div>
   </div>
 
-  <!-- Every other section folds, closed by default; the header carries its count. Open ones stay open across visits. -->
-  <div class="secs">
-    <details class="sec" id="sec-steps"><summary><h2>Next steps</h2><span class="prog" id="stepsProg"></span></summary>
-      <div id="steps"><p class="empty">Claude adds the next steps here. Tick them off as you go; Claude sees what you ticked.</p></div></details>
-    <details class="sec" id="sec-upgrades"><summary><h2>Upgrades and enchants</h2><span class="prog" id="upgAge"></span></summary>
-      <div id="upgrades"><p class="empty">The next items and enchants appear once the game data loads.</p></div></details>
-    <details class="sec" id="sec-profs"><summary><h2>Professions</h2><span class="prog" id="profAge"></span></summary>
-      <div id="profs" class="ptiles"><p class="empty">Each profession's next steps, and what is missing for them, appear once the game data loads.</p></div></details>
-    <details class="sec" id="sec-quests"><summary><h2>Quests</h2><span class="prog" id="questCount"></span></summary>
+  <!-- One sub-tab per area of the selected character; the chosen one is remembered across visits. -->
+  <div class="subtabs" id="subtabs" role="tablist" aria-label="Character sections"></div>
+  <div id="panels">
+    <section class="panel" id="p-route" role="tabpanel" aria-labelledby="st-route" hidden>
+      <div class="card-head"><h2>Levelling route</h2><span class="prog" id="routeProg"></span></div>
+      <div id="route"><p class="empty">The levelling route appears once the game data loads.</p></div>
+    </section>
+    <section class="panel" id="p-steps" role="tabpanel" aria-labelledby="st-steps" hidden>
+      <div class="card-head"><h2>Next steps</h2><span class="prog" id="stepsProg"></span></div>
+      <div id="steps"><p class="empty">Claude adds the next steps here. Tick them off as you go; Claude sees what you ticked.</p></div>
+    </section>
+    <section class="panel" id="p-gear" role="tabpanel" aria-labelledby="st-gear" hidden>
+      <div class="card-head"><h2>Gear</h2><span class="prog" id="gearAge"></span></div>
+      <div id="gearTable"><p class="empty">Gear appears once the game data loads.</p></div>
+      <h2>Upgrades and enchants</h2><span class="prog" id="upgAge"></span>
+      <div id="upgrades"><p class="empty">The next items and enchants appear once the game data loads.</p></div>
+    </section>
+    <section class="panel" id="p-recipes" role="tabpanel" aria-labelledby="st-recipes" hidden>
+      <div class="card-head"><h2>Recipes</h2><span class="prog" id="recipeAge"></span></div>
+      <input id="recipeQ" class="recipe-q" type="search" autocomplete="off" placeholder="Filter recipes" aria-label="Filter recipes">
+      <div id="recipes"><p class="empty">Recipes appear once the game data loads.</p></div>
+    </section>
+    <section class="panel" id="p-profs" role="tabpanel" aria-labelledby="st-profs" hidden>
+      <div class="card-head"><h2>Professions</h2><span class="prog" id="profAge"></span></div>
+      <div id="profs" class="ptiles"><p class="empty">Each profession's next steps, and what is missing for them, appear once the game data loads.</p></div>
+    </section>
+    <section class="panel" id="p-quests" role="tabpanel" aria-labelledby="st-quests" hidden>
+      <div class="card-head"><h2>Quests</h2><span class="prog" id="questCount"></span></div>
       <div class="legend"><span><b class="lvl red">L</b> too hard</span><span><b class="lvl orange">L</b> hard</span><span><b class="lvl yellow">L</b> even</span><span><b class="lvl green">L</b> easy</span><span><b class="lvl grey">L</b> grey, little XP</span></div>
-      <div id="quests"><p class="empty">Quests appear once the game data loads.</p></div></details>
-    <details class="sec" id="sec-plan"><summary><h2>Plan</h2><span class="prog" id="planAge"></span></summary>
-      <div id="plan"><p class="empty">The roster plan for this character appears once the game data loads: mail coming to it, what to buy and where to farm.</p></div></details>
-    <details class="sec" id="sec-flights"><summary><h2>Flight paths</h2><span class="prog" id="fpAge"></span></summary>
-      <div id="flights"><p class="empty">Flight paths appear once the game data loads.</p></div></details>
-    <details class="sec" id="sec-extra"><summary><h2>Bags, talents and money</h2><span class="prog" id="extraAge"></span></summary>
-      <div id="extra"><p class="empty">Appears once the game data loads.</p></div></details>
+      <div id="quests"><p class="empty">Quests appear once the game data loads.</p></div>
+    </section>
+    <section class="panel" id="p-plan" role="tabpanel" aria-labelledby="st-plan" hidden>
+      <div class="card-head"><h2>Plan</h2><span class="prog" id="planAge"></span></div>
+      <div id="plan"><p class="empty">The roster plan for this character appears once the game data loads: mail coming to it, what to buy and where to farm.</p></div>
+    </section>
+    <section class="panel" id="p-flights" role="tabpanel" aria-labelledby="st-flights" hidden>
+      <div class="card-head"><h2>Flight paths</h2><span class="prog" id="fpAge"></span></div>
+      <div id="flights"><p class="empty">Flight paths appear once the game data loads.</p></div>
+    </section>
+    <section class="panel" id="p-extra" role="tabpanel" aria-labelledby="st-extra" hidden>
+      <div class="card-head"><h2>Bags, talents and money</h2><span class="prog" id="extraAge"></span></div>
+      <div id="extra"><p class="empty">Appears once the game data loads.</p></div>
+    </section>
   </div>
   </div>
 </div>
 
+<script type="application/json" id="levelRoute">[{"id":"r1","enter":"1","zone":"Elwynn / racial start","mobs":"1–10","priority":"Core","focus":"Goldshire, starting chains","notes":"B: Elwynn; P: primary professions, First Aid, Cooking, Fishing; FP: Stormwind","region":"Eastern Kingdoms","branch":"EK early","travel":"Stormwind FP, tram to Ironforge; pick up early professions."},{"id":"r48","enter":"10","zone":"Capital / class trainer","mobs":"—","priority":"Milestone","focus":"Talents, weapons, class quests","notes":"Train class-specific skills and quests as appropriate. Obtain primary/secondary professions early.","region":"Both","branch":"Milestone","travel":"Combine with nearest city or current travel block."},{"id":"r54","enter":"10 / 20 / 25 / 50","zone":"Stormwind library turn-ins","mobs":"—","priority":"Milestone","focus":"Book collection rewards","notes":"Garion Wendell inside Mage Tower (49.0, 86.4). Rewards at reported levels 10 (neck), 20 (ring), 25 (bow/shield/off-hand); fourth quest level 50, book count uncertain. Mage Study unlock after first book. Check actual quest requirements.","region":"Eastern Kingdoms","branch":"Milestone","travel":"Combine with nearest city or current travel block."},{"id":"r2","enter":"12–13","zone":"Westfall","mobs":"10–16","priority":"Core","focus":"Sentinel Hill, farms, Defias","notes":"B: 2; K: Sleeping Bag start from 14; FP","region":"Eastern Kingdoms","branch":"EK early","travel":"Stay in EK via Stormwind; alternatively take SW–Auberdine boat for Darkshore block."},{"id":"r11","enter":"12–16","zone":"Darkshore I","mobs":"12–15","priority":"Core for NElf; flex for EK","focus":"Auberdine, nearby coastal quests","notes":"FP; B: north Darkshore when safe","region":"Kalimdor","branch":"Kalimdor early","travel":"Stormwind–Auberdine boat; pick up Auberdine FP; substitute for overlapping EK content."},{"id":"r50","enter":"14+","zone":"Southern Barrens","mobs":"—","priority":"Flex / unlock","focus":"Sleeping Bag step 2; book detours","notes":"Burned tower and board (46, 74). Only after Westfall start. Northern Barrens book is a separate detour.","region":"Kalimdor","branch":"Kalimdor early","travel":"Bundle with Booty Bay–Ratchet, bag chain or Thousand Needles branch."},{"id":"r3","enter":"15–17","zone":"Loch Modan","mobs":"12–18","priority":"Core","focus":"Thelsamar, troggs, wildlife","notes":"B: 1 + duplicate Rumi; B: Ironforge en route; FP","region":"Eastern Kingdoms","branch":"EK early","travel":"Stormwind–Ironforge tram; Thelsamar FP; pick up Ironforge book on the way."},{"id":"r49","enter":"15–25","zone":"AH / bank alt","mobs":"—","priority":"Milestone","focus":"Expert secondary skill books","notes":"Buy tradeable books instead of traveling when cheaper; skill 150 to use, confirm tooltip requirements.","region":"Both","branch":"Milestone","travel":"Combine with nearest city or current travel block."},{"id":"r51","enter":"17–25","zone":"Wailing Caverns","mobs":"—","priority":"Flex / dungeon","focus":"Optional library book","notes":"Dungeon/cave reports differ; consult map. Do not go out of your way unless doing the dungeon.","region":"Kalimdor","branch":"Kalimdor early","travel":"Bundle with Barrens travel if doing the dungeon."},{"id":"r4","enter":"18–20","zone":"Redridge I","mobs":"15–19","priority":"Core","focus":"Lakeshire, low-level gnolls and errands","notes":"FP; defer elite fort / harder orcs","region":"Eastern Kingdoms","branch":"EK early","travel":"Lakeshire FP; return only for higher quests if worth it."},{"id":"r12","enter":"19–21","zone":"Darkshore II","mobs":"17–20","priority":"Flex","focus":"Farther coast, ruins and southern chains","notes":"Finish B if missed; avoid high-level outliers","region":"Kalimdor","branch":"Kalimdor early","travel":"Stay if next cluster is efficient; Ashenvale next, or return to Stormwind."},{"id":"r5","enter":"23–24","zone":"Duskwood I","mobs":"19–23","priority":"Core","focus":"Darkshire, early undead and wolves","notes":"FP; start long local chains","region":"Eastern Kingdoms","branch":"EK early","travel":"From Redridge / Stormwind; Darkshire FP."},{"id":"r13","enter":"23–24","zone":"Ashenvale I","mobs":"19–23","priority":"Core if in Kalimdor","focus":"Astranaar, nearby forest quests","notes":"FP; P: Expert Cookbook from Shandrina (Cooking 150)","region":"Kalimdor","branch":"Kalimdor early","travel":"Astranaar FP; cooking book; combine with Stonetalon if pursuing bag."},{"id":"r6","enter":"24–25","zone":"Redridge II","mobs":"21–24","priority":"Flex","focus":"Finish orc and gnoll clusters","notes":"Group elites only if convenient","region":"Eastern Kingdoms","branch":"EK early","travel":"Combine with Duskwood or later Riverglades; avoid a special trip just for elites."},{"id":"r7","enter":"24–26","zone":"Wetlands I","mobs":"20–25","priority":"Core","focus":"Menethil, crocs, raptors, excavation","notes":"B: Goaz; FP; optional Excavation Site dungeon","region":"Eastern Kingdoms","branch":"EK early","travel":"Menethil FP; boat loop Menethil → Southshore → Auberdine → Menethil."},{"id":"r14","enter":"24–26","zone":"Stonetalon","mobs":"20–25","priority":"Flex","focus":"Stonetalon Peak, selected Alliance chains","notes":"FP; B: Fury of the Land; Sleeping Bag steps if already started in Barrens","region":"Kalimdor","branch":"Kalimdor early","travel":"Stonetalon Peak FP; do bag steps after Southern Barrens step."},{"id":"r8","enter":"28–29","zone":"Wetlands II","mobs":"25–28","priority":"Flex","focus":"Higher-level raptors, gnolls and dragonmaw","notes":"Finish only if good XP; Menethil boat access","region":"Eastern Kingdoms","branch":"EK early","travel":"Stay for second pass if you have leveled enough; Menethil–Theramore boat also useful."},{"id":"r9","enter":"28–30","zone":"Duskwood II","mobs":"25–29","priority":"Core / flex","focus":"Raven Hill and advanced undead chains","notes":"B: Crimes Against Anatomy (crypt; caution)","region":"Eastern Kingdoms","branch":"EK early","travel":"Complete advanced chains if nearby; avoid unnecessary return after Wetlands."},{"id":"r15","enter":"28–30","zone":"Ashenvale II","mobs":"25–29","priority":"Flex","focus":"Higher forest / Satyr / eastern quests","notes":"Finish cooking book and head north to Auberdine–Menethil","region":"Kalimdor","branch":"Kalimdor early","travel":"Return via Auberdine–Menethil if moving to EK."},{"id":"r10","enter":"29–31","zone":"Hillsbrad / Southshore","mobs":"26–30","priority":"Core / flex","focus":"Coastal quests, yetis, Dalaran access","notes":"FP; K: Dalaran breadcrumb; Sleeping Bag final if ready","region":"Eastern Kingdoms","branch":"EK early","travel":"Menethil → Southshore loop; Southshore FP; proceed to Arathi."},{"id":"r16","enter":"31–33","zone":"Arathi I","mobs":"29–32","priority":"Core / flex","focus":"Refuge Pointe, low elementals, raptors","notes":"FP; P: Deneb Walker First Aid books if safe; B: eastern Arathi later","region":"Eastern Kingdoms","branch":"Midgame","travel":"Refuge Pointe FP; buy FA books from vendor or AH."},{"id":"r17","enter":"32–35","zone":"Northern STV I","mobs":"30–33","priority":"Core","focus":"Rebel Camp / Nesingwary early hunts","notes":"FP: Booty Bay if feasible; P: Expert Fishing book; do not overextend south","region":"Eastern Kingdoms","branch":"Midgame","travel":"Rebel Camp; unlock Booty Bay if safe. Boat Booty Bay–Ratchet for midgame Kalimdor branch."},{"id":"r18","enter":"33–35","zone":"Thousand Needles","mobs":"30–34","priority":"Flex / one-shot","focus":"Mirage Raceway, all Shimmering Flats kill/collection quests","notes":"B: Geomancy in canyon (separate, group if needed); no Alliance FP in zone","region":"Kalimdor","branch":"Midgame","travel":"Optional Kalimdor branch: Booty Bay–Ratchet, south through Barrens. No Alliance FP in zone."},{"id":"r19","enter":"35–38","zone":"Desolace I","mobs":"30–36","priority":"Flex","focus":"Nijel's Point, centaur choice, wildlife","notes":"FP; B: Demons and You; P: Nat Pagle fish if quest active","region":"Kalimdor","branch":"Midgame","travel":"Nijel's Point FP; ideally visit after Nat Pagle if fishing matters."},{"id":"r20","enter":"35–40","zone":"Dustwallow / Theramore I","mobs":"33–38","priority":"Flex / key unlock","focus":"Theramore, easy marsh quests","notes":"FP; P: Triage and Nat Pagle at lvl 35 + skill 225; B: northern marsh","region":"Kalimdor","branch":"Midgame","travel":"Menethil–Theramore boat; train Artisan FA / Fishing at 35+ and 225. Move before Desolace/STV fish if fishing."},{"id":"r21","enter":"36–38","zone":"Alterac / Hillsbrad II","mobs":"32–36","priority":"Flex","focus":"Dalaran / mountain quests","notes":"B: Defensive Magics; City of Dalaran dungeon if still in range","region":"Eastern Kingdoms","branch":"Midgame","travel":"Southshore FP; combine with Arathi and Dalaran."},{"id":"r22","enter":"37–40","zone":"Arathi II","mobs":"34–38","priority":"Flex","focus":"Trolls, higher elementals, Stromgarde if grouped","notes":"B: A Web of Lies; finish FA purchase if missed","region":"Eastern Kingdoms","branch":"Midgame","travel":"Only return if XP, book or FA purchase justifies it."},{"id":"r23","enter":"38–40","zone":"STV II","mobs":"35–38","priority":"Core","focus":"Mid-zone hunters, trolls, basilisks","notes":"B: Basilisks (group/pet if needed); P: Nat Pagle fish","region":"Eastern Kingdoms","branch":"Midgame","travel":"From northern STV or Booty Bay. Fishing catch after Nat Pagle start."},{"id":"r24","enter":"38–40","zone":"Riverglades I","mobs":"35–39","priority":"Core","focus":"Redridge entrance → southern farms → Farholde Keep","notes":"FP: Farholde; new linear quest chains","region":"Eastern Kingdoms","branch":"Midgame","travel":"Enter from Redridge; unlock Farholde Keep FP. Stay through pass II if leveling into the next band."},{"id":"r25","enter":"39–43","zone":"Badlands","mobs":"35–41","priority":"Flex","focus":"Loch Modan approach, elementals, wildlife","notes":"B: Mummies; no standard Alliance FP in zone","region":"Eastern Kingdoms","branch":"Midgame","travel":"Approach from Loch Modan; no standard Alliance FP noted in earlier guide."},{"id":"r26","enter":"40–42","zone":"Swamp of Sorrows","mobs":"35–40","priority":"Flex","focus":"Eastern coast, easy kill quests","notes":"B: 2 (danger/group); P: Nat Pagle fish; FP: Nethergarde if passing","region":"Eastern Kingdoms","branch":"Midgame","travel":"Combine with STV / Riverglades / Blasted Lands when convenient; Nethergarde FP if passing."},{"id":"r27","enter":"40–43","zone":"Dustwallow II","mobs":"38–41","priority":"Flex","focus":"Higher marsh quests","notes":"Complete remaining profession stops if ready; do not make an extra trip just for mobs","region":"Kalimdor","branch":"Midgame","travel":"Do not cross continents just for the higher marsh quests."},{"id":"r28","enter":"40–43","zone":"Desolace II / Shen'dralas","mobs":"37–42","priority":"Flex","focus":"Chosen centaur clan, Valley of Bones → village","notes":"Choose clan for recipes / rewards; skip elites solo","region":"Kalimdor","branch":"Midgame","travel":"Stay after Desolace I if the next band is efficient; avoid extra crossing."},{"id":"r52","enter":"40","zone":"Riding trainer / capital","mobs":"—","priority":"Milestone","focus":"60% mount","notes":"Human: Eastvale Logging Camp; Paladin/Warlock class mount quest. Reserve gold.","region":"Both","branch":"Milestone","travel":"Combine with nearest city or current travel block."},{"id":"r30","enter":"44–46","zone":"STV III","mobs":"40–44","priority":"Core / flex","focus":"Booty Bay pirates, high-tier hunts","notes":"Finish remaining fish / quest turn-ins before EK departure","region":"Eastern Kingdoms","branch":"Midgame","travel":"Complete before Riverglades II ferry if doing both; avoid an unnecessary EK return."},{"id":"r29","enter":"43–45","zone":"Riverglades II","mobs":"40–44","priority":"Core","focus":"Terral's Watch, Wildplains, Sunnyglade, later ogre/Twilight clusters","notes":"FP; Powderfuse Port ferry; no library book confirmed in current guide","region":"Eastern Kingdoms","branch":"Midgame","travel":"Finish STV III first if doing both; Powderfuse Port ferry to Steamwheedle Port, Tanaris."},{"id":"r31","enter":"45–47","zone":"Tanaris I","mobs":"41–45","priority":"Core","focus":"Gadgetzan, early wastewander & wildlife","notes":"FP; P: Artisan Cooking (35 + Cooking 225); B: coastal Tidesages on later pass","region":"Kalimdor","branch":"Kalimdor finish","travel":"Arrive by Riverglades ferry; Gadgetzan FP. Artisan Cooking at level 35+ / skill 225."},{"id":"r53","enter":"45–50","zone":"Theramore / Nat Pagle return","mobs":"—","priority":"Flex / unlock","focus":"Finish Artisan Fishing","notes":"Return only after all four fish. Bundle with existing Dustwallow quests if possible.","region":"Kalimdor","branch":"Midgame","travel":"Return via existing FPs/boats; don't make a special trip until all four catches are complete."},{"id":"r32","enter":"46–48","zone":"Feralas I","mobs":"42–46","priority":"Core","focus":"Thalanaar / Feathermoon, wildlife","notes":"FPs; P: Nat Pagle fish; B: northern Feralas later","region":"Kalimdor","branch":"Kalimdor finish","travel":"Thalanaar/Feathermoon FPs; Feathermoon ↔ Forgotten Coast ferry."},{"id":"r41","enter":"46–49","zone":"Hinterlands","mobs":"42–47","priority":"Flex","focus":"Aerie Peak, wildlife and troll quests","notes":"FP; B: Venomous Journeys","region":"Eastern Kingdoms","branch":"EK finish","travel":"Aerie Peak FP; begin alternative EK finish block if returning at ~49–52."},{"id":"r33","enter":"49–51","zone":"Tanaris II","mobs":"46–49","priority":"Flex","focus":"Pirates, higher wastewander, late quests","notes":"B: Legends of the Tidesages; Steamwheedle recipes","region":"Kalimdor","branch":"Kalimdor finish","travel":"Finish pirates and book before Un'Goro if possible."},{"id":"r34","enter":"49–51","zone":"Feralas II","mobs":"46–49","priority":"Flex","focus":"Ogres, higher-level wildlife","notes":"B: Liminal and the Arcane; finish coastal/Feathermoon content","region":"Kalimdor","branch":"Kalimdor finish","travel":"Combine with Tanaris before moving to Un'Goro."},{"id":"r42","enter":"49–51","zone":"Searing Gorge","mobs":"45–49","priority":"Core if EK","focus":"Thorium Point, compact quest stacks","notes":"FP; B: A Mind of Metal (group/hard)","region":"Eastern Kingdoms","branch":"EK finish","travel":"Thorium Point FP; continue nearby EK content."},{"id":"r35","enter":"51–53","zone":"Un'Goro","mobs":"48–52","priority":"Core","focus":"Marshal's Refuge, stacked kill/collection quests","notes":"FP; collect crystals and soil while questing","region":"Kalimdor","branch":"Kalimdor finish","travel":"Marshal's Refuge FP; stay for stacked collection objectives."},{"id":"r43","enter":"51–54","zone":"Blasted Lands","mobs":"46–51","priority":"Flex","focus":"Nethergarde, consumable turn-ins","notes":"FP; B: Conjurer's Codex","region":"Eastern Kingdoms","branch":"EK finish","travel":"Nethergarde FP; optional detour, don't delay progression."},{"id":"r36","enter":"53–55","zone":"Felwood I","mobs":"49–53","priority":"Core / flex","focus":"Southern / central quests","notes":"FP; Timbermaw reputation; start relevant chains","region":"Kalimdor","branch":"Kalimdor finish","travel":"Southern/central quests, head north; obtain flight path."},{"id":"r44","enter":"54–57","zone":"Burning Steppes","mobs":"50–55","priority":"Flex","focus":"Morgan's Vigil, Blackrock access","notes":"FP; B: Stonewrought + Magma or Lava? (Blackrock Mountain)","region":"Eastern Kingdoms","branch":"EK finish","travel":"Morgan's Vigil FP; Blackrock Mountain book route."},{"id":"r37","enter":"55–57","zone":"Felwood II","mobs":"52–55","priority":"Flex","focus":"Northern quests and Timbermaw Hold","notes":"B: Northern Kalimdor; make passage safe","region":"Kalimdor","branch":"Kalimdor finish","travel":"Timbermaw Hold; safe passage to Winterspring."},{"id":"r45","enter":"55–57","zone":"WPL I","mobs":"52–55","priority":"Core","focus":"Chillwind Camp, cauldron quests","notes":"FP; B: Undead Potatoes / Necromancy 101 if safe","region":"Eastern Kingdoms","branch":"EK finish","travel":"Chillwind Camp FP; cauldron chains."},{"id":"r38","enter":"56–58","zone":"Winterspring","mobs":"53–57","priority":"Core / flex","focus":"Everlook, wildlife","notes":"FP; B: Ka-Boom!","region":"Kalimdor","branch":"Kalimdor finish","travel":"Everlook FP, via Felwood; skip unnecessary EK return."},{"id":"r39","enter":"56–58","zone":"Azshara","mobs":"49–54","priority":"Flex","focus":"Talrendis Point, selective quests","notes":"FP; B: Everyday Etiquette; skip low-yield travel","region":"Kalimdor","branch":"Kalimdor finish","travel":"Talrendis Point FP; optional low-yield detour."},{"id":"r46","enter":"57–59","zone":"WPL II","mobs":"55–58","priority":"Flex","focus":"Later cauldrons / undead","notes":"Finish nearby chains; don't force elites","region":"Eastern Kingdoms","branch":"EK finish","travel":"Stay for higher chains; move to EPL when efficient."},{"id":"r40","enter":"58–60","zone":"Silithus / Mount Hyjal","mobs":"55–60","priority":"Flex / endgame","focus":"Cenarion Hold / Hyjal hubs","notes":"FPs, relevant endgame chains; Hyjal details provisional","region":"Kalimdor","branch":"Kalimdor finish","travel":"Choose suitable endgame content rather than crossing back and forth."},{"id":"r47","enter":"58–60","zone":"EPL","mobs":"55–59","priority":"Core","focus":"Light's Hope Chapel, dense undead quests","notes":"FP; B: 3; endgame reputation","region":"Eastern Kingdoms","branch":"EK finish","travel":"Light's Hope Chapel FP; endgame reputation."},{"id":"r55","enter":"60","zone":"Capital / endgame","mobs":"—","priority":"Milestone","focus":"Epic riding, attunements, collections","notes":"Check costs and class mount options; finish remaining book pickups and endgame objectives.","region":"Both","branch":"Milestone","travel":"Combine with nearest city or current travel block."}]</script>
 <script>
 const SERVER = "host:wow-companion";
 const REFRESH_MS = 30000;
@@ -384,7 +432,7 @@ const SLOT_ORDER = ["Head", "Neck", "Shoulder", "Back", "Chest", "Shirt", "Wrist
   "Finger 1", "Finger 2", "Trinket 1", "Trinket 2", "Main Hand", "Off Hand", "Ranged"];
 const GAP_SLOTS = new Set(["Head", "Neck", "Shoulder", "Back", "Chest", "Wrist", "Hands", "Waist", "Legs", "Feet", "Main Hand", "Ranged"]);
 
-const S = { chars: [], sel: null, sitreps: {}, sectionErr: {}, steps: [], jots: [], jotScroll: false, mcp: null, db: null,
+const S = { route: [], sub: "route", recipeQ: "", chars: [], sel: null, sitreps: {}, sectionErr: {}, steps: [], jots: [], jotScroll: false, mcp: null, db: null,
   host: "connecting", watched: new Set(), openGroups: {},
   plan: {}, planErr: {}, planFor: null, planStop: null, fetchedAt: {},
   view: "char", stash: null, stashErr: null, stashAt: 0, stashTab: "send", stashQ: "", stashWatch: null };
@@ -617,6 +665,10 @@ async function startDb() {
     const sr = S.sel && S.sitreps[S.sel];  // priorities and profession goals come from the steps
     if (sr) { renderQuests(sr, val(sr.level)); renderProfs(sr); }
   }, (e) => { clearTimeout(slow); document.getElementById("stepsProg").textContent = `steps unavailable (${e.code})`; });
+  S.db.collection("route").onSnapshot((snap) => {
+    S.route = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    renderRoute();
+  }, (e) => { document.getElementById("routeProg").textContent = `ticks unavailable (${e.code})`; });
   S.db.collection("jots").orderBy("at").onSnapshot((snap) => {
     S.jots = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     renderNotes(false);
@@ -684,7 +736,7 @@ function render() {
   document.getElementById("charView").hidden = stash;
   renderTabs();
   if (stash) { watchStash(); renderStash(); return; }
-  renderLive(); renderSteps(); renderNotes(true); watchPlan(); renderPlan();
+  renderLive(); renderSteps(); renderNotes(true); renderSubtabs(); renderRoute(); watchPlan(); renderPlan();
 }
 
 /* ---------- guild bank tab (the player 28 Nov 06:27): send to the bank, who gets what, bags, who has what ---------- */
@@ -823,6 +875,8 @@ function renderLive() {
 
   renderQuests(sr, L);
   renderGear(sr);
+  renderRecipes(sr);
+  renderRoute();
   renderProfs(sr);
   renderFlights(sr);
   renderExtra(sr);
@@ -941,6 +995,7 @@ function renderGear(sr) {
     + (avg ? `<small>Average item level <span class="num">${avg}</span></small>` : "") + (empty ? `<small class="gap">${empty} empty slot${empty === 1 ? "" : "s"}</small>` : "")
     + `<small>Hover or tap an item for its tooltip</small></div>`
     + `<div class="side r">${DOLL_RIGHT.map(slot).join("")}</div><div class="weapons">${DOLL_LOW.map(slot).join("")}</div></div>`;
+  document.getElementById("gearTable").innerHTML = gearTableHtml(gear, avg);
   document.getElementById("upgrades").innerHTML = upgradesHtml(sr);
   const best = sr.upgrades && (sr.upgrades.next || [])[0];
   document.getElementById("upgAge").textContent = best ? `best: ${best.slot} +${best.gain}` : "";
@@ -1013,6 +1068,96 @@ function renderExtra(sr) {
   el.innerHTML = parts.join("");
 }
 
+/* ---------- sub-tabs, levelling route, gear table, recipes (the player 1 Dec 00:58) ---------- */
+const SUBS = [["route", "Levelling"], ["steps", "Next steps"], ["gear", "Gear"], ["recipes", "Recipes"], ["profs", "Professions"],
+  ["quests", "Quests"], ["plan", "Plan"], ["flights", "Flights"], ["extra", "Bags, talents and money"]];
+const ROUTE = JSON.parse(document.getElementById("levelRoute").textContent);
+
+function renderSubtabs() {
+  document.getElementById("subtabs").innerHTML = SUBS.map(([id, label]) =>
+    `<button type="button" class="subtab" role="tab" id="st-${id}" aria-controls="p-${id}" aria-selected="${id === S.sub}" tabindex="${id === S.sub ? 0 : -1}" data-sub="${id}">${esc(label)}</button>`).join("");
+  SUBS.forEach(([id]) => { document.getElementById(`p-${id}`).hidden = id !== S.sub; });
+  document.querySelectorAll(".subtab").forEach((b, i, all) => {
+    b.onclick = () => selectSub(b.dataset.sub);
+    b.onkeydown = (e) => {
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: all.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      selectSub(all[(to + all.length) % all.length].dataset.sub, true);
+    };
+  });
+}
+function selectSub(id, focus) {
+  S.sub = id;
+  store.set("wowboard.sub", id);
+  renderSubtabs();
+  if (focus) document.getElementById(`st-${id}`).focus();
+}
+
+// A stop's band: "12–13", "14+", "40" are ranges; "10 / 20 / 25 / 50" (or priority Milestone) lists milestone levels.
+function stopBand(st) {
+  const nums = (String(st.enter).match(/\d+/g) || []).map(Number);
+  const mile = st.priority === "Milestone" || String(st.enter).includes("/");
+  const lo = nums[0] ?? 0, hi = String(st.enter).includes("+") ? 60 : nums.length > 1 && !mile ? nums[1] : lo;
+  return { nums, mile, lo, hi };
+}
+const stopNow = (st, L) => { const b = stopBand(st); return L != null && (b.mile ? b.nums.includes(L) : L >= b.lo && L <= b.hi); };
+
+function renderRoute() {
+  const el = document.getElementById("route"), prog = document.getElementById("routeProg");
+  if (!S.sel) return;
+  const sr = S.sitreps[S.sel], L = sr ? val(sr.level) : null;
+  const ticks = Object.fromEntries(S.route.filter((r) => r.char === S.sel && r.done).map((r) => [r.stop, r]));
+  const doneN = ROUTE.filter((st) => ticks[st.id]).length;
+  prog.textContent = `${doneN}/${ROUTE.length} done` + (L != null ? ` · ${S.sel} is level ${L}` : "");
+  prog.className = "prog" + (doneN === ROUTE.length ? " done" : "");
+  const dis = S.db ? "" : " disabled";
+  el.innerHTML = `<ol class="route">` + ROUTE.map((st) => {
+    const b = stopBand(st), done = !!ticks[st.id], now = !done && stopNow(st, L);
+    const box = `<input type="checkbox" id="rt-${esc(st.id)}" data-id="${esc(st.id)}" ${done ? "checked" : ""}${dis} aria-label="Done: ${esc(st.zone)}">`;
+    if (done) return `<li class="stop done">${box}<label for="rt-${esc(st.id)}"><span class="num">${esc(st.enter)}</span> ${esc(st.zone)}</label></li>`;
+    const kv = [["Mob levels", st.mobs], ["Focus", st.focus], ["Travel", st.travel], ["Notes", st.notes]].filter(([, v]) => v && v !== "—");
+    return `<li class="stop ${now ? "now" : ""} ${b.mile ? "mile" : ""}">${box}<div><label for="rt-${esc(st.id)}"><span class="band">${b.mile ? "Milestone " : "L"}${esc(st.enter)}</span><span class="zone-n">${esc(st.zone)}</span>${now ? `<span class="nowtag">${b.mile ? "milestone now" : "you are here"}</span>` : ""}</label>`
+      + `<dl class="kv">${kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div></li>`;
+  }).join("") + `</ol>`;
+  el.querySelectorAll("input[type=checkbox]").forEach((c) => c.onchange = () => toggleRoute(c.dataset.id, c.checked));
+}
+async function toggleRoute(stop, done) {
+  const char = S.sel;
+  try { await S.db.doc(`route/${char}__${stop}`).set({ char, stop, done, doneAt: done ? new Date().toISOString() : null }); }
+  catch (e) { document.getElementById("routeProg").textContent = `couldn't save that tick (${(e && e.code) || "error"}); try again`; renderRoute(); }
+}
+
+function gearTableHtml(gear, avg) {
+  const rank = (g) => { const i = SLOT_ORDER.indexOf(g.slot); return i < 0 ? 99 : i; };
+  const rows = gear.slice().sort((a, b) => rank(a) - rank(b));
+  if (!rows.length) return `<p class="empty">Nothing equipped in the last save.</p>`;
+  return `<div class="tablewrap"><table class="stab"><thead><tr><th>Slot</th><th>Item</th><th>Item level</th><th>Needs level</th></tr></thead><tbody>${rows.map((g) => {
+    const q = Number.isInteger(g.quality) && g.quality >= 0 && g.quality <= 5 ? g.quality : 1;
+    return `<tr class="iq${q}"><td>${esc(g.slot)}</td><td style="color:var(--iq)">${esc(g.name)}</td><td class="num">${Number.isFinite(g.ilvl) ? g.ilvl : "—"}</td><td class="num">${g.min_level ? esc(g.min_level) : "—"}</td></tr>`;
+  }).join("")}</tbody></table></div><p class="small muted">Average item level of equipped items: <b class="num">${avg ?? "—"}</b>. Shirt, tabard and empty slots are not counted.</p>`;
+}
+
+const RECIPE_COLOURS = [["optimal", "orange", "Orange"], ["medium", "yellow", "Yellow"], ["easy", "green", "Green"], ["trivial", "grey", "Grey"]];
+function renderRecipes(sr) {
+  const el = document.getElementById("recipes"), age = document.getElementById("recipeAge");
+  const rec = sr.recipes && sr.recipes.value;
+  if (!rec) { age.textContent = ""; el.innerHTML = `<p class="empty">No recipes recorded: open each profession window in game, then /reload.</p>`; return; }
+  age.textContent = `as of ${ago(sr.recipes.captured_at)}`;
+  const ranks = Object.fromEntries((val(sr.professions) || []).map((p) => [p.name, p]));
+  const q = S.recipeQ.trim().toLowerCase();
+  const out = Object.keys(rec).sort().map((prof) => {
+    const all = rec[prof], list = q ? all.filter((r) => r.name.toLowerCase().includes(q)) : all;
+    if (!list.length) return "";
+    const rk = ranks[prof], by = (c) => list.filter((r) => r.colour === c);
+    return `<div class="ptile"><div class="ph"><b>${profImg(prof)}${esc(prof)}</b><span class="num">${rk ? `${esc(rk.rank)}/${esc(rk.max)} · ` : ""}${all.length} known</span></div>`
+      + `<span class="chips">${RECIPE_COLOURS.map(([c, k, label]) => `<span class="chip rc-${k}">${label} <span class="num">${all.filter((r) => r.colour === c).length}</span></span>`).join("")}</span>`
+      + RECIPE_COLOURS.map(([c, k, label]) => by(c).length ? `<p class="rline"><b class="rc-${k}">${label} (${by(c).length})</b>${by(c).map((r) => esc(r.name)).join(", ")}</p>` : "").join("")
+      + (list.some((r) => !RECIPE_COLOURS.some(([c]) => c === r.colour)) ? `<p class="rline"><b>Other</b>${list.filter((r) => !RECIPE_COLOURS.some(([c]) => c === r.colour)).map((r) => esc(r.name)).join(", ")}</p>` : "") + `</div>`;
+  }).join("");
+  el.innerHTML = out ? `<div class="ptiles">${out}</div>` : `<p class="empty">No recipe matches "${esc(S.recipeQ)}".</p>`;
+}
+
 function renderSteps() {
   const el = document.getElementById("steps");
   const prog = document.getElementById("stepsProg");
@@ -1067,15 +1212,14 @@ function renderNotes(force) {
 document.getElementById("jotForm").addEventListener("submit", addJot);
 setInterval(() => { if (S.host === "live") setHost("live"); }, 30000);
 
-document.querySelectorAll("details.sec").forEach((d) => {
-  if (store.get(`wowboard.open.${d.id}`) === "1") d.open = true;
-  d.addEventListener("toggle", () => store.set(`wowboard.open.${d.id}`, d.open ? "1" : "0"));
-});
 S.sel = store.get("wowboard.sel");
 S.view = store.get("wowboard.view") === "stash" ? "stash" : "char";
 S.stashTab = ["send", "get", "bags", "has"].includes(store.get("wowboard.stashTab")) ? store.get("wowboard.stashTab") : "send";
 document.getElementById("stash").hidden = S.view !== "stash";
 document.getElementById("charView").hidden = S.view === "stash";
+S.sub = SUBS.some((t) => t[0] === store.get("wowboard.sub")) ? store.get("wowboard.sub") : "route";
+document.getElementById("recipeQ").addEventListener("input", (e) => { S.recipeQ = e.target.value; const sr = S.sel && S.sitreps[S.sel]; if (sr) renderRecipes(sr); });
+renderSubtabs();
 startLive();
 startDb();
 </script>
