@@ -89,7 +89,7 @@
 
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 14px; line-height: 1.45; }
-.wrap { max-width: 1240px; margin: 0 auto; padding-block: 16px 40px;
+.wrap { max-width: 1472px; margin: 0 auto; padding-block: 16px 40px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   display: grid; gap: 16px; }
 button, input, textarea { font: inherit; color: inherit; }
@@ -126,6 +126,17 @@ h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: v
 .strip .tab > :not(.ava) { grid-column: 2; min-width: 0; }
 .strip .tab .money { font-size: 12px; gap: 6px; }
 .strip .tab .meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+/* the player 2 Dec 05:02: the characters sit in a left column that stays in view; a top row again on narrow screens. */
+.layout { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 16px; align-items: start; }
+.layout > .main { display: grid; gap: 16px; min-width: 0; }
+.layout > .strip { flex-direction: column; overflow-x: visible; overflow-y: auto; scroll-snap-type: y proximity; padding-bottom: 0;
+  position: sticky; top: env(safe-area-inset-top, 0px); max-height: 100vh; }
+.layout > .strip .tab { flex: 0 0 auto; }
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .layout > .strip { flex-direction: row; overflow-x: auto; overflow-y: visible; scroll-snap-type: x proximity; position: static; max-height: none; padding-bottom: 6px; }
+  .layout > .strip .tab { flex: 0 0 216px; }
+}
 /* Hero: two cards side by side, stacked on narrow screens. */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; align-items: start; }
 @media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); } }
@@ -355,8 +366,10 @@ ul.qlist li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8p
     <h2>Characters</h2>
     <div class="status" id="status"><span class="dot"></span><span>Connecting to the game data…</span></div>
   </div>
-  <!-- the player 25 Nov 06:53: one strip of every character, scrolling left to right. -->
-  <div class="strip" id="tabs" role="tablist" aria-label="Characters"></div>
+  <!-- the player 25 Nov 06:53: one strip of every character. the player 2 Dec 05:02: a left column, not a top row. -->
+  <div class="layout">
+  <div class="strip" id="tabs" role="tablist" aria-label="Characters" aria-orientation="vertical"></div>
+  <div class="main">
   <div class="banner" id="banner" hidden></div>
 
   <section class="stash" id="stash" hidden aria-label="Guild bank"></section>
@@ -425,6 +438,8 @@ ul.qlist li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8p
       <div class="card-head"><h2>Bags, talents and money</h2><span class="prog" id="extraAge"></span></div>
       <div id="extra"><p class="empty">Appears once the game data loads.</p></div>
     </section>
+  </div>
+  </div>
   </div>
   </div>
 </div>
