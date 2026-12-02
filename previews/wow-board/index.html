@@ -1292,6 +1292,17 @@ const ROUTE_ZONE = { "Elwynn / racial start": ["Elwynn Forest", "Dun Morogh", "T
   "Dustwallow / Theramore": ["Dustwallow Marsh"], "Dustwallow": ["Dustwallow Marsh"], "Alterac / Hillsbrad": ["Alterac Mountains", "Hillsbrad Foothills"],
   "Hinterlands": ["The Hinterlands"], "Un'Goro": ["Un'Goro Crater"], "WPL": ["Western Plaguelands"], "EPL": ["Eastern Plaguelands"],
   "Silithus / Mount Hyjal": ["Silithus", "Mount Hyjal"] };
+/* the player 2 Dec 17:29: "Latest entry" per zone, the last level before its lowest mobs go grey (no XP), and when all of them do.
+   greyLevel() above is the Classic grey rule (warcraft.wiki.gg Mob experience); a mob at or below it gives no XP. Forever may colour levels on screen differently (ThreatPlates #764). */
+function greysAt(mob) { for (let L = 1; L <= 60; L++) if (greyLevel(L) >= mob) return L; return null; }
+function latestEntry(st, L) {
+  const nums = (String(st.mobs).match(/\d+/g) || []).map(Number);
+  if (!nums.length) return null;
+  const lo = Math.min(...nums), hi = Math.max(...nums), a = greysAt(lo), b = greysAt(hi);
+  if (!a) return null;
+  return `Level ${a - 1} (its level-${lo} mobs go grey at ${a}${b ? `, all of them at ${b}` : ""})` + (L != null && L >= a ? " · past it now" : "");
+}
+
 function autoTick(st, sr, L) {
   if (L == null) return null;
   if (st.id === "r48" && L >= 10) return "level 10 reached";
@@ -1318,7 +1329,7 @@ function renderRoute() {
     const b = stopBand(st), why = auto[st.id], done = !!ticks[st.id] || !!why, now = !done && stopNow(st, L);
     const box = `<input type="checkbox" id="rt-${esc(st.id)}" data-id="${esc(st.id)}" ${done ? "checked" : ""}${why ? " disabled" : dis} aria-label="Done: ${esc(st.zone)}">`;
     if (done) return `<li class="stop done">${box}<label for="rt-${esc(st.id)}"><span class="num">${esc(st.enter)}</span> ${esc(st.zone)}${why ? ` <span class="armark" title="${esc(why)}">auto</span>` : ""}</label></li>`;
-    const kv = [["Mob levels", st.mobs], ["Focus", st.focus], ["Travel", st.travel], ["Notes", st.notes]].filter(([, v]) => v && v !== "—");
+    const kv = [["Mob levels", st.mobs], ["Latest entry", latestEntry(st, L)], ["Focus", st.focus], ["Travel", st.travel], ["Notes", st.notes]].filter(([, v]) => v && v !== "—");
     return `<li class="stop ${now ? "now" : ""} ${b.mile ? "mile" : ""}">${box}<div><label for="rt-${esc(st.id)}"><span class="band">${b.mile ? "Milestone " : "L"}${esc(st.enter)}</span><span class="zone-n">${esc(st.zone)}</span>${now ? `<span class="nowtag">${b.mile ? "milestone now" : "you are here"}</span>` : ""}</label>`
       + `<dl class="kv">${kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div></li>`;
   }).join("") + `</ol>`;
