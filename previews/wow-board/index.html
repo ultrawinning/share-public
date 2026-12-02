@@ -1283,19 +1283,41 @@ function stopBand(st) {
 }
 const stopNow = (st, L) => { const b = stopBand(st); return L != null && (b.mile ? b.nums.includes(L) : L >= b.lo && L <= b.hi); };
 
+/* the player 2 Dec 11:59: "update the levelling route and check the relevant boxes". Ticked from the saves: a zone stop once the
+   character is past its top mob level and has 3+ quests done there (turn-in zone, state/zone-quests.json); the level-10
+   trainer milestone at 10, the endgame one at 60. Manual ticks still count; an auto tick says why and cannot be unticked. */
+const ROUTE_ZONE = { "Elwynn / racial start": ["Elwynn Forest", "Dun Morogh", "Teldrassil"], "Southern Barrens": ["The Barrens"],
+  "Redridge": ["Redridge Mountains"], "Stonetalon": ["Stonetalon Mountains"], "Hillsbrad / Southshore": ["Hillsbrad Foothills"],
+  "Arathi": ["Arathi Highlands"], "Northern STV": ["Stranglethorn Vale"], "STV": ["Stranglethorn Vale"], "Desolace II / Shen'dralas": ["Desolace"],
+  "Dustwallow / Theramore": ["Dustwallow Marsh"], "Dustwallow": ["Dustwallow Marsh"], "Alterac / Hillsbrad": ["Alterac Mountains", "Hillsbrad Foothills"],
+  "Hinterlands": ["The Hinterlands"], "Un'Goro": ["Un'Goro Crater"], "WPL": ["Western Plaguelands"], "EPL": ["Eastern Plaguelands"],
+  "Silithus / Mount Hyjal": ["Silithus", "Mount Hyjal"] };
+function autoTick(st, sr, L) {
+  if (L == null) return null;
+  if (st.id === "r48" && L >= 10) return "level 10 reached";
+  if (st.id === "r55" && L >= 60) return "level 60 reached";
+  const max = Number((String(st.mobs).match(/(\d+)\D*$/) || [])[1]);
+  if (!max || L <= max) return null;
+  const base = st.zone.replace(/ (I|II|III)$/, "");
+  const zq = val(sr && sr.zone_quests) || {};
+  const n = (ROUTE_ZONE[base] || [base]).reduce((a, z) => a + (zq[z] || 0), 0);
+  return n >= 3 ? `${n} quests done there; level ${L} is past its level-${max} mobs` : null;
+}
+
 function renderRoute() {
   const el = document.getElementById("route"), prog = document.getElementById("routeProg");
   if (!S.sel) return;
   const sr = S.sitreps[S.sel], L = sr ? val(sr.level) : null;
   const ticks = Object.fromEntries(S.route.filter((r) => r.char === S.sel && r.done).map((r) => [r.stop, r]));
-  const doneN = ROUTE.filter((st) => ticks[st.id]).length;
+  const auto = Object.fromEntries(ROUTE.map((st) => [st.id, ticks[st.id] ? null : autoTick(st, sr, L)]).filter(([, v]) => v));
+  const doneN = ROUTE.filter((st) => ticks[st.id] || auto[st.id]).length;
   prog.textContent = `${doneN}/${ROUTE.length} done` + (L != null ? ` · ${S.sel} is level ${L}` : "");
   prog.className = "prog" + (doneN === ROUTE.length ? " done" : "");
   const dis = S.db ? "" : " disabled";
   el.innerHTML = `<ol class="route">` + ROUTE.map((st) => {
-    const b = stopBand(st), done = !!ticks[st.id], now = !done && stopNow(st, L);
-    const box = `<input type="checkbox" id="rt-${esc(st.id)}" data-id="${esc(st.id)}" ${done ? "checked" : ""}${dis} aria-label="Done: ${esc(st.zone)}">`;
-    if (done) return `<li class="stop done">${box}<label for="rt-${esc(st.id)}"><span class="num">${esc(st.enter)}</span> ${esc(st.zone)}</label></li>`;
+    const b = stopBand(st), why = auto[st.id], done = !!ticks[st.id] || !!why, now = !done && stopNow(st, L);
+    const box = `<input type="checkbox" id="rt-${esc(st.id)}" data-id="${esc(st.id)}" ${done ? "checked" : ""}${why ? " disabled" : dis} aria-label="Done: ${esc(st.zone)}">`;
+    if (done) return `<li class="stop done">${box}<label for="rt-${esc(st.id)}"><span class="num">${esc(st.enter)}</span> ${esc(st.zone)}${why ? ` <span class="armark" title="${esc(why)}">auto</span>` : ""}</label></li>`;
     const kv = [["Mob levels", st.mobs], ["Focus", st.focus], ["Travel", st.travel], ["Notes", st.notes]].filter(([, v]) => v && v !== "—");
     return `<li class="stop ${now ? "now" : ""} ${b.mile ? "mile" : ""}">${box}<div><label for="rt-${esc(st.id)}"><span class="band">${b.mile ? "Milestone " : "L"}${esc(st.enter)}</span><span class="zone-n">${esc(st.zone)}</span>${now ? `<span class="nowtag">${b.mile ? "milestone now" : "you are here"}</span>` : ""}</label>`
       + `<dl class="kv">${kv.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div></li>`;
