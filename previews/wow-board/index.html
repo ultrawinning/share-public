@@ -297,6 +297,19 @@ ul.qlist li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8p
 .doll .core img { width: 72px; height: 72px; border-radius: 12px; border: 2px solid var(--line); }
 .doll .core img.avatar { width: auto; height: auto; max-width: 100%; max-height: 360px; border: 0; border-radius: 10px; }
 .doll .core b { font-family: var(--display); font-size: 17px; }
+/* the player 2 Dec 06:42: the official Forever armory's 3D render on its race background (bin/armory), the screenshot as fallback. */
+.render { position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 420px; border-radius: 10px; overflow: hidden;
+  background: var(--panel) center / cover no-repeat; }
+.render img.fg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transform: scale(1.25); transform-origin: 50% 40%; }
+.render img.avatar { display: none; }
+.render.broken { aspect-ratio: auto; background: none !important; }
+.render.broken img.fg { display: none; }
+.render.broken img.avatar { display: block; position: static; margin: 0 auto; }
+.astats { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; margin-top: 8px; }
+.astats div { background: var(--panel-2); border-radius: 8px; padding: 5px 8px; display: grid; }
+.astats small { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.astats b { font-family: var(--mono); font-size: 15px; }
+.armark { font-size: 10.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 5px; margin-left: 4px; }
 .doll .core small { color: var(--muted); font-size: 12px; }
 .doll .core small.gap { color: var(--q-orange); font-weight: 600; }
 .fpc { display: grid; gap: 4px; }
@@ -751,7 +764,7 @@ function renderTabs() {
     return `<button type="button" class="tab" role="tab" id="tab-${esc(n)}" aria-selected="${n === S.sel && S.view === "char"}" data-name="${esc(n)}">${ava}
       <span class="ctop"><b>${esc(n)}</b><span class="num">${lvl != null ? "L" + esc(lvl) : ""}</span><span class="muted small">${esc((sr && sr.class) || c.class || "")}</span></span>
       <span class="mini" aria-hidden="true"><span style="width:${xp ? Math.min(100, xp.current / xp.max * 100) : 0}%"></span></span>
-      <span class="meta"><span class="money">${money ? coins(money.copper) : ""}</span>${sr && sr.snapshot_captured_at !== "unknown" ? `<span style="color:${ageColour((Date.now() - Date.parse(sr.snapshot_captured_at)) / 86400000)}" title="${esc(ago(sr.snapshot_captured_at))}">${esc(shortAge(sr.snapshot_captured_at))}</span>` : ""}</span>
+      <span class="meta"><span class="money">${money ? coins(money.copper) : ""}</span>${sr && lastSeen(sr).at ? `<span style="color:${ageColour((Date.now() - Date.parse(lastSeen(sr).at)) / 86400000)}" title="${esc(ago(lastSeen(sr).at))}${lastSeen(sr).armory ? " (armory)" : ""}">${esc(shortAge(lastSeen(sr).at))}</span>` : ""}</span>
     </button>`;
   }).join("") + stashTabHtml();
   document.getElementById("tabs").insertAdjacentHTML("afterbegin", todayTabHtml());
@@ -830,13 +843,13 @@ function renderToday() {
     const n = c.name, sr = S.sitreps[n];
     const lvl = val(sr && sr.level) ?? c.level;
     const xp = sr && val(sr.xp), loc = sr && val(sr.location);
-    const at = sr && sr.snapshot_captured_at !== "unknown" ? sr.snapshot_captured_at : null;
+    const seen = lastSeen(sr), at = seen.at;
     const rested = xp && typeof xp.rested === "number" && xp.max ? xp.rested : null;
     const next = S.steps.find((s) => s.char === n && !s.done);
     const place = loc ? [loc.subzone, loc.zone].filter((v) => v && v !== "unknown").join(", ") : "";
     const days = at ? (Date.now() - Date.parse(at)) / 86400000 : 10;
     return `<tr style="--age:${ageColour(days)}"><td><button type="button" class="linkbtn" data-go="${esc(n)}"><b>${esc(n)}</b></button><br><span class="muted small">L${esc(lvl ?? "?")} ${esc((sr && sr.class) || c.class || "")}</span></td>
-      <td>${at ? `<span class="age" title="${esc(new Date(at).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}">${esc(shortAge(at))}</span>` : `<span class="age">never</span>`}</td>
+      <td>${at ? `<span class="age" title="${esc((seen.armory ? "Armory logout (newer than our save): " : "Saved: ") + new Date(at).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}">${esc(shortAge(at))}</span>${seen.armory ? `<span class="armark" title="Seen by the Blizzard armory, not our addon">armory</span>` : ""}` : `<span class="age">never</span>`}</td>
       <td>${rested != null ? `<span class="num">${esc(rested.toLocaleString())}</span><br><span class="muted small">${rested >= 1.5 * xp.max ? "full: 1.5 levels" : `${Math.round(rested / xp.max * 100)}% of a level`}</span>` : "—"}</td>
       <td>${place ? esc(place) : "—"}</td>
       <td>${next ? esc(next.text) + (next.detail ? `<br><span class="muted small">${esc(next.detail)}</span>` : "") : `<span class="muted">No open step</span>`}</td></tr>`;
@@ -987,6 +1000,8 @@ function renderLive() {
       ${dm ? `<span class="muted">Darkmoon: <span class="num">${esc(dm.tickets)}</span> tickets, rep <span class="num">${fmt(dm.reputation)}</span></span>` : ""}
     </div>
     ${(val(sr.professions) || []).length ? `<span class="chips">${val(sr.professions).map((p) => `<span class="chip">${profImg(p.name)}${esc(p.name)} <span class="num">${esc(p.rank)}/${esc(p.max)}</span></span>`).join("")}</span>` : ""}
+    ${armoryStats(val(sr.armory))}
+    ${armoryLine(sr)}
     ${updatedLine(sr)}`;
 
   renderQuests(sr, L);
@@ -1057,6 +1072,28 @@ function renderQuests(sr, L) {
 function sinceText(copper) { const g = Math.floor(copper / 10000), s = Math.floor(copper / 100) % 100; return g ? `${g}g ${s}s` : `${s}s`; }
 
 const ICON_RE = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+const ARMORY_RE = /^https:\/\/render\.worldofwarcraft\.com\/[\w\-./]+$/;  // Blizzard's image server (bin/armory)
+/* When a character was last in game: our addon's save, or the armory's logout time when that is newer (a login on another
+   computer, without the addon). 2 minutes of slack: the armory stamps the logout a few seconds after our save. */
+function lastSeen(sr) {
+  const a = sr && sr.snapshot_captured_at && sr.snapshot_captured_at !== "unknown" ? sr.snapshot_captured_at : null;
+  const arm = sr && val(sr.armory), b = arm && arm.seen;
+  return b && (!a || Date.parse(b) > Date.parse(a) + 120000) ? { at: b, armory: true } : { at: a, armory: false };
+}
+const STAT_LABEL = { health: "Health", mana: "Mana", rage: "Rage", energy: "Energy", strength: "Strength", agility: "Agility", stamina: "Stamina",
+  intellect: "Intellect", spirit: "Spirit", "critical-strike": "Crit", "attack-power": "Attack power", "spell-power": "Spell power", armor: "Armor" };
+function armoryLine(sr) {
+  const arm = val(sr.armory);
+  if (!arm) return "";
+  const seen = lastSeen(sr);
+  return `<p class="small muted">Blizzard armory: last logout ${esc(ago(arm.seen))}${seen.armory ? " <b>(newer than our last save: played on another computer?)</b>" : ""}${
+    /^https:\/\/worldofwarcraft\.blizzard\.com\//.test(arm.url || "") ? ` · <a href="${esc(arm.url)}" target="_blank" rel="noopener">open on the armory</a>` : ""}</p>`;
+}
+
+function armoryStats(arm) {
+  const rows = ((arm && arm.stats) || []).filter((s) => STAT_LABEL[s.slug] && Number.isFinite(s.value));
+  return rows.length ? `<div class="astats">${rows.map((s) => `<div><small>${esc(STAT_LABEL[s.slug])}</small><b>${esc(s.slug === "critical-strike" ? s.value.toFixed(1) + "%" : Math.round(s.value).toLocaleString())}</b></div>`).join("")}</div>` : "";
+}
 // Profession icons (Wowhead icon names), published next to the page as icons/<name>.jpg from board/icons/.
 const PROF_ICON = { Alchemy: "trade_alchemy", Blacksmithing: "trade_blacksmithing", Enchanting: "trade_engraving", Engineering: "trade_engineering",
   Herbalism: "trade_herbalism", Leatherworking: "trade_leatherworking", Mining: "trade_mining", Skinning: "inv_misc_pelt_wolf_01",
@@ -1095,18 +1132,26 @@ function renderGear(sr) {
   const el = document.getElementById("gear");
   if (!gear) { el.innerHTML = `<p class="empty">Gear unknown in the last save.</p>`; return; }
   const bySlot = Object.fromEntries(gear.map((g) => [g.slot, g]));
+  const arm = val(sr.armory);
   const slot = (s) => {
     const g = bySlot[s];
     if (!g) return `<div class="dslot empty"><span class="gicon" title="${esc(s)}: empty">${esc(s)}</span></div>`;
     const q = Number.isInteger(g.quality) && g.quality >= 0 && g.quality <= 5 ? g.quality : 1;
-    const img = ICON_RE.test(g.icon || "") ? `<img src="${g.icon}" alt="" width="44" height="44">` : `<span>${esc(s)}</span>`;
+    const a = arm && arm.gear && arm.gear[s];
+    const img = ICON_RE.test(g.icon || "") ? `<img src="${g.icon}" alt="" width="44" height="44">`
+      : a && a.name === g.name && ARMORY_RE.test(a.icon || "") ? `<img src="${esc(a.icon)}" alt="" width="44" height="44" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span hidden>${esc(s)}</span>`
+      : `<span>${esc(s)}</span>`;
     return `<div class="dslot iq${q}"><button type="button" class="gicon" aria-label="${esc(s)}: ${esc(g.name)}" aria-expanded="false">${img}</button>${tipHtml(g, q)}</div>`;
   };
   const worn = gear.filter((g) => Number.isFinite(g.ilvl) && !["Shirt", "Tabard"].includes(g.slot));
   const avg = worn.length ? Math.round(worn.reduce((a, g) => a + g.ilvl, 0) / worn.length) : null;
   const empty = [...DOLL_LEFT, ...DOLL_RIGHT, ...DOLL_LOW].filter((s) => !bySlot[s] && GAP_SLOTS.has(s)).length;
-  const face = AVATARS.has(sr.character) ? `<img class="avatar" src="avatars/${esc(sr.character.toLowerCase())}.jpg" alt="${esc(sr.character)}">`
+  const shot = AVATARS.has(sr.character) ? `<img class="avatar" src="avatars/${esc(sr.character.toLowerCase())}.jpg" alt="${esc(sr.character)}">`
     : ICON_RE.test(sr.class_icon || "") ? `<img src="${sr.class_icon}" alt="">` : "";
+  const r = arm && arm.render;
+  const face = r && ARMORY_RE.test(r.fg || "") && ARMORY_RE.test(r.bg || "")
+    ? `<div class="render" style="background-image:url('${esc(r.bg)}')"><img class="fg" src="${esc(r.fg)}" alt="${esc(sr.character)}" onerror="this.parentNode.classList.add('broken')">${shot}</div>`
+    : shot;
   el.innerHTML = `<div class="doll"><div class="side l">${DOLL_LEFT.map(slot).join("")}</div>`
     + `<div class="core">${face}<b>${esc(sr.character)}</b><small>Level ${esc(val(sr.level) ?? "?")} ${esc(sr.class)}</small>`
     + (avg ? `<small>Average item level <span class="num">${avg}</span></small>` : "") + (empty ? `<small class="gap">${empty} empty slot${empty === 1 ? "" : "s"}</small>` : "")
