@@ -336,6 +336,12 @@ ul.qlist li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8p
 .kind.goal { color: var(--accent); border-color: var(--accent); }
 .kind.vendor { color: var(--q-grey); }
 .stab { width: 100%; border-collapse: collapse; font-size: 13px; }
+/* Today (the player 2 Dec 05:20): the alt manager's landing page. */
+.today { display: grid; gap: 12px; }
+.today .stab td { vertical-align: top; }
+.today .stab td:first-child { white-space: nowrap; }
+.linkbtn { border: 0; background: none; padding: 0; color: var(--fg); cursor: pointer; font: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.kind.gear { color: var(--q-green); border-color: var(--q-green); }
 .stab th, .stab td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
 .stab th { color: var(--muted); font-weight: 500; font-size: 12px; }
 .tablewrap { overflow-x: auto; }
@@ -374,6 +380,7 @@ ul.qlist li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8p
   <div class="main">
   <div class="banner" id="banner" hidden></div>
 
+  <section class="today" id="today" hidden aria-label="Today"></section>
   <section class="stash" id="stash" hidden aria-label="Guild bank"></section>
 
   <div id="charView">
@@ -563,6 +570,7 @@ function onCharacters(payload) {
   renderTabs();
   watchPlan();
   if (S.view === "stash") { watchStash(); renderStash(); }
+  if (S.view === "today") { watchStash(); renderToday(); }
 }
 
 /* ---------- the roster plan for the selected character (bin/kb, rebuilt after every save) ---------- */
@@ -652,6 +660,7 @@ function watchCharacter(name) {
       setHost("live");
       renderTabs();
       if (name === S.sel) renderLive();
+      if (S.view === "today") renderToday();
     } else {
       const authz = ["server_not_connected", "approval_required", "not_in_manifest", "not_granted", "capability_disabled", "blocked_by_policy"];
       if (ev.error && ev.error.code === "tool_error") { S.sectionErr[name] = ev.error.message; if (name === S.sel) renderLive(); }
@@ -684,6 +693,7 @@ async function startDb() {
     if (!S.sel && S.steps.length) { S.sel = S.steps[0].char; renderNotes(true); }
     renderTabs();
     renderSteps();
+    if (S.view === "today") renderToday();
     const sr = S.sel && S.sitreps[S.sel];  // priorities and profession goals come from the steps
     if (sr) { renderQuests(sr, val(sr.level)); renderProfs(sr); }
   }, (e) => { clearTimeout(slow); document.getElementById("stepsProg").textContent = `steps unavailable (${e.code})`; });
@@ -738,7 +748,8 @@ function renderTabs() {
       <span class="meta"><span class="money">${money ? coins(money.copper) : ""}</span><span>${sr ? esc(ago(sr.snapshot_captured_at)) : ""}</span></span>
     </button>`;
   }).join("") + stashTabHtml();
-  document.querySelectorAll(".tab").forEach((b) => b.onclick = () => (b.dataset.stash ? openStash() : select(b.dataset.name)));
+  document.getElementById("tabs").insertAdjacentHTML("afterbegin", todayTabHtml());
+  document.querySelectorAll(".tab").forEach((b) => b.onclick = () => (b.dataset.stash ? openStash() : b.dataset.today ? openToday() : select(b.dataset.name)));
 }
 
 function select(name) {
@@ -752,13 +763,73 @@ function select(name) {
   if (tab && tab.scrollIntoView) tab.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
+function showView() {
+  document.getElementById("stash").hidden = S.view !== "stash";
+  document.getElementById("today").hidden = S.view !== "today";
+  document.getElementById("charView").hidden = S.view !== "char";
+}
+
 function render() {
-  const stash = S.view === "stash";
-  document.getElementById("stash").hidden = !stash;
-  document.getElementById("charView").hidden = stash;
+  showView();
   renderTabs();
-  if (stash) { watchStash(); renderStash(); return; }
+  if (S.view === "stash") { watchStash(); renderStash(); return; }
+  if (S.view === "today") { watchStash(); renderToday(); return; }
   renderLive(); renderSteps(); renderNotes(true); renderSubtabs(); renderRoute(); watchPlan(); renderPlan();
+}
+
+/* ---------- Today (the player 2 Dec 05:20): the alt manager's landing page. Each character's next step, last save (rested XP builds
+   while logged out), rested XP and place, then the tidy-up mail ("send x to y") grouped by who sends it. Rebuilt from every save. ---------- */
+const KIND_ORDER = ["gear", "goal", "recipe", "sell", "deposit"];
+function todayMail() {
+  const st = S.stash || { deliver: [], send: [] };
+  const rows = st.deliver.filter((r) => r.kind !== "earmark").concat(st.send.filter((r) => r.kind !== "vendor"));
+  rows.sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind) || a.item.localeCompare(b.item));
+  return { now: rows.filter((r) => r.kind !== "deposit"), clear: rows.filter((r) => r.kind === "deposit") };
+}
+
+function todayTabHtml() {
+  const n = S.stash ? todayMail().now.length : null;
+  return `<button type="button" class="tab stashtab" role="tab" id="tab-today" aria-selected="${S.view === "today"}" data-today="1">
+      <span class="ava" aria-hidden="true">&#9776;</span>
+      <span class="ctop"><b>Today</b></span>
+      <span class="meta"><span>${n != null ? `${n} to send` : "Next steps, rested, mail"}</span></span>
+    </button>`;
+}
+
+function openToday() {
+  if (S.view === "today") return;
+  S.view = "today";
+  store.set("wowboard.view", "today");
+  render();
+}
+
+function renderToday() {
+  const el = document.getElementById("today");
+  const rows = S.chars.map((c) => {
+    const n = c.name, sr = S.sitreps[n];
+    const lvl = val(sr && sr.level) ?? c.level;
+    const xp = sr && val(sr.xp), loc = sr && val(sr.location);
+    const at = sr && sr.snapshot_captured_at !== "unknown" ? sr.snapshot_captured_at : null;
+    const rested = xp && typeof xp.rested === "number" && xp.max ? xp.rested : null;
+    const next = S.steps.find((s) => s.char === n && !s.done);
+    const place = loc ? [loc.subzone, loc.zone].filter((v) => v && v !== "unknown").join(", ") : "";
+    return `<tr><td><button type="button" class="linkbtn" data-go="${esc(n)}"><b>${esc(n)}</b></button><br><span class="muted small">L${esc(lvl ?? "?")} ${esc((sr && sr.class) || c.class || "")}</span></td>
+      <td>${at ? `${esc(ago(at))}<br><span class="muted small">${esc(new Date(at).toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" }))}</span>` : "—"}</td>
+      <td>${rested != null ? `<span class="num">${esc(rested.toLocaleString())}</span><br><span class="muted small">${rested >= 1.5 * xp.max ? "full: 1.5 levels" : `${Math.round(rested / xp.max * 100)}% of a level`}</span>` : "—"}</td>
+      <td>${place ? esc(place) : "—"}</td>
+      <td>${next ? esc(next.text) + (next.detail ? `<br><span class="muted small">${esc(next.detail)}</span>` : "") : `<span class="muted">No open step</span>`}</td></tr>`;
+  }).join("");
+  const mail = todayMail();
+  const line = (r) => srow(r.item, r.count, r.kind, `to ${r.to || "?"}${r.for ? " · " + r.for : ""}`);
+  const err = S.stashErr || (S.stash && S.stash.gear_error);
+  el.innerHTML = `<section class="card"><div class="card-head"><h2>Characters</h2><span class="muted small">rested XP as of each character's last save</span></div>
+      <div class="tablewrap"><table class="stab"><thead><tr><th>Character</th><th>Last save</th><th>Rested XP</th><th>Where</th><th>Next step</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+    <section class="card"><div class="card-head"><h2>Send now</h2><span class="muted small">log in the sender, mail the receiver</span></div>
+      ${err ? `<p class="empty">Mail list error: ${esc(err)}</p>` : ""}
+      ${!S.stash ? `<p class="empty">${S.mcp ? "Loading the mail list…" : "The mail list appears once the game data loads."}</p>`
+        : groupCards(mail.now, "from", (k) => `From ${k}`, line) || `<p class="empty">Nothing to send right now.</p>`}</section>
+    ${mail.clear.length ? `<details class="card"><summary><b>Clear out to the guild bank</b> <span class="muted small">${mail.clear.length} stacks</span></summary>${groupCards(mail.clear, "from", (k) => `From ${k}`, line)}</details>` : ""}`;
+  el.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => select(b.dataset.go));
 }
 
 /* ---------- guild bank tab (the player 28 Nov 06:27): send to the bank, who gets what, bags, who has what ---------- */
@@ -789,10 +860,11 @@ function watchStash() {
       S.stashErr = (ev.error && (ev.error.message || ev.error.code)) || "unknown error";
     }
     if (S.view === "stash") { renderTabs(); renderStash(); }
+    if (S.view === "today") { renderTabs(); renderToday(); }
   }, { refetchInterval: REFRESH_MS, cache: { staleTime: REFRESH_MS - 5000, gcTime: 7 * 86400000 } });
 }
 
-const KIND = { deposit: "deposit", sell: "sell on AH", vendor: "vendor", recipe: "recipe", goal: "goal", earmark: "held in bank" };
+const KIND = { deposit: "deposit", sell: "sell on AH", vendor: "vendor", recipe: "recipe", goal: "goal", earmark: "held in bank", gear: "gear" };
 function srow(item, count, kind, why) {
   return `<li><span class="it">${esc(item)} &times;${esc(count)}<span class="kind ${esc(kind)}">${esc(KIND[kind] || kind)}</span></span>${why ? `<span class="why">${esc(why)}</span>` : ""}</li>`;
 }
@@ -1254,10 +1326,9 @@ document.getElementById("jotForm").addEventListener("submit", addJot);
 setInterval(() => { if (S.host === "live") setHost("live"); }, 30000);
 
 S.sel = store.get("wowboard.sel");
-S.view = store.get("wowboard.view") === "stash" ? "stash" : "char";
+S.view = ["stash", "char"].includes(store.get("wowboard.view")) ? store.get("wowboard.view") : "today";  // Today is the landing page
 S.stashTab = ["send", "get", "bags", "has"].includes(store.get("wowboard.stashTab")) ? store.get("wowboard.stashTab") : "send";
-document.getElementById("stash").hidden = S.view !== "stash";
-document.getElementById("charView").hidden = S.view === "stash";
+showView();
 S.sub = SUBS.some((t) => t[0] === store.get("wowboard.sub")) ? store.get("wowboard.sub") : "route";
 document.getElementById("recipeQ").addEventListener("input", (e) => { S.recipeQ = e.target.value; const sr = S.sel && S.sitreps[S.sel]; if (sr) renderRecipes(sr); });
 renderSubtabs();
