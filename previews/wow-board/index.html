@@ -125,7 +125,9 @@ h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: v
 .strip .tab .ctop b { font-size: 15px; }
 .strip .tab > :not(.ava) { grid-column: 2; min-width: 0; }
 .strip .tab .money { font-size: 12px; gap: 6px; }
-.strip .tab .meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+/* the player 2 Dec 05:10: the save age goes under the gold, one line each, never wrapped. */
+.strip .tab .meta { font-size: 12px; color: var(--muted); display: grid; gap: 2px; }
+.strip .tab .meta > span { white-space: nowrap; }
 /* the player 2 Dec 05:02: the characters sit in a left column that stays in view; a top row again on narrow screens. */
 .layout { display: grid; grid-template-columns: 216px minmax(0, 1fr); gap: 16px; align-items: start; }
 .layout > .main { display: grid; gap: 16px; min-width: 0; }
