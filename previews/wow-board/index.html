@@ -177,6 +177,7 @@ details.group[open] > summary::before { transform: rotate(90deg); }
 details.group > summary .t { flex: 1; min-width: 0; }
 .prog { color: var(--muted); font-size: 12px; font-weight: 500; }
 .prog.done { color: var(--q-green); }
+tr.next td { background: color-mix(in srgb, var(--q-green) 14%, transparent); font-weight: 600; }
 .steps { list-style: none; margin: 4px 0 6px; padding: 0; display: grid; gap: 6px; }
 .step { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; align-items: start; }
 .step input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
@@ -393,6 +394,10 @@ ul.qlist li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8p
       <div id="gearTable"><p class="empty">Gear appears once the game data loads.</p></div>
       <h2>Upgrades and enchants</h2><span class="prog" id="upgAge"></span>
       <div id="upgrades"><p class="empty">The next items and enchants appear once the game data loads.</p></div>
+    </section>
+    <section class="panel" id="p-talents" role="tabpanel" aria-labelledby="st-talents" hidden>
+      <div class="card-head"><h2>Talents</h2><span class="prog" id="talentAge"></span></div>
+      <div id="talents"><p class="empty">The talent build appears once the game data loads.</p></div>
     </section>
     <section class="panel" id="p-recipes" role="tabpanel" aria-labelledby="st-recipes" hidden>
       <div class="card-head"><h2>Recipes</h2><span class="prog" id="recipeAge"></span></div>
@@ -880,6 +885,7 @@ function renderLive() {
   renderProfs(sr);
   renderFlights(sr);
   renderExtra(sr);
+  renderTalents(sr);
 }
 
 // Flight paths (the player 25 Nov: "what FP mac has"): known ones by continent, then dashed the ones another character has
@@ -1068,8 +1074,26 @@ function renderExtra(sr) {
   el.innerHTML = parts.join("");
 }
 
+/* Talent build per level (the player 2 Dec 03:00: "a place i can just look for everyones talent spec per level"). From
+   data/talent-builds.json through get_character_sitrep.talent_build; a row is done when the save has that rank. */
+function renderTalents(sr) {
+  const tb = val(sr.talent_build), el = document.getElementById("talents");
+  if (!tb) { el.innerHTML = `<p class="empty">No talent build stored for ${esc(sr.character)}.</p>`; document.getElementById("talentAge").textContent = ""; return; }
+  const left = tb.rows.filter((r) => !r.done), lvl = val(sr.level) || 0;
+  document.getElementById("talentAge").textContent = `${tb.rows.length - left.length} of ${tb.rows.length} points done`;
+  const nextUp = left.slice(0, Math.max(tb.free, 1));
+  const src = String(tb.source || "").startsWith("https://") ? ` · <a href="${esc(tb.source)}" target="_blank" rel="noopener">source</a>` : "";
+  const head = `<p><b>${esc(tb.spec || "")}</b>${src}${tb.talented ? ` · Talented ${esc(tb.talented)} (points from level ${esc(10 - tb.talented)})` : ""}</p>`
+    + (left.length ? `<p>${tb.free ? `<b class="num">${esc(tb.free)}</b> point${tb.free === 1 ? "" : "s"} free now: ` : "Next point: "}${nextUp.map((r) => `<b>${esc(r.talent)} ${esc(r.rank)}/${esc(r.max)}</b>`).join(", ")}</p>` : `<p class="none">Build complete.</p>`)
+    + (tb.off_plan && tb.off_plan.length ? `<p class="muted">Off plan (already spent): ${tb.off_plan.map((o) => `${esc(o.talent)} ${esc(o.ranks)}`).join(", ")}</p>` : "");
+  const first = left[0];
+  el.innerHTML = head + `<div class="tablewrap"><table class="stab"><thead><tr><th>Level</th><th>Talent</th><th>Rank</th><th></th></tr></thead><tbody>${tb.rows.map((r) =>
+    `<tr${r === first ? ' class="next"' : ""}><td class="num">${esc(r.level)}</td><td>${esc(r.talent)}</td><td class="num">${esc(r.rank)}/${esc(r.max)}</td>`
+    + `<td>${r.done ? "✓" : r === first ? "next" : r.level <= lvl ? "missed" : ""}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
 /* ---------- sub-tabs, levelling route, gear table, recipes (the player 1 Dec 00:58) ---------- */
-const SUBS = [["route", "Levelling"], ["steps", "Next steps"], ["gear", "Gear"], ["recipes", "Recipes"], ["profs", "Professions"],
+const SUBS = [["route", "Levelling"], ["steps", "Next steps"], ["gear", "Gear"], ["talents", "Talents"], ["recipes", "Recipes"], ["profs", "Professions"],
   ["quests", "Quests"], ["plan", "Plan"], ["flights", "Flights"], ["extra", "Bags, talents and money"]];
 const ROUTE = JSON.parse(document.getElementById("levelRoute").textContent);
 
