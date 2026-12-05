@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10281e">
+  <meta name="description" content="Turn your next walk into a gathering run.">
+  <title>Hedgewalk</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><h1>🌿 Hedgewalk</h1><span class="muted">A little magic on foot</span></header>
+  <div id="status" role="status" aria-live="polite">Finding your path…</div>
+  <main>
+    <section id="map-screen" aria-label="Map">
+      <div id="map-summary" class="card"></div>
+      <div id="map" aria-label="Gathering map"></div>
+      <p class="muted safety">Watch where you walk. Don't enter private land.</p>
+    </section>
+    <section id="bag-screen" aria-label="Bag" hidden></section>
+    <section id="hq-screen" aria-label="HQ" hidden></section>
+    <section id="character-screen" aria-label="Character" hidden></section>
+  </main>
+  <nav aria-label="Main navigation">
+    <button type="button" data-tab="map" class="active" aria-current="page">🗺️<span>Map</span></button>
+    <button type="button" data-tab="bag">🎒<span>Bag</span></button>
+    <button type="button" data-tab="hq">🏕️<span>HQ</span></button>
+    <button type="button" data-tab="character">🚶<span>Character</span></button>
+  </nav>
+  <div id="setup" role="dialog" aria-modal="true" aria-label="Welcome to Hedgewalk" hidden></div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <input id="import-file" type="file" accept=".json,application/json" hidden>
+  <noscript>Hedgewalk needs JavaScript to run.</noscript>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="logic.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

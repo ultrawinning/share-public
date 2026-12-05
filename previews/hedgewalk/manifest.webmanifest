@@ -1,0 +1,10 @@
+{
+  "name": "Hedgewalk",
+  "short_name": "Hedgewalk",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10281e",
+  "theme_color": "#10281e",
+  "lang": "en"
+}
