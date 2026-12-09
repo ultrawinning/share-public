@@ -1185,17 +1185,23 @@ function upgradesHtml(sr) {
     + `</div>`;
 }
 /* the player 9 Dec 02:24: the class guide's top kit per 10 levels, with a 2nd and 3rd best, and which are easy AH buys. */
+/* the player 9 Dec 02:43: best per character every 10 levels; the guide pick if reachable, then a roster craft, then the AH;
+   dungeons only where planned (tank/healer classes count low-level dungeons; data/kb/gear-policy.json). */
 function guideHtml(g) {
-  if (!g || !(g.rows || []).length) return "";
-  const gold = (c) => c ? `${Math.floor(c / 10000)}g ${Math.floor(c / 100) % 100}s` : "";
-  const ah = (c) => c ? ` <span class="gain">AH ${gold(c)}</span>` : "";
-  const have = g.rows.filter((r) => r.have).length;
-  return `<h3>Guide picks for level ${esc(g.level)} (${esc(g.spec)}${g.spec_guessed ? ", spec guessed" : ""})</h3>`
-    + `<p class="note">${have} of ${g.rows.length} worn. From <a href="${esc(g.url)}" target="_blank" rel="noopener">the class guide</a>; next best = the pre-raid list at 60, else the other specs' picks.</p>`
-    + `<div class="tablewrap"><table class="stab"><thead><tr><th>Slot</th><th>Pick</th><th>Where</th><th>Next best</th></tr></thead><tbody>`
-    + g.rows.map((r) => `<tr><td>${esc(r.slot)}</td><td>${r.have ? "✓ " : ""}${esc(r.pick)}${ah(r.ah)}<br><span class="muted small">worn: ${esc(r.worn)}</span></td>`
-      + `<td class="small">${esc(r.source)}</td><td class="small">${(r.alts || []).map((a) => esc(a.name) + ah(a.ah)).join("<br>") || "—"}</td></tr>`).join("")
+  if (!g || !(g.brackets || []).length) return "";
+  const table = (b) => `<div class="tablewrap"><table class="stab"><thead><tr><th>Slot</th><th>Best you can get</th><th>Backups</th></tr></thead><tbody>`
+    + b.rows.map((r) => `<tr><td>${esc(r.slot)}</td><td>${r.best ? `${r.have ? "✓ " : ""}${esc(r.best.name)}<br><span class="muted small">${esc(r.best.how)}`
+        + `${r.best.guide ? "" : ` · guide: ${esc(r.pick)} (${esc(r.pick_how)})`} · worn: ${esc(r.worn)}</span>`
+        : `<span class="muted">nothing reachable</span><br><span class="muted small">guide: ${esc(r.pick)} (${esc(r.pick_how)})</span>`}</td>`
+      + `<td class="small">${(r.backups || []).map((o) => `${esc(o.name)} <span class="muted">(${esc(o.how)})</span>`).join("<br>") || "—"}`
+      + `${(r.if_dungeon || []).length ? `<br><span class="muted">If you run it: ${r.if_dungeon.map(esc).join("; ")}</span>` : ""}</td></tr>`).join("")
     + `</tbody></table></div>`;
+  const head = (b) => `Level ${esc(b.level)}: ${b.rows.filter((r) => r.have).length} of ${b.rows.length} worn`;
+  const [now, ...later] = g.brackets;
+  return `<h3>Gear plan (${esc(g.spec)}${g.spec_guessed ? ", spec guessed" : ""})</h3>`
+    + `<p class="note">Per slot: <a href="${esc(g.url)}" target="_blank" rel="noopener">the class guide's</a> pick if you can get it, else a roster craft, else the cheapest AH listing; dungeons only where your route plans them.</p>`
+    + `<p><b>${head(now)}</b></p>` + table(now)
+    + later.map((b) => `<details class="card"><summary><b>${head(b)}</b></summary>${table(b)}</details>`).join("");
 }
 // Tap an icon to pin its tooltip open (phones have no hover); tap it again, or another, to close.
 document.getElementById("gear").addEventListener("click", (e) => {
