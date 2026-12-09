@@ -1181,7 +1181,21 @@ function upgradesHtml(sr) {
         + `<dl class="ench">${ench.map((e) => `<dt>${esc(e.slot)}</dt><dd>${e.enchant ? `has ${esc(e.enchant)} · ` : ""}${e.could ? `knows ${short(e.could)}` : "knows none"}`
         + `${e.should ? ` · learn ${short(e.should)} <span class="muted">(${esc(e.learn)})</span>` : ""}</dd>`).join("")}</dl>` : "")
     + (u.stats_missing ? `<p class="note">${esc(u.stats_missing)} candidate items still lack stats; the next saves fetch them.</p>` : "")
+    + guideHtml(u.guide)
     + `</div>`;
+}
+/* the player 9 Dec 02:24: the class guide's top kit per 10 levels, with a 2nd and 3rd best, and which are easy AH buys. */
+function guideHtml(g) {
+  if (!g || !(g.rows || []).length) return "";
+  const gold = (c) => c ? `${Math.floor(c / 10000)}g ${Math.floor(c / 100) % 100}s` : "";
+  const ah = (c) => c ? ` <span class="gain">AH ${gold(c)}</span>` : "";
+  const have = g.rows.filter((r) => r.have).length;
+  return `<h3>Guide picks for level ${esc(g.level)} (${esc(g.spec)}${g.spec_guessed ? ", spec guessed" : ""})</h3>`
+    + `<p class="note">${have} of ${g.rows.length} worn. From <a href="${esc(g.url)}" target="_blank" rel="noopener">the class guide</a>; next best = the pre-raid list at 60, else the other specs' picks.</p>`
+    + `<div class="tablewrap"><table class="stab"><thead><tr><th>Slot</th><th>Pick</th><th>Where</th><th>Next best</th></tr></thead><tbody>`
+    + g.rows.map((r) => `<tr><td>${esc(r.slot)}</td><td>${r.have ? "✓ " : ""}${esc(r.pick)}${ah(r.ah)}<br><span class="muted small">worn: ${esc(r.worn)}</span></td>`
+      + `<td class="small">${esc(r.source)}</td><td class="small">${(r.alts || []).map((a) => esc(a.name) + ah(a.ah)).join("<br>") || "—"}</td></tr>`).join("")
+    + `</tbody></table></div>`;
 }
 // Tap an icon to pin its tooltip open (phones have no hover); tap it again, or another, to close.
 document.getElementById("gear").addEventListener("click", (e) => {
