@@ -120,7 +120,7 @@ h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: v
 /* Character strip: one row, scrolls left to right, the selected one outlined. */
 .strip { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 6px; scrollbar-width: thin; }
 .strip .tab { flex: 0 0 216px; scroll-snap-align: start; grid-template-columns: 32px minmax(0, 1fr); align-items: center; column-gap: 8px; row-gap: 3px; padding: 6px 10px; border-radius: 8px; }
-.strip .tab .ava { grid-row: span 3; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; border: 2px solid var(--line); background: var(--panel-2); }
+.strip .tab .ava { grid-row: 1 / span 3; grid-column: 1; width: 32px; height: 32px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; border: 2px solid var(--line); background: var(--panel-2); }
 .strip .tab[aria-selected="true"] .ava { border-color: var(--accent); }
 .strip .tab .ctop b { font-size: 14px; }
 .strip .tab .ctop { flex-wrap: nowrap; gap: 6px; min-width: 0; }
@@ -360,6 +360,13 @@ ul.qlist li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 8p
 .age { display: inline-block; white-space: nowrap; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 600;
   color: var(--age); border: 1px solid var(--age); background: color-mix(in srgb, var(--age) 14%, transparent); }
 .linkbtn { border: 0; background: none; padding: 0; color: var(--fg); cursor: pointer; font: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+/* Kit grade (the player 9 Dec): S gold, A green, B blue, C orange, D red; the reasons on hover. */
+.grade { display: inline-block; min-width: 22px; text-align: center; border-radius: 999px; padding: 0 6px; font: 700 12px/18px var(--display);
+  color: var(--g); border: 1px solid var(--g); background: color-mix(in srgb, var(--g) 14%, transparent); }
+.grade.g-S { --g: var(--gold); } .grade.g-A { --g: var(--q-green); } .grade.g-B { --g: var(--iq3); } .grade.g-C { --g: var(--q-orange); } .grade.g-D { --g: var(--q-red); }
+/* In the strip it sits on the portrait's lower right corner, so the class name keeps its room. */
+.strip .tab > .grade { grid-area: 1 / 1 / 4 / 2; align-self: end; justify-self: end; margin: 0 -3px 4px 0; min-width: 18px; padding: 0 4px;
+  font-size: 10.5px; line-height: 15px; background: var(--panel); }
 .kind.k-gear { color: var(--q-green); border-color: var(--q-green); }
 .stab th, .stab td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
 .stab th { color: var(--muted); font-weight: 500; font-size: 12px; }
@@ -764,11 +771,17 @@ function renderTabs() {
     return `<button type="button" class="tab" role="tab" id="tab-${esc(n)}" aria-selected="${n === S.sel && S.view === "char"}" data-name="${esc(n)}">${ava}
       <span class="ctop"><b>${esc(n)}</b><span class="num">${lvl != null ? "L" + esc(lvl) : ""}</span><span class="muted small">${esc((sr && sr.class) || c.class || "")}</span></span>
       <span class="mini" aria-hidden="true"><span style="width:${xp ? Math.min(100, xp.current / xp.max * 100) : 0}%"></span></span>
-      <span class="meta"><span class="money">${money ? coins(money.copper) : ""}</span>${sr && lastSeen(sr).at ? `<span style="color:${ageColour((Date.now() - Date.parse(lastSeen(sr).at)) / 86400000)}" title="${esc(ago(lastSeen(sr).at))}${lastSeen(sr).armory ? " (armory)" : ""}">${esc(shortAge(lastSeen(sr).at))}</span>` : ""}</span>
+      <span class="meta"><span class="money">${money ? coins(money.copper) : ""}</span>${sr && lastSeen(sr).at ? `<span style="color:${ageColour((Date.now() - Date.parse(lastSeen(sr).at)) / 86400000)}" title="${esc(ago(lastSeen(sr).at))}${lastSeen(sr).armory ? " (armory)" : ""}">${esc(shortAge(lastSeen(sr).at))}</span>` : ""}</span>${gradeHtml(sr)}
     </button>`;
   }).join("") + stashTabHtml();
   document.getElementById("tabs").insertAdjacentHTML("afterbegin", todayTabHtml());
   document.querySelectorAll(".tab").forEach((b) => b.onclick = () => (b.dataset.stash ? openStash() : b.dataset.today ? openToday() : select(b.dataset.name)));
+}
+
+/* Kit grade for the character's level (the player 9 Dec): bin/plan kit_grade, in get_character_sitrep's upgrades; none for Bank and Guild. */
+function gradeHtml(sr) {
+  const k = sr && sr.upgrades && sr.upgrades.kit;
+  return k && /^[SABCD]$/.test(k.grade) ? `<span class="grade g-${k.grade}" role="img" aria-label="Kit ${k.grade}, ${esc(k.pct)}%" title="${esc(k.why)}">${k.grade}</span>` : "";
 }
 
 function select(name) {
@@ -848,7 +861,9 @@ function renderToday() {
     const next = S.steps.find((s) => s.char === n && !s.done);
     const place = loc ? [loc.subzone, loc.zone].filter((v) => v && v !== "unknown").join(", ") : "";
     const days = at ? (Date.now() - Date.parse(at)) / 86400000 : 10;
+    const k = sr && sr.upgrades && sr.upgrades.kit, kit = gradeHtml(sr);
     return `<tr style="--age:${ageColour(days)}"><td><button type="button" class="linkbtn" data-go="${esc(n)}"><b>${esc(n)}</b></button><br><span class="muted small">L${esc(lvl ?? "?")} ${esc((sr && sr.class) || c.class || "")}</span></td>
+      <td>${kit ? `${kit}<br><span class="muted small num">${esc(k.pct)}%</span>` : k ? `<span title="${esc(k.error ? "Kit not graded: " + k.error : k.why)}">—</span>` : "—"}</td>
       <td>${at ? `<span class="age" title="${esc((seen.armory ? "Armory logout (newer than our save): " : "Saved: ") + new Date(at).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}">${esc(shortAge(at))}</span>${seen.armory ? `<span class="armark" title="Seen by the Blizzard armory, not our addon">armory</span>` : ""}` : `<span class="age">never</span>`}</td>
       <td>${rested != null ? `<span class="num">${esc(rested.toLocaleString())}</span><br><span class="muted small">${rested >= 1.5 * xp.max ? "full: 1.5 levels" : `${Math.round(rested / xp.max * 100)}% of a level`}</span>` : "—"}</td>
       <td>${place ? esc(place) : "—"}</td>
@@ -858,7 +873,7 @@ function renderToday() {
   const line = (r) => srow(r.item, r.count, r.kind, `to ${r.to || "?"}${r.for ? " · " + r.for : ""}`);
   const err = S.stashErr || (S.stash && S.stash.gear_error);
   el.innerHTML = `<section class="card"><div class="card-head"><h2>Characters</h2><span class="muted small">last save: <span class="age" style="--age:${ageColour(0.5)}">today</span> <span class="age" style="--age:${ageColour(3)}">3d</span> <span class="age" style="--age:${ageColour(5)}">5d</span> <span class="age" style="--age:${ageColour(10)}">10d+</span> · rested XP as of that save</span></div>
-      <div class="tablewrap"><table class="stab"><thead><tr><th>Character</th><th>Saved</th><th>Rested XP</th><th>Where</th><th>Next step</th></tr></thead><tbody>${rows}</tbody></table></div></section>
+      <div class="tablewrap"><table class="stab"><thead><tr><th>Character</th><th title="Worn gear against the level: item level over level + 3 per slot. An empty slot counts 0, except the trinkets and the relic (libram, idol, totem), which count only when worn. Hover a grade for the reasons.">Kit</th><th>Saved</th><th>Rested XP</th><th>Where</th><th>Next step</th></tr></thead><tbody>${rows}</tbody></table></div></section>
     <section class="card"><div class="card-head"><h2>Send now</h2><span class="muted small">log in the sender, mail the receiver</span></div>
       ${err ? `<p class="empty">Mail list error: ${esc(err)}</p>` : ""}
       ${!S.stash ? `<p class="empty">${S.mcp ? "Loading the mail list…" : "The mail list appears once the game data loads."}</p>`
