@@ -1193,7 +1193,7 @@ function buildUpgrades() {
     if (!m) continue;
     const detour = reason.match(/\bfor (\w+), then \w+ mails it on/), wearer = r.wearer || (detour ? detour[1] : r.to);
     const ilvl = Number(m[2]), was = Number(m[4]), loc = m[7] ? m[7].replace(/^in /, "") : "";
-    const how = r.from === wearer ? "equip it" : r.to !== wearer ? `via ${r.to}${/to enchant/.test(reason) ? ", enchant first" : ""}` : `mail to ${wearer}`;
+    const how = r.to !== wearer ? `via ${r.to}${/to enchant/.test(reason) ? ", enchant first" : ""}` : r.from === wearer ? "equip it" : `mail to ${wearer}`;
     const wear = m[6] && Number(m[6]) > lvl(wearer) ? ` · wear at ${m[6]}` : "";
     add(wearer, m[1], { item: r.item, gain: ilvl - was, order: 0,
       meta: `ilvl ${ilvl} (${was ? "+" + (ilvl - was) : "empty slot"})${wear}`, where: `${loc ? "In " + loc + " — " : ""}${how}` });
