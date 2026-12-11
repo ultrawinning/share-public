@@ -623,7 +623,10 @@ for (const z of ["Alterac Mountains", "Arathi Highlands", "Ashenvale", "Azshara"
   "Un'Goro Crater", "Western Plaguelands", "Westfall", "Wetlands", "Winterspring", "Stormwind City", "Ironforge", "Darnassus", "Orgrimmar", "Thunder Bluff", "Undercity"]) WAY_NAMES[z] = z;
 Object.assign(WAY_NAMES, { Barrens: "The Barrens", "Northern Barrens": "The Barrens", "Southern Barrens": "The Barrens", Stonetalon: "Stonetalon Mountains", Arathi: "Arathi Highlands",
   Hillsbrad: "Hillsbrad Foothills", Redridge: "Redridge Mountains", STV: "Stranglethorn Vale", Hinterlands: "The Hinterlands", Stormwind: "Stormwind City", "Un'Goro": "Un'Goro Crater",
-  Dustwallow: "Dustwallow Marsh", Silverpine: "Silverpine Forest", Elwynn: "Elwynn Forest", Tirisfal: "Tirisfal Glades", WPL: "Western Plaguelands", EPL: "Eastern Plaguelands" });
+  Dustwallow: "Dustwallow Marsh", Silverpine: "Silverpine Forest", Elwynn: "Elwynn Forest", Tirisfal: "Tirisfal Glades", WPL: "Western Plaguelands", EPL: "Eastern Plaguelands",
+  // towns named in steps without their zone
+  Thelsamar: "Loch Modan", Astranaar: "Ashenvale", Auberdine: "Darkshore", Ratchet: "The Barrens", Lakeshire: "Redridge Mountains", Menethil: "Wetlands", Southshore: "Hillsbrad Foothills",
+  Theramore: "Dustwallow Marsh", "Sentinel Hill": "Westfall", Goldshire: "Elwynn Forest", Gadgetzan: "Tanaris", Feathermoon: "Feralas", "Refuge Pointe": "Arathi Highlands", Darkshire: "Duskwood" });
 const WAY_RE = new RegExp("(?<![A-Za-z'])(" + Object.keys(WAY_NAMES).sort((a, b) => b.length - a.length).map(reEsc).join("|") + ")(?![A-Za-z])", "g");
 const COORD_RE = /(?<![\d.])(\d{1,2}(?:\.\d+)?|100)\s*,\s*(\d{1,2}(?:\.\d+)?|100)(?!\d)/g;
 /* "Burned-Out Remains (46.4, 73.8)" -> {zone, x, y, label, cmd}. The zone is the nearest zone name before the coordinates (else the first one in the text);
@@ -657,7 +660,7 @@ function waysHtml(wps, max) {
   return `<div class="ways">${wps.slice(0, max).map(wayChip).join("")}${rest.length ? `<details class="fold"><summary>${plural(rest.length, "more waypoint")}</summary>${rest.map(wayChip).join("")}</details>` : ""}</div>`;
 }
 async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  try { await Promise.race([navigator.clipboard.writeText(text), new Promise((_, no) => setTimeout(no, 1200))]); return true; } catch {}  // a permission prompt that never answers falls through to the old way
   try {
     const ta = document.createElement("textarea");
     ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
