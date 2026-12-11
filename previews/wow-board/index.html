@@ -682,7 +682,17 @@ details.gd-all > summary { cursor: pointer; font-size: 12.5px; display: flex; fl
 .xfacs { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; min-width: 0; }
 .xfac { min-width: 0; } .xfac h3, #food h3 { margin: 4px 0; font-size: 14px; color: var(--gold); }
 @media (max-width: 600px) { .xfacs { grid-template-columns: 1fr; } .xbar { width: 40px; } .xt { font-size: 12px; } .xt th, .xt td { padding: 4px 3px; }
-  #stockpile .xt th:nth-child(5), #stockpile .xt td:nth-child(5), #food .xt th:nth-child(4), #food .xt td:nth-child(4) { display: none; } }
+  #stockpile .xt th:nth-child(5), #stockpile .xt td:nth-child(5) { display: none; } 
+  /* phones: compact food tables that fit without sideways scrolling */
+  #food .xt, #food-card .xt { font-size: 11px; } #food .xt th, #food .xt td, #food-card .xt th, #food-card .xt td { padding: 3px 2px; }
+  #food-card .xt td:first-child, #food-card .xt th:first-child, #food .xt td:first-child { white-space: nowrap; }
+  #food .xf-people th:nth-child(5), #food .xf-people td:nth-child(5), #food .xf-people th:nth-child(7), #food .xf-people td:nth-child(7),
+  #food-card .xf-people th:nth-child(5), #food-card .xf-people td:nth-child(5),
+  #food .xf-foods th:nth-child(2), #food .xf-foods td:nth-child(2), #food .xf-foods th:nth-child(3), #food .xf-foods td:nth-child(3), #food .xf-foods th:nth-child(4), #food .xf-foods td:nth-child(4),
+  #food .xf-foods th:nth-child(6), #food .xf-foods td:nth-child(6) { display: none; }
+  #food .xf-send .coin i { display: none; } #food .xf-send .money { gap: 2px; }
+  #food .xf-send { table-layout: fixed; } #food .xf-send th:first-child { width: 44%; } #food .xf-send td, #food .xf-send th { white-space: normal; }
+  #food .xf-send th:nth-child(3), #food .xf-send td:nth-child(3), #food .xf-send th:nth-child(4), #food .xf-send td:nth-child(4), #food .xf-send th:nth-child(5), #food .xf-send td:nth-child(5) { display: none; } }
 </style>
 </head>
 <body>
@@ -1425,7 +1435,7 @@ function foodRows(compact) {
 }
 function foodTable(compact) {
   const ff = XC.food;
-  return `<div class="xtw"><table class="xt"><thead><tr><th>Character</th><th>Best food now</th><th>Bags</th><th>Mailbox</th><th>${esc(ff.vault)}</th><th>Short</th>${compact ? "" : "<th>Next unlock</th>"}</tr></thead><tbody>${foodRows(compact)}</tbody></table></div>`;
+  return `<div class="xtw"><table class="xt xf-people"><thead><tr><th>Character</th><th>Best food now</th><th>Bags</th><th>Mailbox</th><th>${esc(ff.vault)}</th><th>Short</th>${compact ? "" : "<th>Next unlock</th>"}</tr></thead><tbody>${foodRows(compact)}</tbody></table></div>`;
 }
 function foodSendRows() {
   return XC.food.send.map((s) => `<tr><td>${esc(s.item)}${s.vendor ? ' <span class="xbadge">vendor</span>' : ""}<div class="muted small">${esc((s.for || []).join(", "))}</div></td><td class="num">${fmt(s.need)}</td><td class="num">${fmt(s.vault)}</td><td class="num">${fmt(s.on_cook)}</td><td class="num">${fmt(s.alts)}</td><td class="num">${s.vendor ? (s.vendor_cost != null ? coins(s.vendor_cost) : "–") : s.short ? fmt(s.short) + " · " + xMoney(s.cost) : '<span class="xok">✓</span>'}</td></tr>`).join("");
@@ -1435,9 +1445,9 @@ function foodHtml() {
   if (!ff) return "";
   return `<section class="card" id="food"><div class="card-head"><h2>Food factory · ${ff.target_bags} in bags + ${ff.target_mail} in mailbox per character</h2><span class="muted small">Target ${ff.target_bags + ff.target_mail} of each character's best buff food · ${esc(ff.cook)} cooks ${fmt(ff.total_to_cook)} to top everyone up · finished stacks go to ${esc(ff.vault)} or straight to alts</span></div>
     ${foodTable(false)}
-    <h3>Foods and ingredients for ${esc(ff.cook)}</h3><div class="xtw"><table class="xt"><thead><tr><th>Food</th><th>For</th><th>Needed</th><th>In ${esc(ff.vault)}</th><th>To cook</th><th>Ingredients per 20</th><th>Total ingredients</th></tr></thead><tbody>
+    <h3>Foods and ingredients for ${esc(ff.cook)}</h3><div class="xtw"><table class="xt xf-foods"><thead><tr><th>Food</th><th>For</th><th>Needed</th><th>In ${esc(ff.vault)}</th><th>To cook</th><th>Ingredients per 20</th><th>Total ingredients</th></tr></thead><tbody>
       ${ff.batches.map((b) => `<tr><td><b>${esc(b.recipe)}</b>${b.gary_knows ? "" : ' <span class="xbadge">learn first</span>'}</td><td class="small">${esc(b.for.join(", "))}</td><td class="num">${fmt(b.need)}</td><td class="num">${fmt(b.reserve)}</td><td class="num">${fmt(b.to_cook)} <span class="muted small">(${b.crafts} crafts)</span></td><td class="small">${esc(b.per_stack.map((m) => m.count + "× " + m.item).join(", "))}</td><td class="small">${esc(b.mats.map((m) => m.count + "× " + m.item).join(", ")) || "–"}</td></tr>`).join("")}</tbody></table></div>
-    <h3>Total raw ingredients to send ${esc(ff.cook)}</h3><div class="xtw"><table class="xt"><thead><tr><th>Ingredient · used for</th><th>Need</th><th>In ${esc(ff.vault)}</th><th>On ${esc(ff.cook)}</th><th>Other alts</th><th>Short · cost</th></tr></thead><tbody>${foodSendRows()}</tbody></table></div></section>`;
+    <h3>Total raw ingredients to send ${esc(ff.cook)}</h3><div class="xtw"><table class="xt xf-send"><thead><tr><th>Ingredient · used for</th><th>Need</th><th>In ${esc(ff.vault)}</th><th>On ${esc(ff.cook)}</th><th>Other alts</th><th>Short · cost</th></tr></thead><tbody>${foodSendRows()}</tbody></table></div></section>`;
 }
 function foodCardHtml() {
   const ff = XC.food;
