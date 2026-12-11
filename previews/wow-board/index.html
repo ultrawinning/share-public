@@ -1417,27 +1417,35 @@ function factoriesHtml() {
 }
 function foodRows(compact) {
   const ff = XC.food;
+  const cell = (n, t) => `<span class="${n >= t ? "xok" : ""}">${fmt(n)}</span><span class="muted">/${t}</span>`;
   return ff.people.map((p) => `<tr><td><b style="color:${CLASS_COL[p.class] || "#999"}">${esc(p.name)}</b> <span class="muted small">L${p.level}</span></td>
     <td>${p.best ? `${esc(p.best.recipe)} <span class="muted small">+${p.best.amount} ${esc(p.best.stat)}</span>${p.best.gary_knows ? "" : ' <span class="xbadge">Gary to learn</span>'}` : '<span class="muted">none yet</span>'}</td>
-    <td class="num">${p.best ? fmt(p.best.on_char) + " / " + fmt(p.best.in_vault) : "–"}</td>${compact ? "" : `<td class="small">${p.next ? `L${p.next.level} ${esc(p.next.recipe)} (+${p.next.amount} ${esc(p.next.stat)})` : "–"}</td>`}</tr>`).join("");
+    <td class="num">${p.best ? cell(p.best.bags, ff.target_bags) : "–"}</td><td class="num">${p.best ? cell(p.best.mail, ff.target_mail) + (p.mail_seen ? "" : ' <span class="xbadge" title="no mailbox rows in wow.db for this character">?</span>') : "–"}${p.best && p.best.bank ? ` <span class="muted small">+${p.best.bank} bank</span>` : ""}</td>
+    <td class="num">${p.best ? fmt(p.best.in_vault) : "–"}</td><td class="num">${p.best ? (p.best.short ? `<b>${fmt(p.best.short)}</b>` : '<span class="xok">✓</span>') : "–"}</td>${compact ? "" : `<td class="small">${p.next ? `L${p.next.level} ${esc(p.next.recipe)} (+${p.next.amount} ${esc(p.next.stat)})` : "–"}</td>`}</tr>`).join("");
+}
+function foodTable(compact) {
+  const ff = XC.food;
+  return `<div class="xtw"><table class="xt"><thead><tr><th>Character</th><th>Best food now</th><th>Bags</th><th>Mailbox</th><th>${esc(ff.vault)}</th><th>Short</th>${compact ? "" : "<th>Next unlock</th>"}</tr></thead><tbody>${foodRows(compact)}</tbody></table></div>`;
 }
 function foodSendRows() {
-  return XC.food.send.map((s) => `<tr><td>${esc(s.item)}${s.vendor ? ' <span class="xbadge">vendor</span>' : ""}</td><td class="num">${fmt(s.need)}</td><td class="num">${fmt(s.on_cook)}</td><td class="num">${fmt(s.vault)}</td><td class="num">${fmt(s.alts)}</td><td class="num">${s.vendor ? (s.vendor_cost != null ? coins(s.vendor_cost) : "–") : s.short ? fmt(s.short) + " · " + xMoney(s.cost) : '<span class="xok">✓</span>'}</td></tr>`).join("");
+  return XC.food.send.map((s) => `<tr><td>${esc(s.item)}${s.vendor ? ' <span class="xbadge">vendor</span>' : ""}<div class="muted small">${esc((s.for || []).join(", "))}</div></td><td class="num">${fmt(s.need)}</td><td class="num">${fmt(s.vault)}</td><td class="num">${fmt(s.on_cook)}</td><td class="num">${fmt(s.alts)}</td><td class="num">${s.vendor ? (s.vendor_cost != null ? coins(s.vendor_cost) : "–") : s.short ? fmt(s.short) + " · " + xMoney(s.cost) : '<span class="xok">✓</span>'}</td></tr>`).join("");
 }
 function foodHtml() {
   const ff = XC.food;
   if (!ff) return "";
-  return `<section class="card" id="food"><div class="card-head"><h2>Food factory · best buff food per character</h2><span class="muted small">Send raw mats → ${esc(ff.cook)} cooks in batches of ${ff.batch} → ships stacks to ${esc(ff.vault)} or straight to alts</span></div>
-    <div class="xtw"><table class="xt"><thead><tr><th>Character</th><th>Best food now</th><th>On char / ${esc(ff.vault)}</th><th>Next unlock</th></tr></thead><tbody>${foodRows(false)}</tbody></table></div>
-    <h3>Batches for ${esc(ff.cook)}</h3><div class="small">${ff.batches.map((b) => `<div><b>${esc(b.recipe)}</b> ×${b.makes} (${b.crafts} crafts) for ${esc(b.for.join(", "))}${b.gary_knows ? "" : ' <span class="xbadge">learn first</span>'}: ${esc(b.mats.map((m) => m.count + "× " + m.item).join(", "))}</div>`).join("")}</div>
-    <h3>Raw mats to send ${esc(ff.cook)}</h3><div class="xtw"><table class="xt"><thead><tr><th>Item</th><th>Need</th><th>On ${esc(ff.cook)}</th><th>In ${esc(ff.vault)}</th><th>Other alts</th><th>Short · AH cost</th></tr></thead><tbody>${foodSendRows()}</tbody></table></div></section>`;
+  return `<section class="card" id="food"><div class="card-head"><h2>Food factory · ${ff.target_bags} in bags + ${ff.target_mail} in mailbox per character</h2><span class="muted small">Target ${ff.target_bags + ff.target_mail} of each character's best buff food · ${esc(ff.cook)} cooks ${fmt(ff.total_to_cook)} to top everyone up · finished stacks go to ${esc(ff.vault)} or straight to alts</span></div>
+    ${foodTable(false)}
+    <h3>Foods and ingredients for ${esc(ff.cook)}</h3><div class="xtw"><table class="xt"><thead><tr><th>Food</th><th>For</th><th>Needed</th><th>In ${esc(ff.vault)}</th><th>To cook</th><th>Ingredients per 20</th><th>Total ingredients</th></tr></thead><tbody>
+      ${ff.batches.map((b) => `<tr><td><b>${esc(b.recipe)}</b>${b.gary_knows ? "" : ' <span class="xbadge">learn first</span>'}</td><td class="small">${esc(b.for.join(", "))}</td><td class="num">${fmt(b.need)}</td><td class="num">${fmt(b.reserve)}</td><td class="num">${fmt(b.to_cook)} <span class="muted small">(${b.crafts} crafts)</span></td><td class="small">${esc(b.per_stack.map((m) => m.count + "× " + m.item).join(", "))}</td><td class="small">${esc(b.mats.map((m) => m.count + "× " + m.item).join(", ")) || "–"}</td></tr>`).join("")}</tbody></table></div>
+    <h3>Total raw ingredients to send ${esc(ff.cook)}</h3><div class="xtw"><table class="xt"><thead><tr><th>Ingredient · used for</th><th>Need</th><th>In ${esc(ff.vault)}</th><th>On ${esc(ff.cook)}</th><th>Other alts</th><th>Short · cost</th></tr></thead><tbody>${foodSendRows()}</tbody></table></div></section>`;
 }
 function foodCardHtml() {
   const ff = XC.food;
   if (!ff) return "";
-  const short = ff.send.filter((s) => s.short).length;
-  return `<section class="card" id="food-card"><div class="card-head"><h2>Food factory</h2><span class="muted small">${short ? short + " raw mats short for one batch each" : "all raw mats in stock"} · <a href="#crafting">Craft vs buy & batches →</a></span></div>
-    <div class="xtw"><table class="xt"><thead><tr><th>Character</th><th>Best food now</th><th>On char / ${esc(ff.vault)}</th></tr></thead><tbody>${foodRows(true)}</tbody></table></div></section>`;
+  const short = ff.send.filter((s) => s.short).length, cost = ff.send.reduce((a, s) => a + (s.short ? s.cost || 0 : 0), 0);
+  return `<section class="card" id="food-card"><div class="card-head"><h2>Food factory</h2><span class="muted small">${ff.target_bags} in bags + ${ff.target_mail} in mailbox each · ${esc(ff.cook)} to cook ${fmt(ff.total_to_cook)} · ${short ? short + " ingredients to buy" + (cost ? " ≈ " + coinText(cost) : "") : "all ingredients in stock"} · <a href="#crafting">Foods, ingredients & craft vs buy →</a></span></div>
+    ${foodTable(true)}
+    <div class="small muted">Send ${esc(ff.cook)}: ${ff.send.filter((s) => s.need).map((s) => `${fmt(s.need)}× ${esc(s.item)}${s.short ? ` (${fmt(s.short)} short)` : ""}`).join(", ") || "nothing needed"}</div></section>`;
 }
 function bindXc(main) {
   main.querySelectorAll("[data-xwho]").forEach((b) => b.onclick = () => { S.xc.who = b.dataset.xwho; rerenderCrafting(); });
