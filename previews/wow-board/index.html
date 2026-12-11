@@ -185,20 +185,32 @@ ul.bul { margin: 4px 0 2px; padding-left: 18px; color: var(--muted); font-size: 
 .sarrow.l { left: 6px; } .sarrow.r { right: 6px; }
 .stripwrap.fl .sarrow.l, .stripwrap.fr .sarrow.r { display: grid; place-items: center; }
 @media (hover: none), (max-width: 640px) { .stripwrap .sarrow { display: none !important; } }  /* phones swipe; the fades stay */
-.tab { flex: 0 0 196px; scroll-snap-align: start; border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 7px 10px 8px;
-  display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; column-gap: 9px; row-gap: 2px; text-align: left; cursor: pointer; text-decoration: none; color: var(--fg); }
+.tab { flex: 0 0 176px; scroll-snap-align: start; border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 6px 8px;
+  display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; column-gap: 7px; row-gap: 1px; min-width: 0; text-align: left; cursor: pointer; text-decoration: none; color: var(--fg); }
 .tab:hover { border-color: var(--line-2); }
 .tab[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
-.tab .ava { grid-row: 1 / span 3; }
-.tab .nm { font-family: var(--display); font-weight: 700; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tab .grade { grid-row: 1; grid-column: 3; min-width: 22px; height: 22px; font-size: 13px; }
-.tab .meta { grid-column: 2 / -1; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab .ava { grid-row: 1 / span 3; width: 30px; height: 30px; font-size: 13px; }
+.tab .nm { font-family: var(--display); font-weight: 700; font-size: 14px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab .grade { grid-row: 1; grid-column: 3; min-width: 20px; height: 20px; padding: 0 3px; font-size: 12px; }
+.tab .meta { grid-column: 2 / -1; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Rested XP: a thin bar in WoW rested blue plus the percent of a level; the bar is full at 150%, the game's cap. */
 .tab .rest { grid-column: 2 / -1; display: flex; align-items: center; gap: 6px; }
 .rbar { position: relative; flex: 1; height: 5px; border-radius: 3px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
 .rbar i { position: absolute; inset: 0 auto 0 0; background: var(--rested); border-radius: 3px; }
 .rpct { font-size: 11px; line-height: 1; color: var(--rested); min-width: 32px; text-align: right; }
 .rest.none .rpct { color: var(--muted); }
+/* Desktop (>= 1024 px): every playable character shares one row in an even grid, so there is no scrollbar and no arrows (the player 11 Dec).
+   --nchars is set from playable().length in renderStrip. Narrower screens keep the swipeable strip above. */
+@media (min-width: 1024px) {
+  .strip { display: grid; grid-template-columns: repeat(var(--nchars, 8), minmax(0, 1fr)); gap: 6px; overflow-x: visible;
+    -webkit-mask-image: none !important; mask-image: none !important; }
+  .tab { flex: none; }
+  .stripwrap .sarrow { display: none !important; }
+}
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .tab { padding: 5px 6px; column-gap: 5px; grid-template-columns: 26px minmax(0, 1fr) auto; }
+  .tab .ava { width: 26px; height: 26px; font-size: 12px; } .tab .nm { font-size: 13px; } .tab .meta { font-size: 10.5px; }
+}
 /* Row 2: a slim, quiet utility bar under the characters. */
 .ops { max-width: 1472px; margin: 0 auto; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
   padding: 0 max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); }
@@ -492,7 +504,24 @@ ul.qlist > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 
 #saveError { color: var(--q-red); }
 @media (max-width: 900px) { .hero, .secs { grid-template-columns: minmax(0,1fr); } .wrap { padding-left: 12px; padding-right: 12px; } .stab { min-width: 480px; } }
 /* Board hierarchy (11 Dec): status bar, Now, Up next, drawers; Today: last played, errands, roster. */
-.rovnote { margin: 0; font-size: 12px; color: var(--muted); }
+.rovnote { display: block; box-sizing: border-box; width: 100%; max-width: 1472px; margin: 0 auto; padding: 0 2px; font-size: 12px; line-height: 1.4; color: var(--muted); overflow: visible; text-indent: 0; }
+.wrap > .rovnote { justify-self: stretch; }
+/* Inline icons (To Send): quiet, one colour, never decorative. */
+.ic { display: inline-block; vertical-align: -2px; flex: none; color: var(--muted); }
+.kic { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: 4px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); vertical-align: middle; }
+.kic .ic { color: var(--fg); }
+.fchip .ic, .seg button .ic { margin-right: 4px; vertical-align: -2px; }
+.checks .why .src { display: inline-flex; margin-right: 5px; vertical-align: middle; cursor: help; }
+.checks .why .src .ic { color: var(--accent); }
+/* Character page hero (the player 11 Dec): paper-doll left, Now and Up next right. */
+.herogrid { display: grid; grid-template-columns: minmax(340px, 42%) minmax(0, 1fr); gap: 16px; align-items: start; }
+.herocol { display: grid; gap: 16px; min-width: 0; align-content: start; }
+@media (max-width: 959px) { .herogrid { grid-template-columns: minmax(0, 1fr); } }
+.herogrid .portrait { height: 270px; }
+.kitstd { display: flex; gap: 12px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.kitstd b { font-family: var(--display); font-size: 17px; letter-spacing: .02em; }
+.kitstd small { display: block; color: var(--muted); font-size: 12.5px; }
+.herogrid, .herocol, .kitcard { min-width: 0; max-width: 100%; }
 .statusbar { gap: 8px; }
 .sb-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .sb-top .nm { font-family: var(--display); font-size: 22px; font-weight: 700; letter-spacing: .02em; }
@@ -755,12 +784,18 @@ const savedTs = (n) => { const at = savedAt(D.chars[n]), t = at ? Date.parse(at)
 const playable = () => D.order.filter((n) => !STORAGE.has(n))
   .sort((a, b) => (savedTs(b) - savedTs(a)) || ((D.chars[b].level || 0) - (D.chars[a].level || 0)) || a.localeCompare(b));
 const tabPlace = (c) => { const l = c.loc || {}; return [l.zone, l.subzone].find((v) => v && v !== "unknown") || ""; };
+// Short zone names for the tab subline; the full place stays in the hover title.
+const ZSHORT = { "The Barrens": "Barrens", "Stormwind City": "Stormwind", "Redridge Mountains": "Redridge", "Scarlet Raven Tavern": "Scarlet Raven", "Lakeshire Inn": "Lakeshire" };
+const shortPlace = (p) => ZSHORT[p] || p.replace(/^The /, "").replace(/ (City|Mountains|Inn|Tavern)$/, "");
+const fullPlace = (c) => { const l = c.loc || {}; return [l.subzone, l.zone].filter((v, i, a) => v && v !== "unknown" && a.indexOf(v) === i).join(", "); };
 function renderStrip() {
-  document.getElementById("strip").innerHTML = playable().map((n) => {
+  const chars = playable();
+  document.getElementById("strip").style.setProperty("--nchars", chars.length);
+  document.getElementById("strip").innerHTML = chars.map((n) => {
     const c = D.chars[n], pct = restedPct(c), place = tabPlace(c);
     return `<a class="tab" role="tab" id="tab-${esc(n)}" href="#char/${esc(n)}" aria-selected="${S.view === "char" && S.sel === n}">${ava(n)}`
       + `<span class="nm">${esc(n)}</span>${gradeBadge(n, false, true)}`
-      + `<span class="meta">L${esc(c.level ?? "?")}${place ? ` · ${esc(place)}` : ""}</span>`
+      + `<span class="meta" title="${esc(`Level ${c.level ?? "?"}${fullPlace(c) ? " · " + fullPlace(c) : ""}`)}">L${esc(c.level ?? "?")}${place ? ` · ${esc(shortPlace(place))}` : ""}</span>`
       + `<span class="rest${pct ? "" : " none"}" role="img" aria-label="Rested XP ${pct} percent" title="Rested XP: ${pct}% of a level (the bar is full at the game's 150% cap)"><span class="rbar"><i style="width:${Math.min(100, pct / 1.5)}%"></i></span><span class="rpct num">${pct}%</span></span></a>`;
   }).join("");
   const pill = (href, id, label, badge, on) => `<a class="pill" role="tab" id="tab-${esc(id)}" href="${href}" aria-selected="${on}">${esc(label)}${badge ? `<span class="n num">${badge}</span>` : ""}</a>`;
@@ -774,6 +809,7 @@ function renderStrip() {
 }
 function stripEdges() {
   const s = document.getElementById("strip"), w = document.getElementById("stripwrap");
+  if (matchMedia("(min-width: 1024px)").matches) { w.classList.remove("fl", "fr"); return; }  // the desktop grid always fits: no fades, no arrows
   w.classList.toggle("fl", s.scrollLeft > 4);
   w.classList.toggle("fr", s.scrollLeft + s.clientWidth < s.scrollWidth - 4);
 }
@@ -911,6 +947,34 @@ function buyCard() {
     + toolNote("get_buys", D.buys.length) + `<div>${lines || (LIVE.loaded.has("get_buys") ? `<p class="empty">Nothing worth buying in the current plan.</p>` : "")}</div>`
     + `<p class="rules">From the roster plan: binds on equip, wearable now or within 2 levels, at least +5 and 5 points per gold. Copies already held count first. Unit prices come from the saved AH scan; check the listing before buying.${D.meta.unscored.length ? ` Not covered: ${esc(D.meta.unscored.join(", "))}.` : ""}</p></section>`;
 }
+/* Inline SVG icons: kind of item (gear, goal, recipe, sell) and where it sits now (bag, bank, mail). One colour, with a title for hover and screen readers. */
+const icon = (paths, label) => `<svg class="ic" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${esc(label)}"><title>${esc(label)}</title>${paths}</svg>`;
+const KIND_ICON = {
+  gear: ["Gear", `<path d="M8 1.8 13 3.6V8c0 3-2.2 5.2-5 6.4C5.2 13.2 3 11 3 8V3.6Z"/><path d="M8 4.6v6M5.8 6.8h4.4"/>`],
+  goal: ["Goal", `<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3"/><circle cx="8" cy="8" r=".8" fill="currentColor"/>`],
+  recipe: ["Recipe", `<path d="M8 4C6.5 3 4.5 2.8 2 3v9.5c2.5-.2 4.5 0 6 1 1.5-1 3.5-1.2 6-1V3c-2.5-.2-4.5 0-6 1ZM8 4v9.5"/>`],
+  sell: ["Sell on AH", `<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3.2"/>`],
+};
+const kindIcon = (k) => KIND_ICON[k] ? `<span class="kic">${icon(KIND_ICON[k][1], KIND_ICON[k][0])}</span>` : `<span class="tag k-${esc(k)}">${esc(KIND[k] || k)}</span>`;
+const SRC_ICON = {
+  bags: `<path d="M3.5 6h9l.7 7.5H2.8Z"/><path d="M5.8 6V4.8a2.2 2.2 0 0 1 4.4 0V6"/>`,
+  bank: `<rect x="2" y="3" width="12" height="10" rx="1.5"/><circle cx="8" cy="8" r="2.2"/><path d="M8 5.7v.7M8 9.6v.7"/>`,
+  mail: `<rect x="1.8" y="3.5" width="12.4" height="9" rx="1.2"/><path d="M2 4.6 8 9l6-4.4"/>`,
+};
+// "…; in Bank's bags" / "in Bank's bank" / "in mailbox" / "in mail" at the end of an item note becomes a source icon.
+const SRC_RE = /\s*[;,.]?\s*\bin\s+(?:the\s+)?(?:([A-Za-z][\w'’-]*)['’]s\s+(bags?|bank)|(mailbox|mail))\b\.?/i;
+function splitSource(text) {
+  const m = SRC_RE.exec(text || "");
+  if (!m) return { text: text || "", src: "" };
+  const kind = m[3] ? "mail" : /^bank/i.test(m[2]) ? "bank" : "bags", full = m[3] ? `In ${m[3].toLowerCase()}` : `In ${m[1]}'s ${m[2].toLowerCase()}`;
+  return { text: (text.slice(0, m.index) + text.slice(m.index + m[0].length)).replace(/[\s;,]+$/, "").trim(), src: `<span class="src" title="${esc(full)}">${icon(SRC_ICON[kind], full)}</span>` };
+}
+// "Main Hand: item level 25 over Shadowhide Maul (23), wear at 20" -> "Main Hand · ilvl 25 vs 23 (wear 20)"
+const tightNote = (t) => (t || "").replace(/^(.+?):\s*item level (\d+) over .+? \((\d+)\)(?:,\s*wear at (\d+))?/i, (_, slot, a, b, w) => `${slot} · ilvl ${a} vs ${b}${w ? ` (wear ${w})` : ""}`).trim();
+function whyLine(text) {
+  const sp = splitSource(text), tight = tightNote(sp.text);
+  return tight || sp.src ? `<span class="why" title="${esc(text)}">${sp.src}${esc(tight)}</span>` : "";
+}
 function sendCard() {
   const rows = mail().now, tags = ["all", "gear", "goal", "recipe", "sell"];
   const shown = rows.filter((r) => S.sendTag === "all" || r.kind === S.sendTag);
@@ -925,13 +989,13 @@ function sendCard() {
       const k = key(r), done = !!S.ticks[k];
       const toTxt = r.kind === "sell" && r.from === (r.to || D.store) ? "list on the AH" : `→ ${r.to || D.store}`;
       return `<li class="${done ? "done" : ""}"><label class="chk"><input type="checkbox" data-tick="${esc(k)}" ${done ? "checked" : ""}>`
-        + `<span><span class="it"><span class="tag k-${esc(r.kind)}">${esc(KIND[r.kind] || r.kind)}</span> ${esc(r.item)} <span class="num">×${esc(r.count)}</span> <b>${esc(toTxt)}</b></span>`
-        + `${r.for ? `<span class="why">${esc(r.for)}</span>` : ""}</span></label></li>`;
+        + `<span><span class="it">${kindIcon(r.kind)}${esc(r.item)} <span class="num">×${esc(r.count)}</span> <b>${esc(toTxt)}</b></span>`
+        + `${r.for ? whyLine(r.for) : ""}</span></label></li>`;
     }).join("")}</ul></details>`;
   }).join("");
   const count = (t) => t === "all" ? rows.length : rows.filter((r) => r.kind === t).length;
   return `<section class="card" id="send">${toolNote("get_stash", rows.length)}<div class="card-head"><h2>Send now</h2><span class="muted small">log in the sender, open the mailbox, tick as you go (ticks stay in this browser only)</span></div>
-    <div class="seg" role="group" aria-label="Filter by kind">${tags.map((t) => `<button type="button" data-tag="${t}" aria-pressed="${S.sendTag === t}">${t === "all" ? "All" : esc(KIND[t])[0].toUpperCase() + esc(KIND[t]).slice(1)} <span class="num muted">${count(t)}</span></button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="Filter by kind">${tags.map((t) => `<button type="button" data-tag="${t}" aria-pressed="${S.sendTag === t}">${t === "all" ? "All" : (KIND_ICON[t] ? icon(KIND_ICON[t][1], KIND_ICON[t][0]) : "") + esc(KIND[t])[0].toUpperCase() + esc(KIND[t]).slice(1)} <span class="num muted">${count(t)}</span></button>`).join("")}</div>
     ${cards ? `<div class="sgrid">${cards}</div>` : `<p class="empty">Nothing to send.</p>`}</section>`;
 }
 function foldCard(id, title, rows, why) {
@@ -940,7 +1004,7 @@ function foldCard(id, title, rows, why) {
   rows.forEach((r) => (by[r.from] ||= []).push(r));
   return `<details class="card" id="${id}"><summary><h2>${esc(title)}</h2><span class="muted small">${plural(rows.length, "stack")} · ${esc(why)}</span></summary><div class="sgrid">${Object.keys(by).sort().map((f) =>
     `<div class="sender"><h3>Log in ${esc(f)} <span>${by[f].length}</span></h3><ul class="checks">${by[f].map((r) => `<li><span></span><span><span class="it">${esc(r.item)} <span class="num">×${esc(r.count)}</span></span>`
-      + `<span class="why">${esc([r.where, r.for].filter(Boolean).join(" · "))}</span></span></li>`).join("")}</ul></div>`).join("")}</div></details>`;
+      + `${whyLine([r.where, r.for].filter(Boolean).join(" · "))}</span></li>`).join("")}</ul></div>`).join("")}</div></details>`;
 }
 /* the player 9 Dec, decision 2: gear more than 2 levels from its wearer waits here instead of in Send now (extract.py hold_back). */
 function heldCard() {
@@ -1103,12 +1167,12 @@ function slotBox(n, s) {
 }
 function kitCard(n) {
   const c = D.chars[n], k = c.kit, pic = (D.avatars || {})[n];
+  const head = k ? `<div class="kitstd">${gradeBadge(n, true)}<div><b style="color:var(--g-${esc(k.grade)}, var(--fg))">Kit ${esc(k.grade)} · ${esc(Math.round(k.pct))}%</b><small>average item level ${esc(k.avg ?? "—")} against ${esc(k.E)} expected</small><small>${plural(k.empty_count, "empty slot")}</small></div></div>`
+    : `<div class="kitstd"><small>${STORAGE.has(n) ? "Storage character: no kit grade" : "Kit grade not recorded"}</small></div>`;
   const core = (pic ? `<img class="portrait" src="${esc(pic)}" alt="${esc(n)} in game" style="--cc:${cc(n)}">` : `${ava(n, "xl")}<span class="cname">${esc(n)}</span>`)
     + `<small>Level ${esc(c.level ?? "?")} ${esc(raceName(c.race))} ${esc(c.class || "")}</small>`
-    + (k ? `<div class="kithead">${gradeBadge(n, true)}<div><b>Kit ${esc(k.grade)} · ${esc(k.pct)}%</b><small>item level ${esc(k.avg ?? "—")} against ${esc(k.E)}</small><small>${plural(k.empty_count, "empty slot")}</small></div></div>`
-      : `<small>${STORAGE.has(n) ? "Storage character: no kit grade" : "Kit grade not recorded"}</small>`)
     + `<small class="hint">Hover, focus or tap a slot for its in-game tooltip.</small><button type="button" class="go slotbtn" data-slots="Show the gear slots">Show the gear slots</button>`;
-  return `<section class="card kitcard" aria-label="Picture and kit"><div class="doll"><div class="side">${DOLL_LEFT.map((s) => slotBox(n, s)).join("")}</div>`
+  return `<section class="card kitcard" aria-label="Picture and kit">${head}<div class="doll"><div class="side">${DOLL_LEFT.map((s) => slotBox(n, s)).join("")}</div>`
     + `<div class="core">${core}</div><div class="side">${DOLL_RIGHT.map((s) => slotBox(n, s)).join("")}</div><div class="weapons">${DOLL_LOW.map((s) => slotBox(n, s)).join("")}</div></div>`
     + (k ? `<p class="rules">${esc(k.why)}</p>` : "") + `</section>`;
 }
@@ -1382,13 +1446,14 @@ function charHtml(n) {
   const gp = guideParts(n), best = myBuys(n).find((o) => o.x.buy || o.x.send) || null, nx = c.upgrades.next[0];
   const mailHere = D.holdings.filter((h) => h[0] === n && h[2] === "mail");
   const tb = c.talent_build;
+  const doll = !STORAGE.has(n);  // playable characters get the paper-doll hero; Bank and Guild keep one clean column
   const secs = [
     sec("plan", "Levelling route and steps", esc([open[0] ? `next: ${open[0].text.split(/[:(,]/)[0]}` : "no open step", `${open.length} of ${steps.length} steps open`, rp.here ? `route: ${rp.here.st.zone}${rp.atZone ? "" : ` (fits level ${c.level})`}` : "", nComing ? `${nComing} coming by mail` : ""].filter(Boolean).join(" · ")),
       sub("sub-steps", "Next steps", `${open.length} of ${steps.length} open`, stepsHtml(n))
       + sub("sub-route", "Levelling route", esc(`${rp.here ? `${rp.atZone ? "here" : `fits level ${c.level}`}: ${rp.here.st.zone}` : "between stops"}${rp.now.length > 1 ? ` (+${rp.now.length - 1} more fit level ${c.level})` : ""} · ${rp.done.length} of ${rp.total} done`), routeHtml(n))
       + sub("sub-plan", "Roster plan", esc(`${nComing} coming by mail · ${pp.needs.length} goal needs`), planHtml(n))),
-    sec("gear", "Gear", esc([k ? `kit ${k.grade} (${Math.round(k.pct)}%)` : STORAGE.has(n) ? "storage: no kit grade" : "kit grade not recorded", k ? `${plural(k.empty_count, "empty slot")}` : "", best ? `buy: ${best.x.name} +${gainTxt(best.r.gains[0])}` : nx && k ? `best upgrade: ${nx.slot} +${nx.gain}` : ""].filter(Boolean).join(" · ")),
-      sub("sub-kit", "Kit grade and gear slots", esc(k ? `kit ${k.grade} (${Math.round(k.pct)}%)` : "no kit grade"), kitCard(n))
+    sec("gear", doll ? "Gear details and upgrades" : "Gear", esc([doll ? "" : k ? `kit ${k.grade} (${Math.round(k.pct)}%)` : STORAGE.has(n) ? "storage: no kit grade" : "kit grade not recorded", doll ? "" : k ? `${plural(k.empty_count, "empty slot")}` : "", best ? `buy: ${best.x.name} +${gainTxt(best.r.gains[0])}` : nx && k ? `best upgrade: ${nx.slot} +${nx.gain}` : ""].filter(Boolean).join(" · ")),
+      (doll ? "" : sub("sub-kit", "Kit grade and gear slots", esc(k ? `kit ${k.grade} (${Math.round(k.pct)}%)` : "no kit grade"), kitCard(n)))
       + sub("sub-gear", "Worn gear", esc(k ? `average item level ${k.avg} against ${k.E}` : `${c.gear.length} items`), gearTable(n))
       + sub("sub-upg", "Upgrades and enchants", esc(`${c.upgrades.next.length} upgrades · ${c.upgrades.enchants.length} enchant slots`), upgradesHtml(n))
       + sub("sub-guide", "Gear plan", esc(gp ? `level ${gp.b.level}: ${gp.worn.length} of ${gp.b.rows.length} worn · ${gp.reach.length} reachable within ${D.meta.ahead} levels` : "no guide stored"), guideHtml(n))
@@ -1407,7 +1472,8 @@ function charHtml(n) {
       + sub("sub-mail", "Mailbox", esc(mailHere.length ? `${mailHere.length} waiting` : "empty"), mailHere.length ? `<div class="cols2">${mailHere.map((h) => `<div data-hl="${esc(h[1].toLowerCase())}">${esc(h[1])} <span class="num muted">×${esc(h[3])}</span></div>`).join("")}</div>` : `<p class="empty">Nothing in the mailbox at the last save.</p>`)),
     sec("notes", "Scratch pad", esc(`${LIVE.jots.filter((j) => j.char === n && !j.done).length} open notes`), notesHtml(n)),
   ];
-  return toolNote("get_character_sitrep:" + n, LIVE.raw[n] ? 1 : 0) + statusBar(n) + nowCard(n) + upNextCard(n) + `<div class="secs">${secs.join("")}</div>`;
+  const top = doll ? `<div class="herogrid">${kitCard(n)}<div class="herocol">${nowCard(n)}${upNextCard(n)}</div></div>` : nowCard(n) + upNextCard(n);
+  return toolNote("get_character_sitrep:" + n, LIVE.raw[n] ? 1 : 0) + statusBar(n) + top + `<div class="secs">${secs.join("")}</div>`;
 }
 
 /* ---------- one search box over everything ---------- */
