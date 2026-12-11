@@ -663,6 +663,26 @@ details.gd-all > summary { cursor: pointer; font-size: 12.5px; display: flex; fl
 .gd-pg .gd-pgl { font-size: 12px; display: block; }
 .gd-pg, .gd-pg > div { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 760px) { .gd-cols { grid-template-columns: minmax(0, 1fr); } }
+
+.xs-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+.xs-card { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; display: grid; gap: 4px; min-width: 0; }
+.xbadge { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line-2); color: var(--muted); white-space: nowrap; }
+.xbadge.gold { border-color: var(--gold); color: var(--gold); }
+.xsep { display: inline-block; width: 10px; }
+.xtw { overflow-x: auto; max-width: 100%; }
+.xt { width: 100%; border-collapse: collapse; font-size: 13px; }
+.xt th, .xt td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+.xt th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.xt td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.xt tr.xgrp th { color: var(--gold); padding-top: 10px; }
+.xbar { height: 7px; display: inline-block; width: 70px; vertical-align: middle; margin-right: 4px; } .xbar .cur { background: var(--gold); }
+.xok { color: #6fbf73; font-weight: 700; }
+.xv { font-size: 12px; padding: 1px 7px; border-radius: 6px; border: 1px solid; white-space: nowrap; }
+.xv { display: inline-block; width: auto; } .xv.xv-craft { color: #6fbf73; border-color: #6fbf73; } .xv.xv-buy { color: var(--gold); border-color: var(--gold); } .xv.xv-chk { color: var(--muted); border-color: var(--line-2); }
+.xfacs { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; min-width: 0; }
+.xfac { min-width: 0; } .xfac h3, #food h3 { margin: 4px 0; font-size: 14px; color: var(--gold); }
+@media (max-width: 600px) { .xfacs { grid-template-columns: 1fr; } .xbar { width: 40px; } .xt { font-size: 12px; } .xt th, .xt td { padding: 4px 3px; }
+  #stockpile .xt th:nth-child(5), #stockpile .xt td:nth-child(5), #food .xt th:nth-child(4), #food .xt td:nth-child(4) { display: none; } }
 </style>
 </head>
 <body>
@@ -1033,9 +1053,10 @@ async function loadGuide() {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const d = await r.json();
     GUIDE = d.guide || null;
+    XC = { stockpile: d.stockpile || null, factories: d.factories || null, food: d.food || null };
     delete LIVE.errors.guide;
   } catch (e) { if (!GUIDE) LIVE.errors.guide = { message: "The levelling guide did not load (" + (e.message || "error") + ")." }; }
-  if (S.view === "guide") refreshPage();
+  if (S.view === "guide" || S.view === "crafting" || S.view === "today") refreshPage();
 }
 // Waves from the guide; any playable character the guide does not list joins an "Unassigned" group, so a new character shows up by itself.
 function gWaves() {
@@ -1309,7 +1330,7 @@ function spotlightCard() {
 function todayHtml() {
   const jumps = [["spot", "Last played"], ["buy", "Worth buying"], ["roster", "Characters"]], n = mail().now.length;
   return `<nav class="jumps" aria-label="Jump to">${jumps.map(([id, t]) => `<a class="fchip" href="#today/${id}">${t}</a>`).join("")}<a class="fchip" href="#send">To Send${n ? ` <span class="n">${n}</span>` : ""}</a></nav>`
-    + spotlightCard() + buyCard() + rosterCard();
+    + spotlightCard() + foodCardHtml() + buyCard() + rosterCard();
 }
 /* To Send (the player 11 Dec): everything to mail, in the order Send now, Held back, Clear out, Vendor. */
 function sendHtml() {
@@ -1358,6 +1379,70 @@ function catGroups(list) {
   list.forEach((r) => (by[r.cat] ||= []).push(r));
   return [...CAT_ORDER, ...Object.keys(by).filter((c) => !CAT_ORDER.includes(c)).sort()].filter((c) => by[c]).map((c) => `<div class="cat"><h3>${esc(c.replace("Gear: ", "Gear · "))} <span>(${by[c].length})</span></h3>${by[c].map(recRow).join("")}</div>`).join("");
 }
+
+/* ---------- Crafting extras (11 Dec): Wave 3 Guild stockpile, craft vs buy factories, food factory. All numbers from data/wow.db via bin/board-publish. ---------- */
+let XC = { stockpile: null, factories: null, food: null };
+S.xc = { who: "All", span: "1-300" };
+const xMoney = (c) => c == null ? `<span class="muted">no price</span>` : coins(c);
+function stockpileHtml() {
+  const sp = XC.stockpile;
+  if (!sp) return "";
+  const f = S.xc, rows = sp.lists[`${f.who}|${f.span}`] || [];
+  const cats = ["Cloth", "Ore & Bars", "Stone", "Leather", "Herbs & Vials", "Other"];
+  const cards = sp.plans.map((c) => `<div class="xs-card"><div><b style="color:${CLASS_COL[c.class] || "#999"}">${esc(c.name)}</b> <span class="muted small">${c.level ? "L" + c.level : ""}${c.parked ? " · parked" : ""}</span> <span class="xbadge gold">Flip @ L${sp.flip_level} (decide on the fly)</span></div>
+    <div class="small">Now: ${esc(c.now.join(" + "))} → <b>${c.plan.map((p) => esc(p.prof) + (p.stage === 2 ? ' <span class="xbadge">Stage 2</span>' : "")).join(" + ")}</b></div><div class="muted small">${esc(c.why)}</div></div>`).join("");
+  const pills = ["All", ...sp.plans.map((c) => c.name)].map((w) => `<button type="button" class="fchip" data-xwho="${esc(w)}" aria-pressed="${f.who === w}">${w === "All" ? "All mats" : esc(w)}</button>`).join("")
+    + `<span class="xsep"></span>` + ["1-150", "1-225", "1-300"].map((t) => `<button type="button" class="fchip" data-xspan="${t}" aria-pressed="${f.span === t}">${t.replace("-", "–")}</button>`).join("");
+  const tot = rows.reduce((a, r) => a + (r.cost || 0), 0), unpriced = rows.filter((r) => r.short && r.cost == null).length;
+  const body = cats.filter((c) => rows.some((r) => r.cat === c)).map((c) => `<tr class="xgrp"><th colspan="6">${esc(c)}</th></tr>` + rows.filter((r) => r.cat === c).map((r) => {
+    const pct = Math.min(100, Math.round(100 * r.have / Math.max(1, r.need)));
+    return `<tr><td>${esc(r.item)}${r.ore && r.ore_have ? ` <span class="muted small">+${fmt(r.ore_have)} ${esc(r.ore)}</span>` : ""}${r.stage2 ? ` <span class="xbadge" title="${r.stage2} of these are for Stage 2 (Kolchak Alchemy)">S2 ${fmt(r.stage2)}</span>` : ""}</td><td class="num">${fmt(r.vault)}</td><td class="num">${fmt(r.alts)}</td><td class="num">${fmt(r.need)}</td>
+      <td><div class="bar xbar"><span class="cur" style="width:${pct}%"></span></div><span class="muted small">${pct}%</span></td><td class="num">${r.short ? xMoney(r.cost) : '<span class="xok">✓</span>'}</td></tr>`;
+  }).join("")).join("");
+  return `<section class="card" id="stockpile"><div class="card-head"><h2>Wave 3 Guild stockpile · have vs need</h2><span class="muted small">Staging on ${esc(sp.vault)} · shortfall ≈ ${coinText(tot)} at AH/vendor prices${unpriced ? ` · ${unpriced} items unpriced` : ""}</span></div>
+    <div class="xs-cards">${cards}</div><div class="frow">${pills}</div>
+    <div class="xtw"><table class="xt"><thead><tr><th>Item</th><th>In ${esc(sp.vault)}</th><th>On alts</th><th>Need</th><th>Progress</th><th>Est. cost</th></tr></thead><tbody>${body}</tbody></table></div>
+    <details class="fold"><summary>About these targets</summary><p class="rules">${esc(sp.source)} Bars also count unsmelted ore. “On alts” is unbound stock in bags, bank and mail of every other character, ready to mail.</p></details></section>`;
+}
+function facTable(title, rows, eff) {
+  const vb = (r) => `<span class="xv ${r.verdict === "Craft" ? "xv-craft" : r.verdict === "Buy on AH" ? "xv-buy" : "xv-chk"}">${esc(r.verdict)}</span>${r.save ? ` <span class="muted small">saves ${coinText(r.save)}</span>` : ""}`;
+  return `<div class="xfac"><h3>${esc(title)}</h3><div class="xtw"><table class="xt"><thead><tr><th>Item</th><th>${eff ? "Buff · lvl" : "Skill"}</th><th>Craft</th><th>AH</th><th>Verdict</th><th>Mats</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr title="${esc(r.reagents.map((g) => g.count + "× " + g.item + (g.vendor ? " (vendor)" : "")).join(", "))}"><td>${esc(r.recipe)}${r.makes > 1 ? ` <span class="muted small">×${r.makes}</span>` : ""}</td><td class="small">${eff ? esc(r.effect) + ` <span class="muted">L${r.level}</span>` : r.req}</td><td class="num">${r.missing.length ? '<span class="muted">missing price</span>' : xMoney(r.craft)}</td><td class="num">${r.ah == null ? '<span class="muted">no listing</span>' : coins(r.ah)}</td><td>${vb(r)}</td><td class="num">${r.crafts_now == null ? '<span class="muted">vendor</span>' : fmt(r.crafts_now)}</td></tr>`).join("")}</tbody></table></div></div>`;
+}
+function factoriesHtml() {
+  const f = XC.factories;
+  if (!f) return "";
+  return `<section class="card" id="factories"><div class="card-head"><h2>Consumable factories · craft vs buy</h2><span class="muted small">Reagents at vendor price, else AH lowest · Mats = crafts the roster can make now · hover a row for reagents</span></div>
+    <div class="xfacs">${facTable("Keraera · Potions & Elixirs", f.keraera, false)}${facTable("Gary · Buff Food", f.gary, true)}</div></section>`;
+}
+function foodRows(compact) {
+  const ff = XC.food;
+  return ff.people.map((p) => `<tr><td><b style="color:${CLASS_COL[p.class] || "#999"}">${esc(p.name)}</b> <span class="muted small">L${p.level}</span></td>
+    <td>${p.best ? `${esc(p.best.recipe)} <span class="muted small">+${p.best.amount} ${esc(p.best.stat)}</span>${p.best.gary_knows ? "" : ' <span class="xbadge">Gary to learn</span>'}` : '<span class="muted">none yet</span>'}</td>
+    <td class="num">${p.best ? fmt(p.best.on_char) + " / " + fmt(p.best.in_vault) : "–"}</td>${compact ? "" : `<td class="small">${p.next ? `L${p.next.level} ${esc(p.next.recipe)} (+${p.next.amount} ${esc(p.next.stat)})` : "–"}</td>`}</tr>`).join("");
+}
+function foodSendRows() {
+  return XC.food.send.map((s) => `<tr><td>${esc(s.item)}${s.vendor ? ' <span class="xbadge">vendor</span>' : ""}</td><td class="num">${fmt(s.need)}</td><td class="num">${fmt(s.on_cook)}</td><td class="num">${fmt(s.vault)}</td><td class="num">${fmt(s.alts)}</td><td class="num">${s.vendor ? (s.vendor_cost != null ? coins(s.vendor_cost) : "–") : s.short ? fmt(s.short) + " · " + xMoney(s.cost) : '<span class="xok">✓</span>'}</td></tr>`).join("");
+}
+function foodHtml() {
+  const ff = XC.food;
+  if (!ff) return "";
+  return `<section class="card" id="food"><div class="card-head"><h2>Food factory · best buff food per character</h2><span class="muted small">Send raw mats → ${esc(ff.cook)} cooks in batches of ${ff.batch} → ships stacks to ${esc(ff.vault)} or straight to alts</span></div>
+    <div class="xtw"><table class="xt"><thead><tr><th>Character</th><th>Best food now</th><th>On char / ${esc(ff.vault)}</th><th>Next unlock</th></tr></thead><tbody>${foodRows(false)}</tbody></table></div>
+    <h3>Batches for ${esc(ff.cook)}</h3><div class="small">${ff.batches.map((b) => `<div><b>${esc(b.recipe)}</b> ×${b.makes} (${b.crafts} crafts) for ${esc(b.for.join(", "))}${b.gary_knows ? "" : ' <span class="xbadge">learn first</span>'}: ${esc(b.mats.map((m) => m.count + "× " + m.item).join(", "))}</div>`).join("")}</div>
+    <h3>Raw mats to send ${esc(ff.cook)}</h3><div class="xtw"><table class="xt"><thead><tr><th>Item</th><th>Need</th><th>On ${esc(ff.cook)}</th><th>In ${esc(ff.vault)}</th><th>Other alts</th><th>Short · AH cost</th></tr></thead><tbody>${foodSendRows()}</tbody></table></div></section>`;
+}
+function foodCardHtml() {
+  const ff = XC.food;
+  if (!ff) return "";
+  const short = ff.send.filter((s) => s.short).length;
+  return `<section class="card" id="food-card"><div class="card-head"><h2>Food factory</h2><span class="muted small">${short ? short + " raw mats short for one batch each" : "all raw mats in stock"} · <a href="#crafting">Craft vs buy & batches →</a></span></div>
+    <div class="xtw"><table class="xt"><thead><tr><th>Character</th><th>Best food now</th><th>On char / ${esc(ff.vault)}</th></tr></thead><tbody>${foodRows(true)}</tbody></table></div></section>`;
+}
+function bindXc(main) {
+  main.querySelectorAll("[data-xwho]").forEach((b) => b.onclick = () => { S.xc.who = b.dataset.xwho; rerenderCrafting(); });
+  main.querySelectorAll("[data-xspan]").forEach((b) => b.onclick = () => { S.xc.span = b.dataset.xspan; rerenderCrafting(); });
+}
 function craftingHtml() {
   const f = S.craft, words = (document.getElementById("q").value || f.q).trim().toLowerCase().split(/\s+/).filter(Boolean), res = matchers(words, D.recipes.map(hay));
   const profs = [...new Set(D.recipes.map((r) => r.prof))].sort();
@@ -1386,10 +1471,10 @@ function craftingHtml() {
     <div class="legend"><span>Who knows it, by skill colour (hover or focus for the label):</span>${Object.entries(RC).map(([c, [, label, why]]) => `<span title="${esc(why)}">${kn(label, c)}</span>`).join("")}
       <span><span class="fit" style="--cc:#999">Name <b class="gain">+6</b></span> an upgrade for them by +${m.min_gain} or more (dashed: within ${m.ahead} levels)</span></div>
     <details class="fold"><summary>About this data</summary><p class="rules">Recipes from each character's last save, joined with data/wow.db (recipe, materials) and the Wowhead tooltip cache. ${m.dupes} duplicate or misfiled recipe records removed. Bind: ${m.bind_known} from tooltips, ${m.bind_trade} tradeable because they are listed on the AH, ${m.bind_unknown} unknown (treated as the crafter's own). Upgrade chips come only from the saved roster buy plan; unscored classes do not receive inferred scores.</p></details></section>
-    ${toolNote("get_recipes", D.recipes.length)}${sections || `<section class="card cempty"><p class="empty">No recipe matches${f.q ? ` “${esc(f.q)}”` : ""} with these filters.</p></section>`}`;
+    ${stockpileHtml()}${foodHtml()}${factoriesHtml()}${toolNote("get_recipes", D.recipes.length)}${sections || `<section class="card cempty"><p class="empty">No recipe matches${f.q ? ` “${esc(f.q)}”` : ""} with these filters.</p></section>`}`;
 }
 function bindCrafting(main) {
-
+  bindXc(main);
   main.querySelectorAll("[data-prof]").forEach((b) => b.onclick = () => {
     const p = b.dataset.prof;
     if (!p) S.craft.profs.clear(); else if (S.craft.profs.has(p)) S.craft.profs.delete(p); else S.craft.profs.add(p);
