@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>body{margin:0;font:14px -apple-system,system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><script>/* Stand-in for the Claude artifact runtime, so board/wow-board.html runs as a plain web page (bin/board-publish,
    the player 27 Nov 03:36). It answers the board's own calls from data.json, which bin/board-publish rewrites after each
    game save: mcp.callTool / mcp.watchTool for list_characters, get_character_sitrep, get_needs, get_stash, get_recipes and get_buys, and the db's
-   `steps` (the checklist) and `route` (levelling ticks, empty unless data.json has route_ticks). Read-only: notes and ticks live on the Claude board, so saving them here fails politely. */
+   `steps` (the checklist) and `route` (levelling ticks, empty unless data.json has route_ticks) and `jots` (notes, from state/jots.json). Read-only: saving here fails politely; notes are edited in state/jots.json. */
 (() => {
   let data = null, at = 0, pending = null;
   const load = () => {
@@ -40,7 +40,7 @@
         add: readOnly,
         onSnapshot(cb, onErr) {
           return every(() => load().then((d) => {
-            const rows = name === "steps" ? d.steps || [] : name === "route" ? d.route_ticks || [] : [];
+            const rows = name === "steps" ? d.steps || [] : name === "route" ? d.route_ticks || [] : name === "jots" ? d.jots || [] : [];
             cb({ metadata: { fromCache: false }, docs: rows.map((r) => ({ id: r.id, data: () => r })) });
           }, (e) => onErr && onErr(asError(e))));
         },
