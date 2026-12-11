@@ -1073,7 +1073,7 @@ function gGatesHtml(gates) {
   return `<div class="gd-fg"><span class="tg">Profession gates</span><div class="gd-pr">${ranks.map((r) => {
     const rows = gates.filter((x) => x.rank === r);
     return `<div class="gd-prg"><b>${esc(r)} <small>skill cap ${esc(rows[0].cap)}</small></b><ul>${rows.map((x) =>
-      `<li><span class="gd-pt">${esc(x.track)}</span><span class="lv">L${esc(x.level)}${x.skill ? " · skill " + esc(x.skill) : ""}</span> <span class="gd-tag${x.how === "Trainer" ? "" : " g"}">${esc(x.how)}</span> ${esc(x.where)}${x.legacy ? ` <span class="gd-tag g" title="${esc(x.tip || "")}">★ Legacy ${esc(x.cap)}</span>` : ""}${x.tip && !x.legacy ? `<br><small>${esc(x.tip)}</small>` : ""}</li>`).join("")}</ul></div>`;
+      `<li><span class="gd-pt">${esc(x.track)}</span><span class="lv">L${esc(x.level)}</span>${x.skill ? " · skill " + esc(x.skill) : ""} <span class="gd-tag${x.how === "Trainer" ? "" : " g"}">${esc(x.how)}</span> ${esc(x.where)}${x.legacy ? ` <span class="gd-tag g" title="${esc(x.tip || "")}">★ Legacy ${esc(x.cap)}</span>` : ""}${x.tip && !x.legacy ? `<br><small>${esc(x.tip)}</small>` : ""}</li>`).join("")}</ul></div>`;
   }).join("")}</div></div>`;
 }
 function gFlagsHtml(b, cls) {
@@ -1086,7 +1086,7 @@ function gFlagsHtml(b, cls) {
     n += sk[c].length + qs[c].length;
   }
   const gates = (((GUIDE.profession_gates || {}).gates) || []).filter((x) => gIn(b, x.level));
-  if (!n && !gates.length) return "";
+  if (!n && !gates.length) return cls === "all" ? "" : `<div class="gd-flags"><p class="small muted" style="margin:0"><span class="gd-cb" style="--cc:${gClsCol(cls)}">${esc(cls)}</span> No trainer, quest or profession milestone in this bracket.</p></div>`;
   let body = "";
   if (cls !== "all") {
     const c = cls;
