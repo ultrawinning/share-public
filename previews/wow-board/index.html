@@ -623,6 +623,45 @@ details.sec, details.subs, .tablewrap { min-width: 0; max-width: 100%; }
 .gd-d, .gd-d * { overflow-wrap: anywhere; }
 .gd-d, .gd-tr, .gd-wave, .gd-ctl { grid-template-columns: minmax(0, 1fr); }
 .gd-d li > span:last-child { min-width: 0; }
+/* Guide layers (11 Dec): class filter, per-bracket Class & Profession Flags, profession cap strip. */
+.gd-cb { font-size: 11px; font-weight: 700; border: 1px solid var(--cc, var(--line-2)); color: var(--cc, var(--muted)); border-radius: 4px; padding: 0 6px; white-space: nowrap; line-height: 1.6; }
+.gd-cls .cdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--cc); margin-right: 5px; }
+.gd-flags { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; display: grid; gap: 8px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.gd-flags, .gd-flags * { overflow-wrap: anywhere; }
+.gd-flags > h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0; }
+.gd-fg { display: grid; gap: 4px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.gd-fg > .tg { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--accent); }
+.gd-sk { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 2px 14px; min-width: 0; }
+.gd-sk > div { font-size: 12.5px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 8px; align-items: baseline; }
+.gd-sk .lv, .gd-pr .lv { font-family: var(--mono); font-size: 12px; color: var(--accent-2); }
+.gd-sk small, .gd-cq small, .gd-pr small { color: var(--muted); }
+.gd-cq { border: 1px solid var(--line); border-left: 3px solid var(--cc, var(--accent)); border-radius: 6px; background: var(--panel-2); padding: 5px 10px; min-width: 0; }
+.gd-cq summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: 12.5px; }
+.gd-cq .body { display: grid; gap: 4px; margin-top: 6px; font-size: 12.5px; }
+.gd-cq .body p { margin: 0; }
+.gd-zs { display: flex; flex-wrap: wrap; gap: 4px; }
+.gd-zs span { font-size: 11px; font-weight: 600; border-radius: 4px; padding: 1px 6px; border: 1px solid var(--line-2); color: var(--muted); white-space: nowrap; }
+.gd-zs span.x { border-color: var(--accent); color: var(--accent); }
+.gd-tag { font-size: 10.5px; border: 1px solid var(--line-2); border-radius: 999px; padding: 0 6px; color: var(--muted); white-space: nowrap; }
+.gd-tag.g { border-color: var(--accent); color: var(--accent-2); }
+.gd-tag.w { border-color: var(--warn-fg); color: var(--warn-fg); }
+details.gd-all { border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); padding: 4px 10px; min-width: 0; }
+details.gd-all > summary { cursor: pointer; font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.gd-allrow { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 10px; align-items: baseline; font-size: 12.5px; padding: 3px 0; border-top: 1px solid var(--line); }
+.gd-allrow:first-of-type { border-top: 0; }
+.gd-it { display: inline-block; margin-right: 10px; }
+.gd-it b { font-family: var(--mono); font-weight: 600; font-size: 12px; color: var(--accent-2); margin-right: 3px; }
+.gd-it.q::before { content: "\2605 "; color: var(--accent); }
+.gd-pr { display: grid; gap: 6px; min-width: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.gd-prg { border-left: 3px solid var(--accent); background: var(--panel-2); border-radius: 0 6px 6px 0; padding: 4px 10px; min-width: 0; }
+.gd-prg > b { font-size: 12px; color: var(--accent-2); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.gd-prg ul { list-style: none; margin: 3px 0 0; padding: 0; display: grid; gap: 3px; }
+.gd-prg li { font-size: 12.5px; }
+.gd-pt { display: inline-block; font-size: 11px; font-weight: 700; color: var(--silver, var(--muted)); min-width: 5.2em; }
+.gd-pg > div { display: grid; gap: 2px; align-content: start; }
+.gd-pg i { font-style: normal; color: var(--muted); display: inline-block; min-width: 5.2em; }
+.gd-pg .gd-pgl { font-size: 12px; display: block; }
+.gd-pg, .gd-pg > div { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 760px) { .gd-cols { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
@@ -979,7 +1018,7 @@ function bindMain(main) {
    data.guide (from data/guide.json via bin/board-publish) holds the route, waves and dungeon chain starts; each character's level, class and zone
    come from the live save (D.chars), so the "Here now" badges move after every save with no edit to the guide. */
 let GUIDE = null;
-S.guide = { wave: "all", who: null, track: "both", br: "All" };
+S.guide = { wave: "all", who: null, track: "both", br: "All", cls: "all" };
 const G_BRACKETS = ["All", "1–10", "10–20", "20–30", "30–40", "40–50", "50–60"];
 const gBand = (lo) => lo < 10 ? "1–10" : lo < 20 ? "10–20" : lo < 30 ? "20–30" : lo < 40 ? "30–40" : lo < 50 ? "40–50" : "50–60";
 function gBracketOf(level) {
@@ -1014,6 +1053,68 @@ function gTrack(label, t, alt) {
     + (t.dungeon ? `<p><b>Dungeon once</b> ${esc(t.dungeon)}</p>` : "")
     + (t.note ? `<p class="warnt">${esc(t.note)}</p>` : "") + `</div>`;
 }
+// Class & profession flags (11 Dec): critical trainer skills, class quests and profession cap gates per bracket, filtered by the Class chips.
+const G_CLASSES = ["Hunter", "Mage", "Paladin", "Rogue", "Druid", "Warrior", "Shaman", "Priest", "Warlock"];
+const gCls = (s) => G_CLASSES.find((x) => x.toLowerCase() === String(s || "").toLowerCase()) || null;
+const gClsCol = (c) => CLASS_COL[c] || "#8a8f98";
+function gIn(b, lv) { const bs = GUIDE.brackets; return lv >= b.lo && (lv < b.hi || (b === bs[bs.length - 1] && lv >= b.hi)); }
+const gZones = (zs) => `<div class="gd-zs">${(zs || []).map((z) => `<span>${esc(z)}</span>`).join("")}</div>`;
+function gQTags(x) {
+  return (x.group ? `<span class="gd-tag g">group</span>` : "") + (x.optional ? `<span class="gd-tag">optional</span>` : "")
+    + (x.detour ? `<span class="gd-tag w" title="Alliance can do it, but it sits in The Barrens: a one-off detour, not a levelling stop">Barrens detour</span>` : "")
+    + (x.verify ? `<span class="gd-tag w" title="Sources disagree: check the first step in game before you travel">check first</span>` : "");
+}
+function gQuestHtml(c, x) {
+  return `<details class="gd-cq" style="--cc:${gClsCol(c)}"><summary><span class="lv">L${esc(x.level)}</span><b>${esc(x.name)}</b>${gQTags(x)}<small>${esc(x.gives)}</small></summary>`
+    + `<div class="body">${gZones(x.zones)}<p>${esc(x.steps)}</p>${x.note ? `<p><small>${esc(x.note)}</small></p>` : ""}</div></details>`;
+}
+function gGatesHtml(gates) {
+  const ranks = [...new Set(gates.map((x) => x.rank))];
+  return `<div class="gd-fg"><span class="tg">Profession gates</span><div class="gd-pr">${ranks.map((r) => {
+    const rows = gates.filter((x) => x.rank === r);
+    return `<div class="gd-prg"><b>${esc(r)} <small>skill cap ${esc(rows[0].cap)}</small></b><ul>${rows.map((x) =>
+      `<li><span class="gd-pt">${esc(x.track)}</span><span class="lv">L${esc(x.level)}${x.skill ? " · skill " + esc(x.skill) : ""}</span> <span class="gd-tag${x.how === "Trainer" ? "" : " g"}">${esc(x.how)}</span> ${esc(x.where)}${x.legacy ? ` <span class="gd-tag g" title="${esc(x.tip || "")}">★ Legacy ${esc(x.cap)}</span>` : ""}${x.tip && !x.legacy ? `<br><small>${esc(x.tip)}</small>` : ""}</li>`).join("")}</ul></div>`;
+  }).join("")}</div></div>`;
+}
+function gFlagsHtml(b, cls) {
+  const classes = cls === "all" ? G_CLASSES : [cls];
+  const sk = {}, qs = {};
+  let n = 0;
+  for (const c of classes) {
+    sk[c] = ((GUIDE.class_skills || {})[c] || []).filter((x) => gIn(b, x.level));
+    qs[c] = ((GUIDE.class_quests || {})[c] || []).filter((x) => gIn(b, x.level));
+    n += sk[c].length + qs[c].length;
+  }
+  const gates = (((GUIDE.profession_gates || {}).gates) || []).filter((x) => gIn(b, x.level));
+  if (!n && !gates.length) return "";
+  let body = "";
+  if (cls !== "all") {
+    const c = cls;
+    if (sk[c].length) body += `<div class="gd-fg"><span class="tg">Must-train skills</span><div class="gd-sk">${sk[c].map((x) => `<div title="${esc(x.why)}"><span class="lv">L${esc(x.level)}</span><span><b>${esc(x.skill)}</b> <small>${esc(x.why)}</small></span></div>`).join("")}</div></div>`;
+    if (qs[c].length) body += `<div class="gd-fg"><span class="tg">Class quests</span>${qs[c].map((x) => gQuestHtml(c, x)).join("")}</div>`;
+    if (!sk[c].length && !qs[c].length) body += `<p class="small muted" style="margin:0">No ${esc(c)} trainer or quest milestone in this bracket.</p>`;
+  } else if (n) {
+    const rows = classes.filter((c) => sk[c].length || qs[c].length);
+    body += `<details class="gd-all"><summary><span class="muted">Class skills &amp; quests</span>${rows.map((c) => `<span class="gd-cb" style="--cc:${gClsCol(c)}">${esc(c)} ${sk[c].length + qs[c].length}</span>`).join("")}</summary>`
+      + rows.map((c) => `<div class="gd-allrow"><span class="gd-cb" style="--cc:${gClsCol(c)}">${esc(c)}</span><div>`
+        + sk[c].map((x) => `<span class="gd-it" title="${esc(x.why)}"><b>L${esc(x.level)}</b>${esc(x.skill)}</span>`).join("")
+        + qs[c].map((x) => `<span class="gd-it q" title="${esc(x.gives + (x.detour ? " (Barrens detour)" : ""))}"><b>L${esc(x.level)}</b>${esc(x.name)}${x.detour ? " ⚑" : ""}</span>`).join("") + `</div></div>`).join("") + `</details>`;
+  }
+  if (gates.length) body += gGatesHtml(gates);
+  const head = cls === "all" ? "Class &amp; profession flags" : `<span class="gd-cb" style="--cc:${gClsCol(cls)}">${esc(cls)}</span> skills, quests &amp; profession gates`;
+  return `<div class="gd-flags"><h3>${head}</h3>${body}</div>`;
+}
+function gProfStrip() {
+  const pg = GUIDE.profession_gates;
+  if (!pg || !(pg.gates || []).length) return "";
+  const ranks = [["Apprentice", "1–75"], ["Journeyman", "75–150"], ["Expert", "150–225"], ["Artisan", "225–300"]], tracks = ["Crafting", "Cooking", "Fishing", "First Aid"];
+  return `<section class="card" id="gprof"><div class="card-head"><h2>Profession cap gates (1–300)</h2><span class="muted small">Level and skill to train each rank · ★ Legacy milestone (crafting 150, 225, 300)</span></div>`
+    + `<div class="gd-ms gd-pg">${ranks.map(([r, span]) => {
+      const rows = tracks.map((t) => pg.gates.find((x) => x.track === t && x.rank === r)).filter(Boolean);
+      const legacy = rows.some((x) => x.legacy);
+      return `<div><b>${esc(r)} · ${esc(span)}${legacy ? " ★" : ""}</b>${rows.map((x) => `<span class="gd-pgl"><i>${esc(x.track)}</i>L${esc(x.level)}${x.skill ? " · skill " + esc(x.skill) : ""} · ${esc(x.short || x.how)}</span>`).join("")}</div>`;
+    }).join("")}</div></section>`;
+}
 function levelGuideHtml() {
   if (!GUIDE) return `<section class="card" id="guide"><div class="card-head"><h2>Levelling guide</h2></div><p class="empty">${esc(LIVE.errors.guide ? LIVE.errors.guide.message : "Loading the levelling guide…")}</p></section>`;
   const g = S.guide, waves = gWaves();
@@ -1031,14 +1132,18 @@ function levelGuideHtml() {
         return `<button type="button" class="gd-who" style="--cc:${cc(n)}" data-gwho="${esc(n)}" aria-pressed="${g.who === n}"${w.id === "parked" ? " disabled" : ""} title="${esc(c.live ? `Level ${c.level ?? "?"} ${c.cls}${c.place ? " · " + c.place : ""}` : "Not logged in yet: starts at step 1")}">`
           + `<span class="dot"></span><b>${esc(n)}</b><span class="lv">${c.level != null ? "L" + esc(c.level) : "—"}</span><span class="zn">${esc(c.live ? (c.cls + (c.place ? " · " + c.place : "")) : c.place)}${w.id !== "parked" && b ? " → " + esc(b.range) : ""}</span></button>`; }).join("") + `</div>`).join("")}</div>`
     + `<div class="seg"><span class="lbl">Track</span>${fb("track", "both", g.track === "both", "Side by side")}${fb("track", "main", g.track === "main", "Main only")}${fb("track", "alt", g.track === "alt", "Alt only")}</div>`
-    + `<div class="seg"><span class="lbl">Levels</span>${G_BRACKETS.map((x) => fb("br", x, g.br === x, x)).join("")}</div></section>`;
+    + `<div class="seg"><span class="lbl">Levels</span>${G_BRACKETS.map((x) => fb("br", x, g.br === x, x)).join("")}</div>`
+    + `<div class="seg gd-cls"><span class="lbl">Class</span>${fb("cls", "all", g.cls === "all", "All classes")}${G_CLASSES.map((c) => {
+      const who = playable().filter((n) => gCls((D.chars[n] || {}).class) === c).map((n) => n + " L" + ((D.chars[n] || {}).level ?? "?")).join(", ");
+      return `<button type="button" class="fchip" style="--cc:${gClsCol(c)}" data-gcls="${esc(c)}" aria-pressed="${g.cls === c}"${who ? ` title="${esc(who)}"` : ""}><span class="cdot"></span>${esc(c)}</button>`; }).join("")}</div>`
+    + `<p class="small muted" style="margin:0">Pick a character or a class and each bracket below shows only that class: must-train skills, class quests (zones, steps) and profession gates. All classes keeps it to a folded summary.</p></section>`;
   const cards = GUIDE.brackets.filter((b) => g.br === "All" || gBand(b.lo) === g.br).map((b) => {
     const h = here.get(b.lo) || [];
     const one = !b.alt || g.track !== "both";
     const body = !b.alt ? gTrack("Both tracks", b.main) : g.track === "main" ? gTrack("Main", b.main) : g.track === "alt" ? gTrack("Alt", b.alt, true) : gTrack("Main", b.main) + gTrack("Alt", b.alt, true);
     return `<section class="card gd-br" id="gb-${b.lo}"><div class="card-head"><h2>${esc(b.range)} · ${esc(b.title)}</h2>`
       + (h.length ? `<div class="gd-here">${h.map((c) => `<span>${esc(c.name)} ${c.level != null ? "L" + esc(c.level) + " here now" : "starts here"}</span>`).join("")}</div>` : "")
-      + `</div><div class="gd-cols${one ? " one" : ""}">${body}</div></section>`;
+      + `</div><div class="gd-cols${one ? " one" : ""}">${body}</div>${gFlagsHtml(b, g.cls)}</section>`;
   }).join("") || `<p class="empty card">No bracket in this range.</p>`;
   const dungeons = `<section class="card" id="gdungeons"><div class="card-head"><h2>Once-only dungeons &amp; where chains start</h2><span class="muted small">Gold zone = pick it up before you go (another zone than the dungeon)</span></div><div class="gd-dg">`
     + GUIDE.dungeons.map((d) => { const away = [...new Set(d.chain_starts.filter((c) => c.cross_zone).map((c) => c.zone))];
@@ -1050,17 +1155,22 @@ function levelGuideHtml() {
     + `</div>${(GUIDE.excluded_dungeons || []).map((x) => `<p class="small muted" style="margin:0">Left out: <b>${esc(x.name)}</b>, ${esc(x.why)}</p>`).join("")}</section>`;
   const ms = `<section class="card" id="gmilestones"><div class="card-head"><h2>WoW: Forever must-do milestones</h2></div><div class="gd-ms">${(GUIDE.milestones || []).map((m) => `<div><b>${esc(m.label)}</b>${esc(m.value)}</div>`).join("")}</div></section>`;
   const review = (GUIDE.review || []).length ? `<details class="card fold" id="greview"><summary><h2>Fact-check log (${GUIDE.review.length} fixes)</h2></summary><ul class="bul">${GUIDE.review.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></details>` : "";
-  return controls + ms + cards + dungeons + review;
+  return controls + ms + gProfStrip() + cards + dungeons + review;
 }
 function bindLevelGuide(main) {
   const g = S.guide;
   main.querySelectorAll("[data-gwave]").forEach((b) => b.onclick = () => { g.wave = b.dataset.gwave; g.who = null; g.br = "All"; render(); });
   main.querySelectorAll("[data-gtrack]").forEach((b) => b.onclick = () => { g.track = b.dataset.gtrack; render(); });
+  main.querySelectorAll("[data-gcls]").forEach((b) => b.onclick = () => {
+    g.cls = b.dataset.gcls;
+    if (g.who && g.cls !== "all" && gCls(gChar(g.who).cls) !== g.cls) g.who = null;
+    render();
+  });
   main.querySelectorAll("[data-gbr]").forEach((b) => b.onclick = () => { g.br = b.dataset.gbr; render(); });
   main.querySelectorAll("[data-gwho]").forEach((b) => b.onclick = () => {
     const n = b.dataset.gwho;
-    if (g.who === n) { g.who = null; g.br = "All"; render(); return; }
-    g.who = n; const br = gBracketOf(gChar(n).level); g.br = br ? gBand(br.lo) : "All"; render();
+    if (g.who === n) { g.who = null; g.br = "All"; g.cls = "all"; render(); return; }
+    g.who = n; g.cls = gCls(gChar(n).cls) || "all"; const br = gBracketOf(gChar(n).level); g.br = br ? gBand(br.lo) : "All"; render();
     const el = br && document.getElementById("gb-" + br.lo);
     if (el) requestAnimationFrame(() => { el.classList.add("hl"); el.scrollIntoView({ block: "start", behavior: "smooth" }); });
   });
