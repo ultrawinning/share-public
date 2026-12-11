@@ -104,7 +104,7 @@ a { color: var(--accent); }
 h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; margin: 0; }
 h3 { font-size: 13px; font-weight: 600; margin: 0; }
 .wrap { max-width: 1472px; margin: 0 auto; padding: 4px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); display: grid; gap: 16px; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; display: grid; gap: 8px; min-width: 0; }
 .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; }
 .empty { color: var(--muted); font-size: 13px; margin: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -151,10 +151,10 @@ ul.bul { margin: 4px 0 2px; padding-left: 18px; color: var(--muted); font-size: 
 .status .txt-s { display: none; }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--fresh); flex: none; }
 .gsearch { position: relative; width: 100%; max-width: 680px; justify-self: center; }
-.gsearch input { width: 100%; border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 9px 12px 9px 34px; }
+.gsearch input { width: 100%; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 9px 12px 9px 34px; }
 .gsearch::before { content: ""; position: absolute; left: 12px; top: 50%; width: 11px; height: 11px; border: 2px solid var(--muted); border-radius: 50%; transform: translateY(-62%); pointer-events: none; }
 .gsearch::after { content: ""; position: absolute; left: 23px; top: 57%; width: 6px; height: 2px; background: var(--muted); transform: rotate(45deg); pointer-events: none; }
-.results { position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+.results { position: absolute; left: 0; right: 0; top: calc(100% + 6px); background: var(--panel); border: 1px solid var(--line); border-radius: 6px;
   box-shadow: 0 14px 36px rgba(0, 0, 0, .18); max-height: min(72vh, 620px); overflow-y: auto; padding: 6px; z-index: 30; }
 .results[hidden] { display: none; }
 .rg { padding: 4px 4px 8px; }
@@ -185,7 +185,7 @@ ul.bul { margin: 4px 0 2px; padding-left: 18px; color: var(--muted); font-size: 
 .sarrow.l { left: 6px; } .sarrow.r { right: 6px; }
 .stripwrap.fl .sarrow.l, .stripwrap.fr .sarrow.r { display: grid; place-items: center; }
 @media (hover: none), (max-width: 640px) { .stripwrap .sarrow { display: none !important; } }  /* phones swipe; the fades stay */
-.tab { flex: 0 0 176px; scroll-snap-align: start; border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 6px 8px;
+.tab { flex: 0 0 176px; scroll-snap-align: start; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 8px;
   display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; column-gap: 7px; row-gap: 1px; min-width: 0; text-align: left; cursor: pointer; text-decoration: none; color: var(--fg); }
 .tab:hover { border-color: var(--line-2); }
 .tab[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
@@ -234,7 +234,7 @@ ul.bul { margin: 4px 0 2px; padding-left: 18px; color: var(--muted); font-size: 
   color: var(--gc); background: color-mix(in srgb, var(--gc) 12%, var(--panel)); font-family: var(--display); font-weight: 700; font-size: 14px; line-height: 1; cursor: help; }
 .grade.g-S { --gc: var(--g-S); } .grade.g-A { --gc: var(--g-A); } .grade.g-B { --gc: var(--g-B); } .grade.g-C { --gc: var(--g-C); } .grade.g-D { --gc: var(--g-D); }
 .grade.g-none { cursor: default; border-style: dashed; }
-.grade.big { min-width: 46px; height: 46px; font-size: 26px; border-width: 2px; border-radius: 10px; }
+.grade.big { min-width: 44px; height: 44px; font-size: 24px; border-width: 1px; border-radius: 4px; }
 button.grade { font-family: var(--display); }
 
 /* Floating tooltip (hover, keyboard focus, or tap on a phone). */
@@ -261,7 +261,7 @@ button.grade { font-family: var(--display); }
 @media (max-width: 900px) {
   .rrow.head { display: none; }
   .rrow { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who kit" "meta meta" "next next"; border: 1px solid var(--line);
-    border-radius: 9px; margin-bottom: 8px; padding: 10px 12px 10px 14px; row-gap: 6px; }
+    border-radius: 6px; margin-bottom: 8px; padding: 10px 12px 10px 14px; row-gap: 6px; }
   .c-who { grid-area: who; } .c-kit { grid-area: kit; }
   .c-saved, .c-rest, .c-where { grid-area: auto; }
   .rrow .c-saved, .rrow .c-rest, .rrow .c-where { display: none; }
@@ -312,7 +312,7 @@ button.grade { font-family: var(--display); }
 .fchip .n { color: var(--muted); font-family: var(--mono); font-size: 11.5px; margin-left: 4px; }
 .sgrid { columns: 300px; column-gap: 10px; }
 .sgrid > * { break-inside: avoid; margin-bottom: 10px; }
-.sender { border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; display: grid; gap: 6px; }
+.sender { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: grid; gap: 6px; }
 .sender h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .sender h3 span { color: var(--muted); font-weight: 400; font-size: 12px; white-space: nowrap; }
 .sender > summary { list-style: none; display: grid; gap: 1px; }
@@ -373,31 +373,37 @@ details.greys[open] > summary::before { content: "▾ "; }
 /* Character page (the player 25 Nov): two cards side by side (picture and kit; profile), then every section folded, closed by default. */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; align-items: start; }
 @media (max-width: 900px) { .hero { grid-template-columns: minmax(0, 1fr); } }
-.doll { display: grid; grid-template-columns: 58px minmax(0, 1fr) 58px; gap: 10px 12px; }
-.doll .side { display: grid; gap: 6px; align-content: start; }
-.doll .core { display: grid; justify-items: center; align-content: center; gap: 6px; text-align: center; background: var(--panel-2); border-radius: 10px; padding: 14px 10px; min-width: 0; }
-.doll .core .cname { font-family: var(--display); font-size: 20px; font-weight: 700; }
-.doll .core small { color: var(--muted); font-size: 12.5px; }
-.doll .weapons { grid-column: 1 / -1; display: flex; justify-content: center; gap: 10px; }
-.doll .weapons .sbox { width: 72px; }
-.portrait { display: block; width: auto; max-width: 100%; height: 290px; object-fit: cover; object-position: top; border-radius: 8px; border: 1px solid var(--line-2); background: var(--panel); }
-.sbox { width: 58px; height: 54px; border-radius: 7px; border: 2px solid var(--iq, var(--line)); background: var(--panel); padding: 0; cursor: pointer;
-  display: grid; grid-template-rows: 1fr auto auto; place-items: center; overflow: hidden; position: relative; }
-.sbox .il { font-family: var(--mono); font-weight: 600; font-size: 15px; color: var(--iq, var(--fg)); line-height: 1; padding-top: 6px; }
-.sbox .sl { font-size: 11px; color: var(--muted); line-height: 1.1; padding-bottom: 3px; white-space: nowrap; letter-spacing: -.01em; }
-.sbox .kv-bar { width: 100%; height: 4px; background: var(--panel-2); position: relative; }
-.sbox .kv-bar span { position: absolute; inset: 0 auto 0 0; background: var(--vc); }
-.sbox.empty { border-style: dashed; border-color: var(--line); cursor: help; }
-.sbox.empty .sl { padding: 0; }
-.sbox.skip { opacity: .75; }  /* an off hand under a two-hander: not counted this time */
-.sbox.nc { border-width: 1px; border-style: dotted; opacity: .6; background: transparent; }  /* shirt and tabard never count */
+.doll { display: grid; grid-template-columns: 46px minmax(0, 1fr) 46px; gap: 8px; width: 100%; max-width: 420px; margin: 0 auto; }
+.doll .side { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.doll .core { position: relative; min-width: 0; min-height: 300px; overflow: hidden; border-radius: 4px; border: 1px solid var(--line-2); background: var(--panel-2); text-align: center;
+  display: grid; justify-items: center; align-content: center; gap: 6px; padding: 10px 6px; }
+.doll .core.pic { padding: 0; display: block; }
+.doll .core .cname { font-family: var(--display); font-size: 18px; font-weight: 700; }
+.doll .core small { color: var(--muted); font-size: 12px; }
+.doll .core.pic small.lvline { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 6px 6px; color: #e8e4da; font-size: 12px;
+  background: linear-gradient(to top, rgba(4, 7, 12, .85), rgba(4, 7, 12, 0)); }
+.doll .weapons { grid-column: 1 / -1; display: flex; justify-content: center; gap: 8px; }
+.portrait { display: block; width: auto; max-width: 100%; height: 290px; object-fit: cover; object-position: top; border-radius: 4px; border: 1px solid var(--line-2); background: var(--panel); }
+.doll .core.pic .portrait { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; border: 0; border-radius: 0; object-position: center top; }
+/* Gear slot: a 44 px square like the game's character sheet: item icon, thin quality border, item level tucked bottom right. */
+.sbox { position: relative; display: block; width: 44px; height: 44px; padding: 0; border-radius: 4px; border: 1px solid var(--iq, var(--line-2)); background: #090d15; cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .65), inset 0 0 7px color-mix(in srgb, var(--iq, #000) 32%, transparent); }
+.sbox:hover { filter: brightness(1.18); }
+.sbox .si { position: absolute; inset: 1px; width: calc(100% - 2px); height: calc(100% - 2px); border-radius: 3px; object-fit: cover; display: block; }
+.sbox .il { position: absolute; right: 1px; bottom: 1px; z-index: 1; padding: 1px 3px 1px 4px; border-radius: 3px 0 3px 0; background: rgba(5, 8, 14, .74);
+  color: var(--iq, var(--fg)); font: 600 10px/1.1 var(--mono); letter-spacing: -.02em; }
+.sbox .sl { display: none; height: 100%; place-items: center; padding: 0 2px; text-align: center; font-size: 9px; line-height: 1.1; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); }
+.sbox.noimg .sl, .sbox.empty .sl { display: grid; }
+.sbox.empty { border: 1px dashed var(--line-2); background: color-mix(in srgb, var(--panel-2) 55%, transparent); box-shadow: none; opacity: .8; cursor: help; }
+.sbox.nc { opacity: .55; border-style: dotted; background: transparent; box-shadow: none; }
+.sbox .ub { position: absolute; top: -5px; right: -5px; z-index: 2; width: 13px; height: 13px; display: grid; place-items: center; border-radius: 50%;
+  background: #14100a; border: 1px solid var(--accent); color: var(--accent); font: 700 7px/1 var(--body); font-style: normal; pointer-events: none; }
 .slotbtn { display: none; }
 @media (max-width: 640px) {  /* phones: the slot grid folds away under the picture; the kit summary stays */
   .kitcard:not(.slots) .doll .side, .kitcard:not(.slots) .doll .weapons { display: none; }
   .kitcard:not(.slots) .doll .core { grid-column: 1 / -1; }
-  .kitcard:not(.slots) .doll .core .hint { display: none; }
   .slotbtn { display: inline-block; }
-  .portrait { height: 240px; }
+  .doll .core { min-height: 260px; }
 }
 .kithead { display: flex; gap: 10px; align-items: center; text-align: left; margin: 4px 0; }
 .kithead small { display: block; color: var(--muted); font-size: 12.5px; }
@@ -422,7 +428,7 @@ details.greys[open] > summary::before { content: "▾ "; }
 .nextup .t .tag { margin-right: 6px; }
 .go { border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 6px; padding: 3px 10px; cursor: pointer; font-size: 12.5px; white-space: nowrap; }
 .secs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 12px; align-items: start; }
-details.sec { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+details.sec { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; min-width: 0; }
 details.sec > summary { list-style: none; display: flex; align-items: baseline; gap: 4px 10px; padding: 13px 16px; flex-wrap: wrap; }
 details.sec > summary::before { content: "▸"; color: var(--muted); transition: transform .15s; display: inline-block; }
 details.sec[open] > summary::before { transform: rotate(90deg); }
@@ -514,10 +520,9 @@ ul.qlist > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 
 .checks .why .src { display: inline-flex; margin-right: 5px; vertical-align: middle; cursor: help; }
 .checks .why .src .ic { color: var(--accent); }
 /* Character page hero (the player 11 Dec): paper-doll left, Now and Up next right. */
-.herogrid { display: grid; grid-template-columns: minmax(340px, 42%) minmax(0, 1fr); gap: 16px; align-items: start; }
-.herocol { display: grid; gap: 16px; min-width: 0; align-content: start; }
+.herogrid { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); gap: 12px; align-items: start; }
+.herocol { display: grid; gap: 12px; min-width: 0; align-content: start; }
 @media (max-width: 959px) { .herogrid { grid-template-columns: minmax(0, 1fr); } }
-.herogrid .portrait { height: 270px; }
 .kitstd { display: flex; gap: 12px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .kitstd b { font-family: var(--display); font-size: 17px; letter-spacing: .02em; }
 .kitstd small { display: block; color: var(--muted); font-size: 12.5px; }
@@ -554,6 +559,27 @@ ul.qlist > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 
 .spot .who2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .spot .who2 a { font-family: var(--display); font-size: 22px; font-weight: 700; color: var(--fg); text-decoration: none; }
 @media (max-width: 640px) { .nowtext { font-size: 16.5px; } .way.big { width: 100%; } .errs > li { grid-template-columns: minmax(0, 1fr); } }
+/* Nothing may be wider than the window (the player 11 Dec: Copy /way, Step N of M and the header status were cut off at the right edge). */
+html { overflow-x: hidden; }
+@supports (overflow: clip) { html { overflow-x: clip; } body { overflow-x: clip; } }
+html, body { max-width: 100%; }
+.wrap { grid-template-columns: minmax(0, 1fr); width: 100%; box-sizing: border-box; }
+.wrap > *, .herogrid > *, .herocol > *, .hero > *, .kitcard, .nowcard, .upnext, .doll > * { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.herogrid, .herocol, .nowcard, .nowway, .nowtext, .upnext, .kitcard, .doll { box-sizing: border-box; }
+.nowway > * { min-width: 0; max-width: 100%; }
+.secb, .subb { grid-template-columns: minmax(0, 1fr); }
+details.sec, details.subs, .tablewrap { min-width: 0; max-width: 100%; }
+.top, .top .in, .stripwrap, .strip, .ops { max-width: 100%; box-sizing: border-box; }
+.top .in { grid-template-columns: auto minmax(0, 1fr) minmax(0, auto); }
+.status { min-width: 0; overflow: hidden; }
+.status .txt, .status .txt-s { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 760px) { .top .in { grid-template-columns: minmax(0, 1fr) minmax(0, auto); } }
+.tip .upg { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--tip-line); display: grid; gap: 4px; }
+.tip .upg-h { color: #f0c14b; font-weight: 700; font-size: 12px; letter-spacing: .02em; }
+.tip .upg-row .row b { font-weight: 600; }
+.tip .upg-row .row span { color: var(--tip-muted); white-space: nowrap; }
+.tip .upg-more { color: var(--tip-muted); font-size: 11px; }
+.upg-n { color: var(--accent); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -760,6 +786,7 @@ document.addEventListener("click", (e) => {
   else if (!el && !e.target.closest("#tip")) hideTip();
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });
+document.addEventListener("error", (e) => { const im = e.target; if (im && im.classList && im.classList.contains("si")) { im.parentNode.classList.add("noimg"); im.remove(); } }, true);
 addEventListener("scroll", hideTip, { passive: true });
 
 /* ---------- kit grade (the player 9 Dec): computed by extract.py with bin/plan's class weights ---------- */
@@ -1143,38 +1170,89 @@ function rerenderCrafting() {
 /* ---------- character page ---------- */
 const sec = (id, title, sum, body) => `<details class="sec" id="sec-${id}"><summary><h2>${esc(title)}</h2><span class="sum">${sum}</span></summary><div class="secb">${body}</div></details>`;
 const sub = (id, title, sum, body) => `<details class="subs" id="${id}"><summary><b>${esc(title)}</b><span class="sum">${sum}</span></summary><div class="subb">${body}</div></details>`;
+const FINGERS = ["Finger 1", "Finger 2"], TRINKETS = ["Trinket 1", "Trinket 2"];
+/* An upgrade for "Finger" or "Trinket" goes to the empty hand, else the weaker one. */
+function resolveSlot(n, s) {
+  const pair = s === "Finger" ? FINGERS : s === "Trinket" ? TRINKETS : null;
+  if (!pair) return s;
+  const gear = D.chars[n].gear, lv = (p) => { const x = gear.find((y) => y.slot === p); return x ? (x.ilvl ?? 0) : -1; };
+  return lv(pair[0]) <= lv(pair[1]) ? pair[0] : pair[1];
+}
+/* Kit upgrades per character and slot: gear to mail (To Send, held back), the roster buy list (AH), and the plan's next upgrades. */
+function buildUpgrades() {
+  const out = {}, seen = new Set(), lvl = (n) => D.chars[n].level;
+  const add = (n, slot, u) => {
+    if (!D.chars[n] || !slot) return;
+    const s = resolveSlot(n, slot), key = `${n}|${s}|${u.item}`;
+    if (seen.has(key)) return;
+    seen.add(key); ((out[n] ||= {})[s] ||= []).push(u);
+  };
+  for (const r of D.deliver.concat(D.send, D.held)) {
+    if (r.kind !== "gear") continue;
+    const reason = r.for || "", m = reason.match(/(?:^|;\s*)([A-Z][A-Za-z ]+?): item level (\d+) over (.+?) \((\d+)\), wear (now|at (\d+))(?:; (in .+))?$/);
+    if (!m) continue;
+    const detour = reason.match(/\bfor (\w+), then \w+ mails it on/), wearer = r.wearer || (detour ? detour[1] : r.to);
+    const ilvl = Number(m[2]), was = Number(m[4]), loc = m[7] ? m[7].replace(/^in /, "") : "";
+    const how = r.from === wearer ? "equip it" : r.to !== wearer ? `via ${r.to}${/to enchant/.test(reason) ? ", enchant first" : ""}` : `mail to ${wearer}`;
+    const wear = m[6] && Number(m[6]) > lvl(wearer) ? ` · wear at ${m[6]}` : "";
+    add(wearer, m[1], { item: r.item, gain: ilvl - was, order: 0,
+      meta: `ilvl ${ilvl} (${was ? "+" + (ilvl - was) : "empty slot"})${wear}`, where: `${loc ? "In " + loc + " — " : ""}${how}` });
+  }
+  for (const b of D.buys) for (const rc of b.recipients) {
+    const n = rc.char, nx = D.chars[n] && D.chars[n].upgrades.next.find((x) => String(x.id) === String(b.id) || x.item === b.name);
+    const rec = D.recipes.find((x) => x.item_id === b.id), crafters = rec && rec.who ? rec.who.map((w) => w[0]).slice(0, 3).join(", ") : "";
+    const gain = rc.gains[0] || 0;
+    add(n, nx ? nx.slot : b.tslot, { item: b.name, gain, order: 1,
+      meta: `${b.tilvl != null ? `ilvl ${b.tilvl} · ` : ""}+${gainTxt(gain)} pts${nx && nx.needs ? ` · needs ${nx.needs}` : ""}`,
+      where: `${b.where === "AH" ? `AH · ${coinText(b.price)}` : "Vendor"}${crafters ? ` · craftable (${rec.prof}: ${crafters})` : ""}` });
+  }
+  for (const [n, c] of Object.entries(D.chars)) for (const x of c.upgrades.next) {
+    const gain = x.gain || 0;
+    add(n, x.slot, { item: x.item, gain, order: 1, meta: `+${gainTxt(gain)} pts${x.needs ? ` · needs ${x.needs}` : ""}`, where: String(x.from || "").replace(/\s*\(.*$/, "") });
+  }
+  for (const m of Object.values(out)) for (const list of Object.values(m)) list.sort((a, b) => a.order - b.order || b.gain - a.gain);
+  return out;
+}
+const slotUps = (n, s) => ((D.upg || {})[n] || {})[s] || [];
+function upgTipHtml(n, s) {
+  const list = slotUps(n, s);
+  if (!list.length) return "";
+  return `<div class="upg"><div class="upg-h">▲ Upgrade available${list.length > 1 ? ` (${list.length})` : ""}</div>`
+    + list.slice(0, 3).map((u) => `<div class="upg-row"><div class="row"><b>${esc(u.item)}</b><span>${esc(u.meta)}</span></div><div class="src">${esc(u.where)}</div></div>`).join("")
+    + (list.length > 3 ? `<div class="upg-more">+${list.length - 3} more on the Gear drawer</div>` : "") + `</div>`;
+}
 function slotTip(n, s, g) {
-  const k = D.chars[n].kit, v = k && k.slots[s];
-  const kitTxt = !k ? "" : v == null ? `<div class="src">Not counted in the kit grade</div>`
-    : `<div class="src">Kit: ${v}% (item level ${g ? g.ilvl : 0} ÷ ${k.E}${k.poor.includes(g && g.name) ? ", at 70%: stats barely suit the class" : ""})</div>`;
-  if (!g) return `<b>${esc(slotName(n, s))}: empty</b>${kitTxt}`;
+  const k = D.chars[n].kit, up = upgTipHtml(n, s);
+  const kitTxt = !k ? "" : NEVER.has(s) ? `<div class="src">Not counted in the kit grade</div>`
+    : `<div class="src">Kit: item level ${g ? g.ilvl : 0} against ${k.E} expected${k.poor.includes(g && g.name) ? ", at 70%: stats barely suit the class" : ""}</div>`;
+  if (!g) return `<b>${esc(slotName(n, s))}: empty</b>${kitTxt}${up}`;
   const rows = (g.lines || []).map((ln, i) => {
     const c = /^[0-9a-f]{6}$/i.test(ln[2] || "") ? ` style="color:#${ln[2]}"` : "";
     return `<div class="row"${i === 0 ? ` style="color:${["#9d9d9d", "#ffffff", "#1eff00", "#0070dd", "#a335ee", "#ff8000"][g.q] || "#fff"};font-weight:600"` : c}><span>${esc(ln[0])}</span>${ln[1] ? `<span>${esc(ln[1])}</span>` : ""}</div>`;
   }).join("");
-  return (rows || `<b>${esc(g.name)}</b>`) + kitTxt;
+  return (rows || `<b>${esc(g.name)}</b>`) + kitTxt + up;
 }
 function slotBox(n, s) {
-  const c = D.chars[n], g = c.gear.find((x) => x.slot === s), k = c.kit, v = k ? k.slots[s] : null;
+  const c = D.chars[n], g = c.gear.find((x) => x.slot === s), ups = slotUps(n, s);
   TIP.set(`g:${s}`, slotTip(n, s, g));
   const label = slotName(n, s) === "Relic" ? "Relic" : SHORT[s] || s;
-  const nc = NEVER.has(s) ? " nc" : k && v == null ? " skip" : "";  // shirt and tabard never count; an off hand under a two-hander not this time
-  if (!g) return `<button type="button" class="sbox empty${nc}" data-tip="g:${esc(s)}" aria-label="${esc(slotName(n, s))}: empty"><span class="sl">${esc(label)}</span></button>`;
+  const nc = NEVER.has(s) ? " nc" : "";  // shirt and tabard never count in the kit grade
+  const badge = ups.length ? `<i class="ub" aria-hidden="true">▲</i>` : "", upl = ups.length ? `, upgrade available: ${ups[0].item}` : "";
+  if (!g) return `<button type="button" class="sbox empty${nc}" data-tip="g:${esc(s)}" aria-label="${esc(slotName(n, s))}: empty${esc(upl)}"><span class="sl">${esc(label)}</span>${badge}</button>`;
   const q = Number.isInteger(g.q) ? g.q : 1;
-  const vc = v == null ? "" : v >= 92 ? "var(--q-green)" : v >= 65 ? "var(--q-yellow)" : "var(--q-red)";
-  return `<button type="button" class="sbox iq${q}${nc}" data-tip="g:${esc(s)}" aria-label="${esc(slotName(n, s))}: ${esc(g.name)}, item level ${esc(g.ilvl)}">`
-    + `<span class="il">${esc(g.ilvl ?? "?")}</span><span class="sl">${esc(label)}</span>${v == null ? "" : `<span class="kv-bar" style="--vc:${vc}"><span style="width:${Math.min(100, v)}%"></span></span>`}</button>`;
+  return `<button type="button" class="sbox iq${q}${nc}${g.icon ? "" : " noimg"}" data-tip="g:${esc(s)}" aria-label="${esc(slotName(n, s))}: ${esc(g.name)}, item level ${esc(g.ilvl)}${esc(upl)}">`
+    + (g.icon ? `<img class="si" src="${esc(g.icon)}" alt="" draggable="false">` : "") + `<span class="sl">${esc(label)}</span><span class="il">${esc(g.ilvl ?? "?")}</span>${badge}</button>`;
 }
 function kitCard(n) {
-  const c = D.chars[n], k = c.kit, pic = (D.avatars || {})[n];
-  const head = k ? `<div class="kitstd">${gradeBadge(n, true)}<div><b style="color:var(--g-${esc(k.grade)}, var(--fg))">Kit ${esc(k.grade)} · ${esc(Math.round(k.pct))}%</b><small>average item level ${esc(k.avg ?? "—")} against ${esc(k.E)} expected</small><small>${plural(k.empty_count, "empty slot")}</small></div></div>`
+  const c = D.chars[n], k = c.kit, pic = (D.avatars || {})[n], upN = Object.keys((D.upg || {})[n] || {}).length;
+  const head = k ? `<div class="kitstd">${gradeBadge(n, true)}<div><b style="color:var(--g-${esc(k.grade)}, var(--fg))">Kit ${esc(k.grade)} · ${esc(Math.round(k.pct))}%</b><small>avg ilvl ${esc(k.avg ?? "—")} vs ${esc(k.E)}</small><small>${plural(k.empty_count, "empty slot")}${upN ? ` · <span class="upg-n">▲ ${plural(upN, "upgrade")} waiting</span>` : ""}</small></div></div>`
     : `<div class="kitstd"><small>${STORAGE.has(n) ? "Storage character: no kit grade" : "Kit grade not recorded"}</small></div>`;
-  const core = (pic ? `<img class="portrait" src="${esc(pic)}" alt="${esc(n)} in game" style="--cc:${cc(n)}">` : `${ava(n, "xl")}<span class="cname">${esc(n)}</span>`)
-    + `<small>Level ${esc(c.level ?? "?")} ${esc(raceName(c.race))} ${esc(c.class || "")}</small>`
-    + `<small class="hint">Hover, focus or tap a slot for its in-game tooltip.</small><button type="button" class="go slotbtn" data-slots="Show the gear slots">Show the gear slots</button>`;
+  const lv = `Level ${esc(c.level ?? "?")} ${esc(raceName(c.race))} ${esc(c.class || "")}`;
+  const core = pic ? `<img class="portrait" src="${esc(pic)}" alt="${esc(n)} in game" style="--cc:${cc(n)}"><small class="lvline">${lv}</small>`
+    : `${ava(n, "xl")}<span class="cname">${esc(n)}</span><small>${lv}</small>`;
   return `<section class="card kitcard" aria-label="Picture and kit">${head}<div class="doll"><div class="side">${DOLL_LEFT.map((s) => slotBox(n, s)).join("")}</div>`
-    + `<div class="core">${core}</div><div class="side">${DOLL_RIGHT.map((s) => slotBox(n, s)).join("")}</div><div class="weapons">${DOLL_LOW.map((s) => slotBox(n, s)).join("")}</div></div>`
-    + (k ? `<p class="rules">${esc(k.why)}</p>` : "") + `</section>`;
+    + `<div class="core${pic ? " pic" : ""}">${core}</div><div class="side">${DOLL_RIGHT.map((s) => slotBox(n, s)).join("")}</div><div class="weapons">${DOLL_LOW.map((s) => slotBox(n, s)).join("")}</div></div>`
+    + `<button type="button" class="go slotbtn" data-slots="Show the gear slots">Show the gear slots</button></section>`;
 }
 const STAT_LABEL = { health: "Health", mana: "Mana", rage: "Rage", energy: "Energy", strength: "Strength", agility: "Agility", stamina: "Stamina",
   intellect: "Intellect", spirit: "Spirit", "critical-strike": "Crit", "attack-power": "Attack power", "spell-power": "Spell power", armor: "Armor" };
@@ -1609,7 +1687,7 @@ function rebuildData() {
     stats: r.stats || [], who: r.who || [], reagents: (r.reagents || []).map((g) => ({ ...g, who: g.who || [] })), fits: [] }));
   const bp = LIVE.buyPayload || {};
   D.buys = (bp.buys || []).map((x) => ({ ...x, name: x.item, buy: x.count || 0, send: 0, price: x.prices && x.prices[0] != null ? x.prices[0] : null,
-    total: x.total ?? null, alternatives: x.or || [], stats: [], slot: "", req: null, recipients: (x.for || []).map((r) => ({ char: r.name, gains: [r.gain || 0], copies: r.count || 1, held: 0, where: [], now: true, dps: r.dps })) }));
+    total: x.total ?? null, alternatives: x.or || [], stats: [], slot: "", tslot: x.slot || null, tilvl: x.ilvl ?? null, req: null, recipients: (x.for || []).map((r) => ({ char: r.name, gains: [r.gain || 0], copies: r.count || 1, held: 0, where: [], now: true, dps: r.dps })) }));
   // Only canonical plan recommendations supply the optional upgrade chips; no client-side gear scoring.
   for (const r of D.recipes) {
     const buy = D.buys.find((b) => b.name === (r.product || r.name));
@@ -1633,6 +1711,7 @@ function rebuildData() {
     if (r.kind === "gear" && (!Number.isFinite(level) || !Number.isFinite(need) || need > level + 2)) D.held.push({ ...r, wearer: wearer || "unknown", need, unknown: !Number.isFinite(need) });
     else D[key].push(r);
   }
+  D.upg = buildUpgrades();
   D.meta.ah_scan = rp.ah_scan || bp.ah_scan || null;
   D.meta.unscored = Array.isArray(bp.not_covered) ? bp.not_covered : [];
   D.meta.dupes = rp.duplicates_dropped || 0;
