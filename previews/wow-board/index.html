@@ -1,15 +1,17 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>body{margin:0;font:14px -apple-system,system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><script>/* Stand-in for the Claude artifact runtime, so board/wow-board.html runs as a plain web page (bin/board-publish,
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><style>body{margin:0;font:14px -apple-system,system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><script>/* Stand-in for the artifact runtime the board page was first written against, so board/wow-board.html runs as a plain web page (bin/board-publish,
    the player 27 Nov 03:36). It answers the board's own calls from data.json, which bin/board-publish rewrites after each
    game save: mcp.callTool / mcp.watchTool for list_characters, get_character_sitrep, get_needs, get_stash, get_recipes and get_buys, and the db's
-   `steps` (the checklist) and `route` (levelling ticks, empty unless data.json has route_ticks) and `jots` (notes, from state/jots.json). Read-only: saving here fails politely; notes are edited in state/jots.json. */
+   `steps` (the checklist) and `route` (levelling ticks, empty unless data.json has route_ticks) and `jots` (notes, from state/jots.json). Read-only: the page draws no ticks or note form (BOARD_META.readOnly); notes are edited in state/jots.json. */
 (() => {
+  // The page reads this: readOnly hides ticks and the note form; generated_at is when bin/board-publish built data.json.
+  window.BOARD_META = { readOnly: true, generated_at: null };
   let data = null, at = 0, pending = null;
   const load = () => {
     if (data && Date.now() - at < 20000) return Promise.resolve(data);  // one fetch shared by every watcher per tick
     return pending || (pending = fetch(`data.json?t=${Date.now()}`, { cache: "no-store" })
       .then((r) => { if (!r.ok) throw { code: "tool_error", message: `data.json: HTTP ${r.status}` }; return r.json(); })
-      .then((d) => { data = d; at = Date.now(); return d; })
+      .then((d) => { data = d; at = Date.now(); window.BOARD_META.generated_at = d.generated_at || null; return d; })
       .finally(() => { pending = null; }));
   };
   const pick = (d, tool, args) => {
@@ -32,7 +34,7 @@
         .catch((e) => cb({ type: "error", error: asError(e) })), opts && opts.refetchInterval);
     },
   };
-  const readOnly = () => Promise.reject({ code: "read-only copy: use the Claude board" });
+  const readOnly = () => Promise.reject({ code: "read-only copy", message: "Read-only public view: confirm steps in chat to update." });
   const db = {
     collection(name) {
       return {
@@ -468,6 +470,40 @@ ul.qlist > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 
 .jotform input { min-width: 0; flex: 1; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
 #saveError { color: var(--q-red); }
 @media (max-width: 900px) { .hero, .secs { grid-template-columns: minmax(0,1fr); } .wrap { padding-left: 12px; padding-right: 12px; } .stab { min-width: 480px; } }
+/* Board hierarchy (11 Dec): status bar, Now, Up next, drawers; Today: last played, errands, roster. */
+.rovnote { margin: 0; font-size: 12px; color: var(--muted); }
+.statusbar { gap: 8px; }
+.sb-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.sb-top .nm { font-family: var(--display); font-size: 22px; font-weight: 700; letter-spacing: .02em; }
+.sb-top .lv { font-size: 14px; font-weight: 600; }
+.sb-top .xpp { color: var(--xp); font-weight: 700; }
+.sb-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; }
+.sb-times { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+.sb-times b { color: var(--fg); font-weight: 600; }
+.nowcard { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); gap: 12px; }
+.nowcard h2 { color: var(--accent); font-size: 13px; }
+.stepno { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.nowtext { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+.nowway { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--panel-2); border-radius: 8px; padding: 10px 12px; }
+.nowway code { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; flex: 1 1 220px; min-width: 0; }
+.way { border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 12.5px; white-space: nowrap; }
+.way.big { background: var(--accent); color: var(--panel); font-weight: 700; font-size: 14px; padding: 9px 16px; min-height: 40px; }
+.way.copied { background: var(--q-green); border-color: var(--q-green); color: #fff; }
+.ways { display: grid; gap: 6px; }
+.wp { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; }
+.wp .wl { font-weight: 600; overflow-wrap: anywhere; }
+.upnext ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+.upnext ol > li { display: grid; gap: 4px; padding-left: 10px; border-left: 3px solid var(--line); }
+.untext { margin: 0; font-size: 14px; overflow-wrap: anywhere; }
+.errs { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.errs > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; font-size: 13.5px; overflow-wrap: anywhere; }
+.errs .tag { margin-right: 6px; }
+.mk { display: inline-block; width: 16px; text-align: center; color: var(--muted); font-size: 13px; line-height: 1.3; }
+.steps > li.done > div > .lbl { color: var(--muted); text-decoration: line-through; }
+.spot { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); gap: 10px; }
+.spot .who2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.spot .who2 a { font-family: var(--display); font-size: 22px; font-weight: 700; color: var(--fg); text-decoration: none; }
+@media (max-width: 640px) { .nowtext { font-size: 16.5px; } .way.big { width: 100%; } .errs > li { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
 <body>
@@ -575,6 +611,70 @@ const fitChip = (f, req) => `<span class="fit${f[1] ? "" : " soon"}" style="--cc
 const RELIC = new Set(["Druid", "Paladin", "Shaman"]);  // their slot 18 holds a relic (idol, libram, totem), not a ranged weapon
 const slotName = (n, s) => (s === "Ranged" && RELIC.has(D.chars[n].class) ? "Relic" : s);
 const raceName = (r) => String(r || "").replace(/([a-z])([A-Z])/g, "$1 $2");
+
+/* ---------- read-only copy, waypoints and Copy /way (11 Dec) ---------- */
+// The published copy (board/static-shim.js) sets BOARD_META.readOnly: nothing can be saved from the page, so ticks and the note form are not drawn.
+const READONLY = () => !LIVE.db || !!(window.BOARD_META && window.BOARD_META.readOnly);
+const RO_NOTE = "Read-only public view — confirm steps in chat to update.";
+const WAY_NAMES = {};
+for (const z of ["Alterac Mountains", "Arathi Highlands", "Ashenvale", "Azshara", "Badlands", "Blasted Lands", "Burning Steppes", "Darkshore", "Deadwind Pass", "Desolace", "Dun Morogh", "Durotar",
+  "Duskwood", "Dustwallow Marsh", "Eastern Plaguelands", "Elwynn Forest", "Felwood", "Feralas", "Hillsbrad Foothills", "Loch Modan", "Moonglade", "Mulgore", "Redridge Mountains", "Searing Gorge",
+  "Silithus", "Silverpine Forest", "Stonetalon Mountains", "Stranglethorn Vale", "Swamp of Sorrows", "Tanaris", "Teldrassil", "The Barrens", "The Hinterlands", "Thousand Needles", "Tirisfal Glades",
+  "Un'Goro Crater", "Western Plaguelands", "Westfall", "Wetlands", "Winterspring", "Stormwind City", "Ironforge", "Darnassus", "Orgrimmar", "Thunder Bluff", "Undercity"]) WAY_NAMES[z] = z;
+Object.assign(WAY_NAMES, { Barrens: "The Barrens", "Northern Barrens": "The Barrens", "Southern Barrens": "The Barrens", Stonetalon: "Stonetalon Mountains", Arathi: "Arathi Highlands",
+  Hillsbrad: "Hillsbrad Foothills", Redridge: "Redridge Mountains", STV: "Stranglethorn Vale", Hinterlands: "The Hinterlands", Stormwind: "Stormwind City", "Un'Goro": "Un'Goro Crater",
+  Dustwallow: "Dustwallow Marsh", Silverpine: "Silverpine Forest", Elwynn: "Elwynn Forest", Tirisfal: "Tirisfal Glades", WPL: "Western Plaguelands", EPL: "Eastern Plaguelands" });
+const WAY_RE = new RegExp("(?<![A-Za-z'])(" + Object.keys(WAY_NAMES).sort((a, b) => b.length - a.length).map(reEsc).join("|") + ")(?![A-Za-z])", "g");
+const COORD_RE = /(?<![\d.])(\d{1,2}(?:\.\d+)?|100)\s*,\s*(\d{1,2}(?:\.\d+)?|100)(?!\d)/g;
+/* "Burned-Out Remains (46.4, 73.8)" -> {zone, x, y, label, cmd}. The zone is the nearest zone name before the coordinates (else the first one in the text);
+   no zone name at all gives a /way for the zone you stand in. Waypoint Tracker syntax: /way [zone] x y [label]. */
+function waypoints(st) {
+  const out = [], seen = new Set();
+  for (const src of [st.detail, st.text]) {
+    const t = String(src || ""), zones = [...t.matchAll(WAY_RE)].map((m) => ({ i: m.index, z: WAY_NAMES[m[1]] }));
+    let prev = 0;
+    for (const m of t.matchAll(COORD_RE)) {
+      const seg = t.slice(prev, m.index);
+      prev = m.index + m[0].length;
+      if (Number(m[1]) > 100 || Number(m[2]) > 100) continue;
+      if (t[m.index - 1] !== "(" && !/\./.test(m[1] + m[2])) continue;  // "levels 12, 14" is not a place
+      const zone = ([...zones].filter((z) => z.i < m.index).pop() || zones[0] || {}).z || "";
+      const parts = seg.split(/[;:()]|\.\s|,\s/).map((p) => p.replace(WAY_RE, "").replace(/^\s*(the|at|in|on|and|then|via|to|from|near)\s+/i, "").trim()).filter(Boolean);
+      const label = (parts.pop() || "").split(/\s+/).slice(-5).join(" ").replace(/["`<>]/g, "").slice(0, 40).trim();
+      const key = `${zone}|${m[1]}|${m[2]}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ zone, x: m[1], y: m[2], label, cmd: `/way ${[zone, m[1], m[2], label].filter(Boolean).join(" ")}` });
+    }
+  }
+  return out;
+}
+const wayChip = (w) => `<span class="wp"><span class="wl">${esc(w.label || w.zone || "Waypoint")}</span><span class="num muted small">${esc(w.zone ? w.zone + " " : "")}${esc(w.x)}, ${esc(w.y)}</span>`
+  + `<button type="button" class="way" data-way="${esc(w.cmd)}" title="${esc(w.cmd)}" aria-label="Copy ${esc(w.cmd)}"><span class="wt">Copy /way</span></button></span>`;
+function waysHtml(wps, max) {
+  if (!wps.length) return "";
+  const rest = wps.slice(max);
+  return `<div class="ways">${wps.slice(0, max).map(wayChip).join("")}${rest.length ? `<details class="fold"><summary>${plural(rest.length, "more waypoint")}</summary>${rest.map(wayChip).join("")}</details>` : ""}</div>`;
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy"); ta.remove(); return ok;
+  } catch { return false; }
+}
+function bindWays(main) {
+  main.querySelectorAll("[data-way]").forEach((b) => b.onclick = async () => {
+    const ok = await copyText(b.dataset.way), label = b.querySelector(".wt") || b, was = label.dataset.was || label.textContent;
+    label.dataset.was = was; label.textContent = ok ? "Copied!" : "Select and copy"; b.classList.toggle("copied", ok);
+    clearTimeout(b._t); b._t = setTimeout(() => { label.textContent = was; b.classList.remove("copied"); }, 1600);
+    if (!ok) prompt("Copy this command", b.dataset.way);
+  });
+}
+const stampLong = (iso) => new Date(iso).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const boardBuilt = () => (window.BOARD_META && window.BOARD_META.generated_at) || null;
 const saveTicks = () => { try { localStorage.setItem("wowboard.sendTicks", JSON.stringify(S.ticks)); } catch {} };
 
 /* ---------- floating tooltip: hover with a mouse, focus with the keyboard, tap on a phone ---------- */
@@ -661,6 +761,7 @@ function render() {
   renderStrip();
   const main = document.getElementById("main");
   main.innerHTML = S.view === "crafting" ? craftingHtml() : S.view === "char" ? charHtml(S.sel) : todayHtml();
+  if (READONLY()) main.insertAdjacentHTML("afterbegin", `<p class="rovnote" id="rovnote">${RO_NOTE}</p>`);
   bindMain(main);
   applyGlobalFilter(main);
   if (LIVE.errors.save) { const msg = document.createElement("p"); msg.id = "saveError"; msg.className = "card warnt"; msg.setAttribute("role", "alert"); msg.textContent = LIVE.errors.save.message; main.prepend(msg); }
@@ -680,6 +781,7 @@ function render() {
 }
 function bindMain(main) {
   main.querySelectorAll(".clamp").forEach((p) => p.onclick = () => p.classList.toggle("open"));
+  bindWays(main);
   main.querySelectorAll("input[data-tick]").forEach((b) => b.onchange = () => {
     saveTick(b.dataset.tick, b.checked);
     b.closest("li").classList.toggle("done", b.checked);
@@ -814,10 +916,26 @@ function heldCard() {
       `<li data-hl="${esc(r.item.toLowerCase())}"><span></span><span><span class="it">${esc(r.item)} <span class="num">×${esc(r.count)}</span> from ${esc(r.from)}</span>`
       + `<span class="why"><b>${r.unknown ? "Required level not recorded" : `Held back until level ${esc(r.need - D.meta.ahead)}`}</b>${r.unknown ? ": check the item tooltip before mailing." : `: wears it at ${esc(r.need)}.`} ${esc(r.for || "")}</span></span></li>`).join("")}</ul></div>`).join("")}</div></details>`;
 }
+/* Last played: the character with the newest save (storage characters never count). */
+function lastPlayed() {
+  return D.order.filter((n) => !STORAGE.has(n) && savedAt(D.chars[n])).sort((a, b) => Date.parse(savedAt(D.chars[b])) - Date.parse(savedAt(D.chars[a])))[0] || null;
+}
+function spotlightCard() {
+  const n = lastPlayed();
+  if (!n) return "";
+  const c = D.chars[n], at = savedAt(c), loc = c.loc, st = nowStep(n), wps = st ? waypoints(st) : [], first = wps[0];
+  const place = loc ? [loc.subzone, loc.zone].filter((v) => v && v !== "unknown").join(", ") : "";
+  return `<section class="card spot" id="spot" aria-label="Last played"><div class="card-head"><h2>Last played</h2><span class="muted small">saved ${esc(ago(at))}${boardBuilt() ? ` · board built ${esc(ago(boardBuilt()))}` : ""}</span></div>`
+    + `<div class="who2">${ava(n)}<a href="#char/${esc(n)}">${esc(n)}</a><span>Level ${esc(c.level ?? "?")} ${esc(c.class || "")}${c.xp ? ` · ${esc(c.xp.percent)}% XP` : ""}</span>${place ? `<span class="muted">${esc(place)}</span>` : ""}</div>`
+    + (st ? `<span class="stepno">Now · ${esc(stepNo(st))}</span><p class="nowtext">${esc(st.text)}</p>`
+        + (first ? `<div class="nowway"><code>${esc(first.cmd)}</code><button type="button" class="way big" data-way="${esc(first.cmd)}" aria-label="Copy ${esc(first.cmd)}"><span class="wt">Copy /way</span></button></div>` : "")
+      : `<p class="empty">No open step for ${esc(n)}.</p>`)
+    + `<p class="small" style="margin:0"><a href="#char/${esc(n)}">Open ${esc(n)}'s page: Now, Up next and errands</a></p></section>`;
+}
 function todayHtml() {
-  const m = mail(), jumps = [["roster", "Characters"], ["buy", "Worth buying"], ["send", "Send now"], ["held", "Held back"]].filter(([id]) => id !== "held" || (D.held || []).length);
+  const m = mail(), jumps = [["spot", "Last played"], ["send", "Send now"], ["buy", "Worth buying"], ["roster", "Characters"], ["held", "Held back"]].filter(([id]) => id !== "held" || (D.held || []).length);
   return `<nav class="jumps" aria-label="Jump to">${jumps.map(([id, t]) => `<a class="fchip" href="#today/${id}">${t}</a>`).join("")}</nav>`
-    + rosterCard() + buyCard() + sendCard() + heldCard()
+    + spotlightCard() + sendCard() + buyCard() + rosterCard() + heldCard()
     + foldCard("clear", `Clear out to ${D.store || "the guild bank"}`, m.clear, "deposits that free bag space")
     + foldCard("vendor", "Sell to any vendor", m.vendor, "nobody on the roster needs these");
 }
@@ -972,18 +1090,46 @@ function profileCard(n) {
 function myBuys(n) {
   return D.buys.map((x) => ({ x, r: x.recipients.find((r) => r.char === n) })).filter((o) => o.r);
 }
-function nextUp(n) {
-  const c = D.chars[n], out = [], st = nextStep(n);
-  if (st) out.push([`<span class="tag k-goal">Step</span>${esc(st.text)}`, "sec-plan", "sub-steps"]);
+/* The Now step: the one the player marked as the focus in state/route.json ("focus": goal number), else the first open step. */
+const nowStep = (n) => D.steps.find((s) => s.char === n && s.focus && !s.done) || nextStep(n);
+const stepNo = (s) => { const mine = D.steps.filter((x) => x.char === s.char), m = /-(\d+)$/.exec(s.id || ""); return `Step ${m ? Number(m[1]) : mine.indexOf(s) + 1} of ${mine.length}`; };
+function errandsFor(n) {
+  const c = D.chars[n], out = [];
   const buy = myBuys(n)[0];
   if (buy) out.push([`<span class="tag k-recipe">Buy</span>${esc(buy.x.name)}${buy.x.price != null ? ` · ${coinText(buy.x.price)} each` : " · price unknown"} <b class="gain">+${esc(gainTxt(buy.r.gains[0] || 0))}</b>`, "sec-gear", "sub-upg"]);
   const coming = D.deliver.concat(D.send).filter((r) => r.to === n && !["earmark", "vendor", "deposit"].includes(r.kind));
   if (coming.length) out.push([`<span class="tag k-gear">Mail</span>${plural(coming.length, "item")} to send: ${esc(coming.slice(0, 3).map((r) => `${r.item} ×${r.count} from ${r.from}`).join(", "))}`, "sec-plan", "sub-plan"]);
-  const ps = c.prof_steps.find((p) => (p.steps || []).length);
-  if (ps) out.push([`<span class="tag">Skill</span>${esc(ps.profession)} ${esc(ps.rank)}/${esc(ps.max)}: ${esc(ps.steps[0].do)}`, "sec-skills", "sub-profs"]);
   const ready = (c.quests || []).find((q) => q.ready_to_hand_in);
   if (ready) out.push([`<span class="tag k-goal">Hand in</span>${esc(ready.title)}`, "sec-world", "sub-quests"]);
-  return out.slice(0, 3);
+  const ps = c.prof_steps.find((p) => (p.steps || []).length);
+  if (ps) out.push([`<span class="tag">Skill</span>${esc(ps.profession)} ${esc(ps.rank)}/${esc(ps.max)}: ${esc(ps.steps[0].do)}`, "sec-skills", "sub-profs"]);
+  return out.slice(0, 4);
+}
+function statusBar(n) {
+  const c = D.chars[n], xp = c.xp, loc = c.loc, at = savedAt(c), built = boardBuilt();
+  const place = loc ? [loc.subzone, loc.zone].filter((v) => v && v !== "unknown").join(", ") : "";
+  return `<section class="card statusbar" aria-label="Status"><div class="sb-top">${ava(n)}<span class="nm">${esc(n)}</span>`
+    + `<span class="lv">Level ${esc(c.level ?? "?")} ${esc(c.class || "")}${xp ? ` · <span class="xpp">${esc(xp.percent)}%</span> XP` : ""}</span></div>`
+    + `<div class="sb-facts"><span>${place ? `<b>${esc(place)}</b>` : `<span class="muted">Location unknown</span>`}${loc && loc.x != null ? ` <span class="num muted">(${esc(loc.x)}, ${esc(loc.y)})</span>` : ""}</span>`
+    + `<span class="muted">Hearthstone: ${esc(loc && loc.hearth || "unknown")}</span></div>`
+    + `<div class="sb-times"><span>Character saved: ${at ? `<b>${esc(stampLong(at))}</b> <span class="age" style="--age:${ageColour(ageDays(c))}">${esc(ago(at))}</span>` : `<b>never</b>`}</span>`
+    + `<span>Board built: ${built ? `<b>${esc(stampLong(built))}</b> <span class="muted">${esc(ago(built))}</span>` : `<b>not known</b>`}</span></div></section>`;
+}
+function nowCard(n) {
+  const st = nowStep(n), mine = D.steps.filter((s) => s.char === n);
+  if (!st) return `<section class="card nowcard" aria-label="Now"><div class="card-head"><h2>Now</h2></div><p class="empty">${mine.length ? `Every step for ${esc(n)} is done.` : `No steps for ${esc(n)} yet.`}</p></section>`;
+  const wps = waypoints(st), first = wps[0];
+  return `<section class="card nowcard" aria-label="Now"><div class="card-head"><h2>Now</h2><span class="stepno">${esc(stepNo(st))}</span></div>`
+    + `<p class="nowtext">${esc(st.text)}</p>`
+    + (first ? `<div class="nowway"><code>${esc(first.cmd)}</code><button type="button" class="way big" data-way="${esc(first.cmd)}" aria-label="Copy ${esc(first.cmd)}"><span class="wt">Copy /way</span></button></div>` + waysHtml(wps.slice(1), 3) : "")
+    + more(st.detail) + `</section>`;
+}
+function upNextCard(n) {
+  const now = nowStep(n), steps = D.steps.filter((s) => s.char === n && !s.done && s !== now).slice(0, 3), errs = errandsFor(n);
+  return `<section class="card upnext" aria-label="Up next"><div class="card-head"><h2>Up next for ${esc(n)}</h2><span class="muted small">${steps.length ? "Next steps after Now" : ""}</span></div>`
+    + (steps.length ? `<ol>${steps.map((s) => `<li><span class="stepno">${esc(stepNo(s))}</span><p class="untext">${esc(s.text)}</p>${waysHtml(waypoints(s), 2)}${more(s.detail)}</li>`).join("")}</ol>` : `<p class="empty">No more open steps for ${esc(n)}.</p>`)
+    + (errs.length ? `<p class="gh">Errands</p><ul class="errs">${errs.map(([t, s, ss]) => `<li><span>${t}</span><button type="button" class="go" data-open="${s}" data-sub="${ss}">Show</button></li>`).join("")}</ul>` : "")
+    + `</section>`;
 }
 function stepsHtml(n) {
   const mine = D.steps.filter((s) => s.char === n);
@@ -991,7 +1137,8 @@ function stepsHtml(n) {
   const groups = [];
   for (const s of mine) { let g = groups.find((x) => x.name === (s.group || "Other")); if (!g) groups.push(g = { name: s.group || "Other", items: [] }); g.items.push(s); }
   const isDone = (s) => s.done;
-  const li = (s) => `<li class="${isDone(s) ? "done" : ""}"><input type="checkbox" id="st-${esc(s.id)}" data-tick="step|${esc(s.id)}" ${isDone(s) ? "checked" : ""}><div><label for="st-${esc(s.id)}">${esc(s.text)}</label>${more(s.detail)}</div></li>`;
+  const ro = READONLY();
+  const li = (s) => `<li class="${isDone(s) ? "done" : ""}">${ro ? `<span class="mk" aria-hidden="true">${isDone(s) ? "✓" : "○"}</span>` : `<input type="checkbox" id="st-${esc(s.id)}" data-tick="step|${esc(s.id)}" ${isDone(s) ? "checked" : ""}>`}<div>${ro ? `<span class="lbl">${esc(s.text)}</span>` : `<label for="st-${esc(s.id)}">${esc(s.text)}</label>`}${waysHtml(waypoints(s), 2)}${more(s.detail)}</div></li>`;
   return groups.map((g) => {
     const open = g.items.filter((s) => !isDone(s)), done = g.items.filter(isDone);
     if (!open.length) return `<details class="fold"><summary>${g.name === "Done" ? `Done (${g.items.length})` : `${esc(g.name)}: all ${g.items.length} done`}</summary><ul class="steps">${done.map(li).join("")}</ul></details>`;
@@ -1026,12 +1173,19 @@ function autoTick(st, c, L) {
   const n = (ROUTE_ZONE[base] || [base]).reduce((a, z) => a + (zq[z] || 0), 0);
   return n >= 3 ? `${n} quests done there; level ${L} is past its level-${max} mobs` : null;
 }
-/* now: "here" for the one stop the summary picks, "fits" for the others that also fit this level (critic 9 Dec: Keraera had three "you are here"). */
+/* now: "here" only when the character's zone is that stop's zone; "best" is the stop that fits the level but not the zone; "fits" the others that also fit this level
+   (11 Dec: Macragge, level 25 in Ashenvale, read "you are here" on Wetlands I). */
+function stopZoneHere(st, c) {
+  const z = ((c.loc && c.loc.zone) || "").toLowerCase(), base = st.zone.replace(/ (I|II|III)$/, "");
+  return !!z && (ROUTE_ZONE[base] || [base]).some((x) => x.toLowerCase() === z);
+}
 function stopHtml(st, now, L) {
   const b = stopBand(st);
   const kv = [["Mob levels", st.mobs], ["Focus", st.focus], ["Grind", st.grind], ["Travel", st.travel], ["Notes", st.notes]].filter(([, v]) => v && v !== "—");
-  const tag = now === "here" ? `<span class="nowtag">${b.mile ? "milestone now" : "you are here"}</span>` : now === "fits" ? `<span class="nowtag alt">${b.mile ? "milestone now" : `also fits level ${esc(L)}`}</span>` : "";
-  return `<li class="stop${now === "here" ? " now" : ""}"><span><input type="checkbox" aria-label="Mark ${esc(st.zone)} done" data-tick="route|${esc(S.sel + "__" + st.id)}"> <span class="band">${b.mile ? "Milestone " : "L"}${esc(st.enter)}</span><span class="zn">${esc(st.zone)}</span>${tag}</span>`
+  const tag = b.mile && now ? `<span class="nowtag">milestone now</span>`
+    : now === "here" ? `<span class="nowtag">you are here</span>` : now === "best" ? `<span class="nowtag">fits level ${esc(L)}</span>` : now === "fits" ? `<span class="nowtag alt">also fits level ${esc(L)}</span>` : "";
+  const box = READONLY() ? "" : `<input type="checkbox" aria-label="Mark ${esc(st.zone)} done" data-tick="route|${esc(S.sel + "__" + st.id)}"> `;
+  return `<li class="stop${now === "here" || now === "best" ? " now" : ""}"><span>${box}<span class="band">${b.mile ? "Milestone " : "L"}${esc(st.enter)}</span><span class="zn">${esc(st.zone)}</span>${tag}</span>`
     + `<dl class="kv">${kv.slice(0, 2).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${kv.length > 2 ? more(kv.slice(2).map(([k, v]) => `${k}: ${v}`).join(". ")) : ""}</li>`;
 }
 function routeParts(n) {
@@ -1041,15 +1195,17 @@ function routeParts(n) {
   const ahead = all.filter((x) => !x.auto && !x.now && x.b.lo > (L || 0)).sort((a, b) => a.b.lo - b.b.lo);
   const behind = all.filter((x) => !x.auto && !x.now && x.b.lo <= (L || 0));
   // the stop that fits this level best: the band that starts highest ("14+" stops stay open to 60)
-  const here = now.filter((x) => !x.b.mile).sort((a, b) => b.b.lo - a.b.lo)[0] || now[0] || null;
-  return { done, now, ahead, behind, here, total: all.length };
+  // a stop in the zone the character is standing in beats one that only fits the level
+  const byLevel = now.filter((x) => !x.b.mile).sort((a, b) => b.b.lo - a.b.lo), inZone = byLevel.find((x) => stopZoneHere(x.st, c));
+  const here = inZone || byLevel[0] || now[0] || null;
+  return { done, now, ahead, behind, here, atZone: !!inZone, total: all.length };
 }
 function routeHtml(n) {
   const p = routeParts(n), L = D.chars[n].level, now = p.here ? [p.here, ...p.now.filter((x) => x !== p.here)] : p.now;
-  return `<ol class="route">${now.map((x) => stopHtml(x.st, x === p.here ? "here" : "fits", L)).join("")}${p.ahead.slice(0, 3).map((x) => stopHtml(x.st, false)).join("")}</ol>`
+  return `<ol class="route">${now.map((x) => stopHtml(x.st, x === p.here ? (p.atZone ? "here" : "best") : "fits", L)).join("")}${p.ahead.slice(0, 3).map((x) => stopHtml(x.st, false)).join("")}</ol>`
     + (p.ahead.length > 3 ? `<details class="fold"><summary>Rest of the route (${p.ahead.length - 3})</summary><ol class="route">${p.ahead.slice(3).map((x) => stopHtml(x.st, false)).join("")}</ol></details>` : "")
     + (p.behind.length ? `<details class="fold"><summary>Earlier stops not ticked (${p.behind.length})</summary><ol class="route">${p.behind.map((x) => stopHtml(x.st, false)).join("")}</ol></details>` : "")
-    + (p.done.length ? `<details class="fold"><summary>Done (${p.done.length})</summary><ol class="route">${p.done.map((x) => `<li class="stop done"><input type="checkbox" aria-label="${esc(x.st.zone)} done" data-tick="route|${esc(n + "__" + x.st.id)}" checked ${x.auto === "ticked on the board" ? "" : "disabled"}> <span class="num">${esc(x.st.enter)}</span> ${esc(x.st.zone)} <span class="muted small">(${esc(x.auto)})</span></li>`).join("")}</ol></details>` : "")
+    + (p.done.length ? `<details class="fold"><summary>Done (${p.done.length})</summary><ol class="route">${p.done.map((x) => `<li class="stop done">${READONLY() ? `<span class="mk" aria-hidden="true">✓</span>` : `<input type="checkbox" aria-label="${esc(x.st.zone)} done" data-tick="route|${esc(n + "__" + x.st.id)}" checked ${x.auto === "ticked on the board" ? "" : "disabled"}>`} <span class="num">${esc(x.st.enter)}</span> ${esc(x.st.zone)} <span class="muted small">(${esc(x.auto)})</span></li>`).join("")}</ol></details>` : "")
     + `<p class="rules">Ticks come from saved levels, quests done per zone and the shared board checklist.</p>`;
 }
 function planParts(n) {
@@ -1185,17 +1341,18 @@ function charHtml(n) {
   const gp = guideParts(n), best = myBuys(n).find((o) => o.x.buy || o.x.send) || null, nx = c.upgrades.next[0];
   const mailHere = D.holdings.filter((h) => h[0] === n && h[2] === "mail");
   const tb = c.talent_build;
-  const nu = nextUp(n);
   const secs = [
-    sec("plan", "Plan", esc([open[0] ? `next: ${open[0].text.split(/[:(,]/)[0]}` : "no open step", `${open.length} of ${steps.length} steps open`, rp.here ? `route: ${rp.here.st.zone}` : "", nComing ? `${nComing} coming by mail` : ""].filter(Boolean).join(" · ")),
+    sec("plan", "Levelling route and steps", esc([open[0] ? `next: ${open[0].text.split(/[:(,]/)[0]}` : "no open step", `${open.length} of ${steps.length} steps open`, rp.here ? `route: ${rp.here.st.zone}${rp.atZone ? "" : ` (fits level ${c.level})`}` : "", nComing ? `${nComing} coming by mail` : ""].filter(Boolean).join(" · ")),
       sub("sub-steps", "Next steps", `${open.length} of ${steps.length} open`, stepsHtml(n))
-      + sub("sub-route", "Levelling route", esc(`${rp.here ? `here: ${rp.here.st.zone}` : "between stops"}${rp.now.length > 1 ? ` (+${rp.now.length - 1} more fit level ${c.level})` : ""} · ${rp.done.length} of ${rp.total} done`), routeHtml(n))
-      + sub("sub-plan", "Roster plan", esc(`${nComing} coming by mail · ${pp.needs.length} goal needs`), planHtml(n)) + notesHtml(n)),
+      + sub("sub-route", "Levelling route", esc(`${rp.here ? `${rp.atZone ? "here" : `fits level ${c.level}`}: ${rp.here.st.zone}` : "between stops"}${rp.now.length > 1 ? ` (+${rp.now.length - 1} more fit level ${c.level})` : ""} · ${rp.done.length} of ${rp.total} done`), routeHtml(n))
+      + sub("sub-plan", "Roster plan", esc(`${nComing} coming by mail · ${pp.needs.length} goal needs`), planHtml(n))),
     sec("gear", "Gear", esc([k ? `kit ${k.grade} (${Math.round(k.pct)}%)` : STORAGE.has(n) ? "storage: no kit grade" : "kit grade not recorded", k ? `${plural(k.empty_count, "empty slot")}` : "", best ? `buy: ${best.x.name} +${gainTxt(best.r.gains[0])}` : nx && k ? `best upgrade: ${nx.slot} +${nx.gain}` : ""].filter(Boolean).join(" · ")),
-      sub("sub-gear", "Worn gear", esc(k ? `average item level ${k.avg} against ${k.E}` : `${c.gear.length} items`), gearTable(n))
+      sub("sub-kit", "Kit grade and gear slots", esc(k ? `kit ${k.grade} (${Math.round(k.pct)}%)` : "no kit grade"), kitCard(n))
+      + sub("sub-gear", "Worn gear", esc(k ? `average item level ${k.avg} against ${k.E}` : `${c.gear.length} items`), gearTable(n))
       + sub("sub-upg", "Upgrades and enchants", esc(`${c.upgrades.next.length} upgrades · ${c.upgrades.enchants.length} enchant slots`), upgradesHtml(n))
       + sub("sub-guide", "Gear plan", esc(gp ? `level ${gp.b.level}: ${gp.worn.length} of ${gp.b.rows.length} worn · ${gp.reach.length} reachable within ${D.meta.ahead} levels` : "no guide stored"), guideHtml(n))
       + sub("sub-talents", "Talents", esc(tb ? `${tb.spec || ""} · ${tb.rows.filter((r) => r.done).length} of ${tb.rows.length} points${tb.free ? ` · ${tb.free} free` : ""}${(tb.off_plan || []).length ? ` · ${tb.off_plan.reduce((t, o) => t + o.ranks, 0)} off plan` : ""}` : "no build stored"), talentsHtml(n))),
+    sec("profile", "Profile and stats", esc(`level ${c.level ?? "?"} ${c.class || ""} · ${(c.stats || []).length ? "stats recorded" : "no stats recorded"}`), profileCard(n)),
     sec("skills", "Skills", esc([c.profs.map((p) => `${p.name} ${p.rank}/${p.max}`).join(", ") || "no professions", `${mine.length} recipes`].join(" · ")),
       sub("sub-profs", "Professions", esc(`${(c.prof_steps || []).filter((p) => (p.steps || []).length).length} with a next step`), profsHtml(n))
       + sub("sub-recipes", "Recipes", esc(`${mine.length} known · ${skillUp} still give skill-ups`), recipesHtml(n))),
@@ -1207,10 +1364,9 @@ function charHtml(n) {
       + sub("sub-bagsl", "Bags", esc(`${plural(c.bags.length, "kind")} of item`), itemCols(c.bags))
       + sub("sub-bank", "Bank", esc(`${plural(c.bank.length, "kind")} of item`), itemCols(c.bank))
       + sub("sub-mail", "Mailbox", esc(mailHere.length ? `${mailHere.length} waiting` : "empty"), mailHere.length ? `<div class="cols2">${mailHere.map((h) => `<div data-hl="${esc(h[1].toLowerCase())}">${esc(h[1])} <span class="num muted">×${esc(h[3])}</span></div>`).join("")}</div>` : `<p class="empty">Nothing in the mailbox at the last save.</p>`)),
+    sec("notes", "Scratch pad", esc(`${LIVE.jots.filter((j) => j.char === n && !j.done).length} open notes`), notesHtml(n)),
   ];
-  const next = `<section class="card nextup"><div class="card-head"><h2>Next up for ${esc(n)}</h2><span class="muted small">Show opens the section</span></div>`
-    + (nu.length ? `<ol>${nu.map(([t, s, ss]) => `<li><span class="t clamp" title="Tap to show all">${t}</span><button type="button" class="go" data-open="${s}" data-sub="${ss}">Show</button></li>`).join("")}</ol>` : `<p class="empty">Nothing queued for ${esc(n)}.</p>`) + `</section>`;
-  return toolNote("get_character_sitrep:" + n, LIVE.raw[n] ? 1 : 0) + `<div class="hero">${kitCard(n)}<div class="side-col">${profileCard(n)}${next}</div></div><div class="secs">${secs.join("")}</div>`;
+  return toolNote("get_character_sitrep:" + n, LIVE.raw[n] ? 1 : 0) + statusBar(n) + nowCard(n) + upNextCard(n) + `<div class="secs">${secs.join("")}</div>`;
 }
 
 /* ---------- one search box over everything ---------- */
@@ -1315,10 +1471,10 @@ function recipeTip(r) {
     + `<div class="src">${esc(bindLabel(r.bind, !!r.slot)[0])}${r.req ? ` · requires level ${esc(r.req)}` : ""}${r.slot ? ` · ${esc(r.slot)}` : ""}</div>`;
 }
 function notesHtml(n) {
-  const notes = LIVE.jots.filter((j) => j.char === n);
-  return `<details class="subs" id="sub-notes"><summary><b>Scratch pad</b><span class="sum">${notes.filter((j) => !j.done).length} open notes</span></summary><div class="subb">`
-    + toolNote("jots", notes.length) + `<div class="jots" role="log" aria-label="Notes">${notes.map((j) => `<label class="jot${j.done ? " done" : ""}"><input type="checkbox" data-jot="${esc(j.id)}" ${j.done ? "checked" : ""}><span>${esc(j.text)}</span><time>${esc(new Date(j.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</time></label>`).join("") || `<p class="empty">No notes for ${esc(n)} yet.</p>`}</div>`
-    + `<form id="jotForm" class="jotform"><input id="jot" autocomplete="off" placeholder="Type a note and press Enter" aria-label="New note"><button class="go" type="submit">Add</button></form><p id="noteStatus" class="empty" role="status"></p></div></details>`;
+  const notes = LIVE.jots.filter((j) => j.char === n), ro = READONLY();
+  const when = (j) => esc(new Date(j.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
+  return `<div id="sub-notes">` + toolNote("jots", notes.length) + `<div class="jots" role="log" aria-label="Notes">${notes.map((j) => `<label class="jot${j.done ? " done" : ""}">${ro ? `<span class="mk" aria-hidden="true">${j.done ? "✓" : "○"}</span>` : `<input type="checkbox" data-jot="${esc(j.id)}" ${j.done ? "checked" : ""}>`}<span>${esc(j.text)}</span><time>${when(j)}</time></label>`).join("") || `<p class="empty">No notes for ${esc(n)} yet.</p>`}</div>`
+    + (ro ? `<p class="rules">${RO_NOTE}</p>` : `<form id="jotForm" class="jotform"><input id="jot" autocomplete="off" placeholder="Type a note and press Enter" aria-label="New note"><button class="go" type="submit">Add</button></form><p id="noteStatus" class="empty" role="status"></p>`) + `</div>`;
 }
 function normalCharacter(name, sr) {
   const roster = LIVE.roster.find((c) => c.name === name) || {}, u = sr.upgrades && (val(sr.upgrades) || sr.upgrades) || {}, arm = val(sr.armory) || {};
@@ -1382,7 +1538,7 @@ function rebuildData() {
 function updateStatus() {
   const newest = Object.values(D.chars).map(savedAt).filter(Boolean).sort().pop();
   const errors = Object.values(LIVE.errors), loaded = Object.keys(LIVE.raw).length;
-  document.getElementById("status").innerHTML = `<span class="dot"${errors.length ? ' style="background:var(--q-orange)"' : ""}></span><span class="txt">${loaded ? `${loaded} characters · latest save ${newest ? ago(newest) : "unknown"}` : "Connecting to game data…"}${errors.length ? ` · ${errors.length} data issue${errors.length > 1 ? "s" : ""}` : ""}</span><span class="txt-s">${loaded ? `${loaded} characters` : "Connecting…"}${errors.length ? " · data issue" : ""}</span>`;
+  document.getElementById("status").innerHTML = `<span class="dot"${errors.length ? ' style="background:var(--q-orange)"' : ""}></span><span class="txt">${loaded ? `${loaded} characters · latest save ${newest ? ago(newest) : "unknown"}${boardBuilt() ? ` · board built ${ago(boardBuilt())}` : ""}` : "Connecting to game data…"}${errors.length ? ` · ${errors.length} data issue${errors.length > 1 ? "s" : ""}` : ""}</span><span class="txt-s">${loaded ? `${loaded} characters` : "Connecting…"}${errors.length ? " · data issue" : ""}</span>`;
 }
 function refreshPage() {
   clearTimeout(LIVE.pending);
@@ -1426,7 +1582,7 @@ async function startLive() {
 async function startDb() {
   try {
     LIVE.db = await claude.use("db");
-    if (!LIVE.db) throw { message: "Sign in to claude.ai to read saved steps and notes." };
+    if (!LIVE.db) throw { message: "Saved steps and notes are not connected." };
     for (const collection of ["steps", "route", "jots"]) {
       let query = LIVE.db.collection(collection);
       if (collection !== "route") query = query.orderBy(collection === "steps" ? "order" : "at");
@@ -1456,7 +1612,7 @@ async function saveTick(key, checked) {
     if (kind === "step") { const step = D.steps.find((s) => s.id === id); if (step) step.done = checked; }
     else { const tick = LIVE.route.find((r) => r.id === id); if (tick) tick.done = checked; else LIVE.route.push({ id, char: S.sel, stop: id.slice(id.indexOf("__") + 2), done: checked }); }
     refreshPage();
-  } catch (e) { refreshPage(); mutationError(`Could not save the tick (${e.code || e.message || "error"}). ${String(e.code || "").includes("read-only") ? "Use the Claude board to save it." : "Try again."}`); }
+  } catch (e) { refreshPage(); mutationError(`Could not save the tick (${e.code || e.message || "error"}). ${String(e.code || "").includes("read-only") ? "This public copy is read-only: confirm steps in chat." : "Try again."}`); }
 }
 function applyGlobalFilter(main) {
   const q = document.getElementById("q").value.trim().toLowerCase();
@@ -1479,7 +1635,7 @@ function applyGlobalFilter(main) {
 (function boot() {
   addEventListener("hashchange", route);
   route(); updateStatus();
-  if (typeof claude === "undefined") { LIVE.errors.list_characters = { message: "Open the connected Claude board or the published read-only copy to load game data." }; refreshPage(); }
+  if (typeof claude === "undefined") { LIVE.errors.list_characters = { message: "Game data did not load. Open the published board page, or run bin/board-publish --no-push and serve the folder." }; refreshPage(); }
   else { startLive(); startDb(); }
 })();
 </script>
