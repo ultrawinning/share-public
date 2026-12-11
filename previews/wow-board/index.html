@@ -60,32 +60,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Roster board</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="A live game roster board for a group of World of Warcraft characters. It shows a summary table with kit grades from S to D, a searchable crafting page grouped by profession and item slot, a worth-buying list, and character pages with collapsible sections. It looks like a light dashboard with cards, badges and tables, similar to an armory or guild planner.">
+<meta name="claude:search" content="A live game roster board for a group of World of Warcraft characters. It shows a summary table with kit grades from S to D, a searchable crafting page grouped by profession and item slot, a worth-buying list, and character pages with collapsible sections. It is a dark slate-and-gold dashboard with two rows of tabs (characters, then Today, Crafting, To Send, Bank, Guild), cards, badges and tables, similar to an armory or guild planner.">
 
 <style>
 /* Approved 9 Dec board layout. Local fonts keep the board usable offline. */
 :root {
-  --bg: #f2f3f5; --panel: #ffffff; --panel-2: #eceef2; --line: #d8dce3;
-  --fg: #1b2028; --muted: #5b6471; --accent: #1f6aa5;
-  --xp: #6a3fb8; --rested: #2f62b8;
-  --gold: #a07510; --silver: #69727e; --copper: #9a5426;
-  --q-red: #c23a33; --q-orange: #c4621a; --q-yellow: #8a720a; --q-green: #2b8a45; --q-grey: #6f747c;
-  --warn-bg: #fff4dc; --warn-fg: #6d4a00;
-  --iq0: #6b6e73; --iq1: #1b2028; --iq2: #1d7f2e; --iq3: #0a5fb4; --iq4: #7d2fc0; --iq5: #b85a00;
+  /* Dark WoW slate-and-gold (the player 11 Dec). Gold is the one accent; bright colour is kept for signals: kit grade, rested XP, item quality, stale saves. */
+  color-scheme: dark;
+  --bg: #0d1015; --panel: #151a22; --panel-2: #1c222d; --line: #28303d; --line-2: #3a4352;
+  --fg: #ece8df; --muted: #8f98a6; --accent: #d4a853; --accent-2: #e2bc6b; --on-accent: #17130a;
+  --xp: #b18f47; --rested: #4f8ef7;
+  --gold: #d4a853; --silver: #aeb6c2; --copper: #bd835a;
+  --q-red: #e0685e; --q-orange: #e59a4f; --q-yellow: #d9bf5c; --q-green: #5fc17b; --q-grey: #8e96a3;
+  --g-S: #f05a3e; --g-A: #b570ff; --g-B: #4aa8ff; --g-C: #3fd16a; --g-D: #8e96a3;
+  --fresh: #6f8f7e;
+  --warn-bg: #2a2211; --warn-fg: #e2bc6b;
+  --iq0: #9d9d9d; --iq1: #ece8df; --iq2: #3ddc3d; --iq3: #4aa3ff; --iq4: #b766f2; --iq5: #ff8c1a;
   --tip-bg: #0b1324; --tip-fg: #ffffff; --tip-line: #3a4a6b; --tip-muted: #9aa3ad;
   --display: "Cinzel", "Trajan Pro", Georgia, serif;
   --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
 }
-@media (prefers-color-scheme: dark) { :root {
-  --bg: #0f1217; --panel: #171b22; --panel-2: #1e242d; --line: #2a313c;
-  --fg: #e6e3db; --muted: #98a1ad; --accent: #74b4e2;
-  --xp: #9a6ce6; --rested: #4f86e0;
-  --gold: #e2b84c; --silver: #c2c9d2; --copper: #c9814f;
-  --q-red: #ec5a51; --q-orange: #f0913f; --q-yellow: #e6c84a; --q-green: #4fc46c; --q-grey: #8b9098;
-  --warn-bg: #3a2d10; --warn-fg: #f3d58a;
-  --iq0: #9d9d9d; --iq1: #e6e3db; --iq2: #3ddc3d; --iq3: #4aa3ff; --iq4: #b766f2; --iq5: #ff8c1a;
-  color-scheme: dark } }
+@media (prefers-color-scheme: light) { :root {
+  color-scheme: light;
+  --bg: #f3f1ec; --panel: #ffffff; --panel-2: #ece9e1; --line: #d9d4c8; --line-2: #bfb8a8;
+  --fg: #1d1b17; --muted: #5e6470; --accent: #8a6a1c; --accent-2: #6f5412; --on-accent: #ffffff;
+  --xp: #8a6a1c; --rested: #2f62b8;
+  --gold: #a07510; --silver: #69727e; --copper: #9a5426;
+  --q-red: #c23a33; --q-orange: #c4621a; --q-yellow: #8a720a; --q-green: #2b8a45; --q-grey: #6f747c;
+  --g-S: #c8381d; --g-A: #8a3fd1; --g-B: #1c78d0; --g-C: #1f9a43; --g-D: #6b7380;
+  --fresh: #4f7a62;
+  --warn-bg: #fff4dc; --warn-fg: #6d4a00;
+  --iq0: #6b6e73; --iq1: #1b2028; --iq2: #1d7f2e; --iq3: #0a5fb4; --iq4: #7d2fc0; --iq5: #b85a00; } }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 14px; line-height: 1.45; }
@@ -110,11 +116,11 @@ h3 { font-size: 13px; font-weight: 600; margin: 0; }
 .bar { position: relative; height: 12px; background: var(--panel-2); border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
 .bar span { position: absolute; top: 0; bottom: 0; left: 0; }
 .bar .rested { background: var(--rested); opacity: .35; } .bar .cur { background: var(--xp); }
-/* Save-age colours (the player 2 Dec): his hue on the border and fill; the text is that hue darkened to read at 4.5:1 on light. */
+/* Save-age colours: calm sage while fresh, amber from day 3, brick red only when a save is really stale. */
 .age { display: inline-block; white-space: nowrap; border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 600;
-  color: color-mix(in srgb, var(--age) 50%, #000); border: 1px solid var(--age); background: color-mix(in srgb, var(--age) 14%, transparent); }
-.agetxt { color: color-mix(in srgb, var(--age) 50%, #000); font-weight: 600; }
-@media (prefers-color-scheme: dark) { .age, .agetxt { color: var(--age); } }
+  color: var(--age); border: 1px solid color-mix(in srgb, var(--age) 55%, var(--line)); background: color-mix(in srgb, var(--age) 10%, transparent); }
+.agetxt { color: var(--age); font-weight: 600; }
+@media (prefers-color-scheme: light) { .age, .agetxt { color: color-mix(in srgb, var(--age) 50%, #000); } }
 .hl { background: color-mix(in srgb, var(--accent) 16%, transparent); outline: 2px solid var(--accent); outline-offset: 1px; border-radius: 4px; }
 .clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; margin: 0; }
 .clamp.open { -webkit-line-clamp: unset; display: block; }
@@ -143,7 +149,7 @@ ul.bul { margin: 4px 0 2px; padding-left: 18px; color: var(--muted); font-size: 
 .brand b { font-family: var(--display); font-size: 18px; letter-spacing: .02em; }
 .status { display: flex; gap: 6px; align-items: center; color: var(--muted); font-size: 12px; white-space: nowrap; }
 .status .txt-s { display: none; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--q-green); flex: none; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--fresh); flex: none; }
 .gsearch { position: relative; width: 100%; max-width: 680px; justify-self: center; }
 .gsearch input { width: 100%; border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 9px 12px 9px 34px; }
 .gsearch::before { content: ""; position: absolute; left: 12px; top: 50%; width: 11px; height: 11px; border: 2px solid var(--muted); border-radius: 50%; transform: translateY(-62%); pointer-events: none; }
@@ -165,11 +171,11 @@ ul.bul { margin: 4px 0 2px; padding-left: 18px; color: var(--muted); font-size: 
   .status .txt { display: none; } .status .txt-s { display: inline; }
 }
 
-/* One row of everything along the top, scrolling left to right (the player 25 Nov): Today, Crafting, then every character.
+/* Two rows along the top (the player 11 Dec): row 1 is the playable characters, newest save on the left; row 2 is Today, Crafting, To Send, Bank, Guild.
    A fade and an arrow at each edge that has more tabs behind it (at 1440 px five characters start off-screen). */
 .stripwrap { position: relative; max-width: 1472px; margin: 0 auto; }
 .strip { position: relative; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: thin;
-  padding: 12px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) 6px max(16px, env(safe-area-inset-left, 0px)); }
 .stripwrap.fl .strip { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 64px); mask-image: linear-gradient(to right, transparent 0, #000 64px); }
 .stripwrap.fr .strip { -webkit-mask-image: linear-gradient(to left, transparent 0, #000 64px); mask-image: linear-gradient(to left, transparent 0, #000 64px); }
 .stripwrap.fl.fr .strip { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 64px, #000 calc(100% - 64px), transparent 100%);
@@ -179,19 +185,33 @@ ul.bul { margin: 4px 0 2px; padding-left: 18px; color: var(--muted); font-size: 
 .sarrow.l { left: 6px; } .sarrow.r { right: 6px; }
 .stripwrap.fl .sarrow.l, .stripwrap.fr .sarrow.r { display: grid; place-items: center; }
 @media (hover: none), (max-width: 640px) { .stripwrap .sarrow { display: none !important; } }  /* phones swipe; the fades stay */
-.tab { flex: 0 0 182px; scroll-snap-align: start; border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 6px 10px;
-  display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; row-gap: 1px; text-align: left; cursor: pointer; text-decoration: none; color: var(--fg); }
-.tab[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.tab { flex: 0 0 196px; scroll-snap-align: start; border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 7px 10px 8px;
+  display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; column-gap: 9px; row-gap: 2px; text-align: left; cursor: pointer; text-decoration: none; color: var(--fg); }
+.tab:hover { border-color: var(--line-2); }
+.tab[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
 .tab .ava { grid-row: 1 / span 3; }
 .tab .nm { font-family: var(--display); font-weight: 700; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tab .grade { grid-row: 1; grid-column: 3; min-width: 24px; height: 24px; font-size: 13px; }
-.tab .meta { grid-column: 2 / -1; font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; white-space: nowrap; min-width: 0; }
-.tab .meta .money { gap: 6px; }
-.tab.view { flex-basis: 140px; }
-.ava { --cc: #8a8f98; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none;
-  background: color-mix(in srgb, var(--cc) 22%, var(--panel)); border: 2px solid var(--cc); font-family: var(--display); font-weight: 700; font-size: 15px; color: var(--fg); }
-.ava.view { --cc: var(--accent); font-family: var(--body); font-size: 16px; }
-.ava.xl { width: 78px; height: 78px; font-size: 34px; border-width: 3px; }
+.tab .grade { grid-row: 1; grid-column: 3; min-width: 22px; height: 22px; font-size: 13px; }
+.tab .meta { grid-column: 2 / -1; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Rested XP: a thin bar in WoW rested blue plus the percent of a level; the bar is full at 150%, the game's cap. */
+.tab .rest { grid-column: 2 / -1; display: flex; align-items: center; gap: 6px; }
+.rbar { position: relative; flex: 1; height: 5px; border-radius: 3px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
+.rbar i { position: absolute; inset: 0 auto 0 0; background: var(--rested); border-radius: 3px; }
+.rpct { font-size: 11px; line-height: 1; color: var(--rested); min-width: 32px; text-align: right; }
+.rest.none .rpct { color: var(--muted); }
+/* Row 2: a slim, quiet utility bar under the characters. */
+.ops { max-width: 1472px; margin: 0 auto; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); }
+.ops::-webkit-scrollbar { display: none; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; min-height: 26px; border-radius: 999px; border: 1px solid transparent; color: var(--muted);
+  font-size: 13px; text-decoration: none; white-space: nowrap; }
+.pill:hover { color: var(--fg); background: var(--panel); }
+.pill[aria-selected="true"] { color: var(--accent-2); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.pill .n { font-size: 11px; line-height: 1.5; background: var(--panel-2); border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; color: var(--fg); }
+/* Avatar circle: a quiet neutral ring, never class-coloured. */
+.ava { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--panel-2); border: 1px solid var(--line-2); font-family: var(--display); font-weight: 700; font-size: 15px; color: var(--muted); }
+.ava.xl { width: 78px; height: 78px; font-size: 34px; border-width: 2px; }
 /* Character portrait inside the avatar circle; the initial letter stays underneath as the fallback. */
 .ava { position: relative; overflow: hidden; }
 .ava img.face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; border-radius: 50%; }
@@ -200,7 +220,7 @@ ul.bul { margin: 4px 0 2px; padding-left: 18px; color: var(--muted); font-size: 
 /* Kit grade: WoW item-quality colours with the letter, so colour is never the only cue. */
 .grade { --gc: var(--q-grey); display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 6px; border: 1.5px solid var(--gc);
   color: var(--gc); background: color-mix(in srgb, var(--gc) 12%, var(--panel)); font-family: var(--display); font-weight: 700; font-size: 14px; line-height: 1; cursor: help; }
-.grade.g-S { --gc: var(--iq5); } .grade.g-A { --gc: var(--iq4); } .grade.g-B { --gc: var(--iq3); } .grade.g-C { --gc: var(--iq2); } .grade.g-D { --gc: var(--q-red); }
+.grade.g-S { --gc: var(--g-S); } .grade.g-A { --gc: var(--g-A); } .grade.g-B { --gc: var(--g-B); } .grade.g-C { --gc: var(--g-C); } .grade.g-D { --gc: var(--g-D); }
 .grade.g-none { cursor: default; border-style: dashed; }
 .grade.big { min-width: 46px; height: 46px; font-size: 26px; border-width: 2px; border-radius: 10px; }
 button.grade { font-family: var(--display); }
@@ -254,7 +274,7 @@ button.grade { font-family: var(--display); }
 .b-what { display: grid; gap: 4px; min-width: 0; }
 .b-what > b { font-weight: 600; }
 .b-to { display: flex; flex-wrap: wrap; gap: 4px 6px; }
-.to { --cc: #888; display: inline-flex; gap: 5px; align-items: baseline; border: 1px solid var(--line); border-left: 3px solid var(--cc); border-radius: 7px; padding: 2px 8px; font-size: 13px; flex-wrap: wrap; }
+.to { display: inline-flex; gap: 5px; align-items: baseline; border: 1px solid var(--line); border-left: 3px solid var(--line-2); border-radius: 7px; padding: 2px 8px; font-size: 13px; flex-wrap: wrap; }
 .to a { color: var(--fg); font-weight: 600; text-decoration: none; }
 .gain { color: var(--q-green); font-family: var(--mono); font-size: 12.5px; font-weight: 600; }
 .soon { color: var(--muted); font-size: 12px; }
@@ -268,13 +288,10 @@ button.grade { font-family: var(--display); }
 .rules { color: var(--muted); font-size: 12px; margin: 0; }
 @media (max-width: 640px) { .buy { grid-template-columns: minmax(0, 1fr) auto; } .b-what { grid-column: 1 / -1; grid-row: 2; } .b-cost { grid-column: 2; grid-row: 1; } }
 
-/* Bind and kind tags */
-.tag { display: inline-block; font-size: 11.5px; border-radius: 999px; padding: 0 7px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
-.tag.bop { color: var(--q-red); border-color: var(--q-red); }
-.tag.boe, .tag.trade, .tag.none { color: var(--q-green); border-color: color-mix(in srgb, var(--q-green) 60%, var(--line)); }
-.tag.unknown { color: var(--q-orange); border-color: var(--q-orange); border-style: dashed; }
-.tag.k-gear { color: var(--q-green); border-color: var(--q-green); } .tag.k-goal { color: var(--accent); border-color: var(--accent); }
-.tag.k-recipe, .tag.k-sell { color: var(--gold); border-color: var(--gold); }
+/* Bind and kind tags: calm slate chips, so they never compete with the kit grade or rested XP. */
+.tag { display: inline-block; font-size: 11.5px; border-radius: 999px; padding: 0 7px; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); white-space: nowrap; }
+.tag.bop { color: var(--fg); border-color: var(--line-2); }
+.tag.unknown { border-style: dashed; border-color: var(--line-2); }
 
 /* Send now: one checklist per sender (log in as X, mail these). */
 .seg { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -325,7 +342,7 @@ details.rec[open] > summary { background: var(--panel-2); }
 .r-who, .r-fit { display: flex; flex-wrap: wrap; gap: 3px; }
 .r-price { font-size: 12.5px; text-align: right; white-space: nowrap; }
 .r-bind .tag { white-space: normal; border-radius: 8px; }  /* "Binds on equip (seen on the AH)" wraps inside its column */
-.fit { --cc: #888; display: inline-flex; gap: 4px; align-items: baseline; font-size: 12px; border: 1px solid var(--line); border-left: 3px solid var(--cc); border-radius: 6px; padding: 0 6px; white-space: nowrap; }
+.fit { display: inline-flex; gap: 4px; align-items: baseline; font-size: 12px; border: 1px solid var(--line); border-left: 3px solid var(--line-2); border-radius: 6px; padding: 0 6px; white-space: nowrap; }
 .fit.soon { border-style: dashed; border-left-style: solid; color: var(--muted); }
 .recd { padding: 6px 4px 12px; display: grid; gap: 8px; font-size: 13px; }
 .recd .stab td, .recd .stab th { padding: 3px 6px; }
@@ -351,7 +368,7 @@ details.greys[open] > summary::before { content: "▾ "; }
 .doll .core small { color: var(--muted); font-size: 12.5px; }
 .doll .weapons { grid-column: 1 / -1; display: flex; justify-content: center; gap: 10px; }
 .doll .weapons .sbox { width: 72px; }
-.portrait { display: block; width: auto; max-width: 100%; height: 290px; object-fit: cover; object-position: top; border-radius: 8px; border: 2px solid var(--cc, var(--line)); background: var(--panel); }
+.portrait { display: block; width: auto; max-width: 100%; height: 290px; object-fit: cover; object-position: top; border-radius: 8px; border: 1px solid var(--line-2); background: var(--panel); }
 .sbox { width: 58px; height: 54px; border-radius: 7px; border: 2px solid var(--iq, var(--line)); background: var(--panel); padding: 0; cursor: pointer;
   display: grid; grid-template-rows: 1fr auto auto; place-items: center; overflow: hidden; position: relative; }
 .sbox .il { font-family: var(--mono); font-weight: 600; font-size: 15px; color: var(--iq, var(--fg)); line-height: 1; padding-top: 6px; }
@@ -491,7 +508,7 @@ ul.qlist > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 
 .nowway { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--panel-2); border-radius: 8px; padding: 10px 12px; }
 .nowway code { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; flex: 1 1 220px; min-width: 0; }
 .way { border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 12.5px; white-space: nowrap; }
-.way.big { background: var(--accent); color: var(--panel); font-weight: 700; font-size: 14px; padding: 9px 16px; min-height: 40px; }
+.way.big { background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 14px; padding: 9px 16px; min-height: 40px; }
 .way.copied { background: var(--q-green); border-color: var(--q-green); color: #fff; }
 .ways { display: grid; gap: 6px; }
 .wp { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; }
@@ -520,8 +537,9 @@ ul.qlist > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 
   <div class="status" id="status"></div>
 </div></header>
 <div class="stripwrap" id="stripwrap"><button type="button" class="sarrow l" data-dir="-1" aria-label="Scroll the tabs left">‹</button>
-<nav class="strip" id="strip" role="tablist" aria-label="Today, Crafting and characters"></nav>
+<nav class="strip" id="strip" role="tablist" aria-label="Characters, most recently played first"></nav>
 <button type="button" class="sarrow r" data-dir="1" aria-label="Scroll the tabs right">›</button></div>
+<nav class="ops" id="ops" role="tablist" aria-label="Today, Crafting, To Send, Bank and Guild"></nav>
 <main class="wrap" id="main"></main>
 <div id="tip" class="tip" role="tooltip" hidden></div>
 <script type="application/json" id="levelRoute">[{"id":"r1","enter":"1","zone":"Elwynn / racial start","mobs":"1–10","priority":"Core","focus":"Goldshire, starting chains","notes":"B: Elwynn; P: primary professions, First Aid, Cooking, Fishing; FP: Stormwind","region":"Eastern Kingdoms","branch":"EK early","travel":"Stormwind FP, tram to Ironforge; pick up early professions."},{"id":"r48","enter":"10","zone":"Capital / class trainer","mobs":"—","priority":"Milestone","focus":"Talents, weapons, class quests","notes":"Train class-specific skills and quests as appropriate. Obtain primary/secondary professions early.","region":"Both","branch":"Milestone","travel":"Combine with nearest city or current travel block."},{"id":"r54","enter":"10 / 20 / 25 / 50","zone":"Stormwind library turn-ins","mobs":"—","priority":"Milestone","focus":"Book collection rewards","notes":"Garion Wendell inside Mage Tower (49.0, 86.4). Rewards at reported levels 10 (neck), 20 (ring), 25 (bow/shield/off-hand); fourth quest level 50, book count uncertain. Mage Study unlock after first book. Check actual quest requirements.","region":"Eastern Kingdoms","branch":"Milestone","travel":"Combine with nearest city or current travel block."},{"id":"r2","enter":"12–13","zone":"Westfall","mobs":"10–16","priority":"Core","focus":"Sentinel Hill, farms, Defias","notes":"B: 2; K: Sleeping Bag start from 14; FP","region":"Eastern Kingdoms","branch":"EK early","travel":"Stay in EK via Stormwind; alternatively take SW–Auberdine boat for Darkshore block."},{"id":"r11","enter":"12–16","zone":"Darkshore I","mobs":"12–15","priority":"Core for NElf; flex for EK","focus":"Auberdine, nearby coastal quests","notes":"FP; B: north Darkshore when safe","region":"Kalimdor","branch":"Kalimdor early","travel":"Stormwind–Auberdine boat; pick up Auberdine FP; substitute for overlapping EK content."},{"id":"r50","enter":"14+","zone":"Southern Barrens","mobs":"—","priority":"Flex / unlock","focus":"Sleeping Bag step 2; book detours","notes":"Burned tower and board (46, 74). Only after Westfall start. Northern Barrens book is a separate detour.","region":"Kalimdor","branch":"Kalimdor early","travel":"Bundle with Booty Bay–Ratchet, bag chain or Thousand Needles branch."},{"id":"r3","enter":"15–17","zone":"Loch Modan","mobs":"12–18","priority":"Core","focus":"Thelsamar, troggs, wildlife","notes":"B: 1 + duplicate Rumi; B: Ironforge en route; FP","region":"Eastern Kingdoms","branch":"EK early","travel":"Stormwind–Ironforge tram; Thelsamar FP; pick up Ironforge book on the way."},{"id":"r49","enter":"15–25","zone":"AH / bank alt","mobs":"—","priority":"Milestone","focus":"Expert secondary skill books","notes":"Buy tradeable books instead of traveling when cheaper; skill 150 to use, confirm tooltip requirements.","region":"Both","branch":"Milestone","travel":"Combine with nearest city or current travel block."},{"id":"r51","enter":"17–25","zone":"Wailing Caverns","mobs":"—","priority":"Flex / dungeon","focus":"Optional library book","notes":"Dungeon/cave reports differ; consult map. Do not go out of your way unless doing the dungeon.","region":"Kalimdor","branch":"Kalimdor early","travel":"Bundle with Barrens travel if doing the dungeon."},{"id":"r4","enter":"18–20","zone":"Redridge I","mobs":"15–19","priority":"Core","focus":"Lakeshire, low-level gnolls and errands","notes":"FP; defer elite fort / harder orcs","region":"Eastern Kingdoms","branch":"EK early","travel":"Lakeshire FP; return only for higher quests if worth it."},{"id":"r12","enter":"19–21","zone":"Darkshore II","mobs":"17–20","priority":"Flex","focus":"Farther coast, ruins and southern chains","notes":"Finish B if missed; avoid high-level outliers","region":"Kalimdor","branch":"Kalimdor early","travel":"Stay if next cluster is efficient; Ashenvale next, or return to Stormwind."},{"id":"r5","enter":"23–24","zone":"Duskwood I","mobs":"19–23","priority":"Core","focus":"Darkshire, early undead and wolves","notes":"FP; start long local chains","region":"Eastern Kingdoms","branch":"EK early","travel":"From Redridge / Stormwind; Darkshire FP."},{"id":"r13","enter":"23–24","zone":"Ashenvale I","mobs":"19–23","priority":"Core if in Kalimdor","focus":"Astranaar, nearby forest quests","notes":"FP; P: Expert Cookbook from Shandrina (Cooking 150)","region":"Kalimdor","branch":"Kalimdor early","travel":"Astranaar FP; cooking book; combine with Stonetalon if pursuing bag."},{"id":"r6","enter":"24–25","zone":"Redridge II","mobs":"21–24","priority":"Flex","focus":"Finish orc and gnoll clusters","notes":"Group elites only if convenient","region":"Eastern Kingdoms","branch":"EK early","travel":"Combine with Duskwood or later Riverglades; avoid a special trip just for elites."},{"id":"r7","enter":"24–26","zone":"Wetlands I","mobs":"20–25","priority":"Core","focus":"Menethil, crocs, raptors, excavation","notes":"B: Goaz; FP; optional Excavation Site dungeon","region":"Eastern Kingdoms","branch":"EK early","travel":"Menethil FP; boat loop Menethil → Southshore → Auberdine → Menethil."},{"id":"r14","enter":"24–26","zone":"Stonetalon","mobs":"20–25","priority":"Flex","focus":"Stonetalon Peak, selected Alliance chains","notes":"FP; B: Fury of the Land; Sleeping Bag steps if already started in Barrens","region":"Kalimdor","branch":"Kalimdor early","travel":"Stonetalon Peak FP; do bag steps after Southern Barrens step."},{"id":"r8","enter":"28–29","zone":"Wetlands II","mobs":"25–28","priority":"Flex","focus":"Higher-level raptors, gnolls and dragonmaw","notes":"Finish only if good XP; Menethil boat access","region":"Eastern Kingdoms","branch":"EK early","travel":"Stay for second pass if you have leveled enough; Menethil–Theramore boat also useful."},{"id":"r9","enter":"28–30","zone":"Duskwood II","mobs":"25–29","priority":"Core / flex","focus":"Raven Hill and advanced undead chains","notes":"B: Crimes Against Anatomy (crypt; caution)","region":"Eastern Kingdoms","branch":"EK early","travel":"Complete advanced chains if nearby; avoid unnecessary return after Wetlands."},{"id":"r15","enter":"28–30","zone":"Ashenvale II","mobs":"25–29","priority":"Flex","focus":"Higher forest / Satyr / eastern quests","notes":"Finish cooking book and head north to Auberdine–Menethil","region":"Kalimdor","branch":"Kalimdor early","travel":"Return via Auberdine–Menethil if moving to EK."},{"id":"r10","enter":"29–31","zone":"Hillsbrad / Southshore","mobs":"26–30","priority":"Core / flex","focus":"Coastal quests, yetis, Dalaran access","notes":"FP; K: Dalaran breadcrumb; Sleeping Bag final if ready","region":"Eastern Kingdoms","branch":"EK early","travel":"Menethil → Southshore loop; Southshore FP; proceed to Arathi."},{"id":"r16","enter":"31–33","zone":"Arathi I","mobs":"29–32","priority":"Core / flex","focus":"Refuge Pointe, low elementals, raptors","notes":"FP; P: Deneb Walker First Aid books if safe; B: eastern Arathi later","region":"Eastern Kingdoms","branch":"Midgame","travel":"Refuge Pointe FP; buy FA books from vendor or AH."},{"id":"r17","enter":"32–35","zone":"Northern STV I","mobs":"30–33","priority":"Core","focus":"Rebel Camp / Nesingwary early hunts","notes":"FP: Booty Bay if feasible; P: Expert Fishing book; do not overextend south","region":"Eastern Kingdoms","branch":"Midgame","travel":"Rebel Camp; unlock Booty Bay if safe. Boat Booty Bay–Ratchet for midgame Kalimdor branch."},{"id":"r18","enter":"33–35","zone":"Thousand Needles","mobs":"30–34","priority":"Flex / one-shot","focus":"Mirage Raceway, all Shimmering Flats kill/collection quests","notes":"B: Geomancy in canyon (separate, group if needed); no Alliance FP in zone","region":"Kalimdor","branch":"Midgame","travel":"Optional Kalimdor branch: Booty Bay–Ratchet, south through Barrens. No Alliance FP in zone."},{"id":"r19","enter":"35–38","zone":"Desolace I","mobs":"30–36","priority":"Flex","focus":"Nijel's Point, centaur choice, wildlife","notes":"FP; B: Demons and You; P: Nat Pagle fish if quest active","region":"Kalimdor","branch":"Midgame","travel":"Nijel's Point FP; ideally visit after Nat Pagle if fishing matters."},{"id":"r20","enter":"35–40","zone":"Dustwallow / Theramore I","mobs":"33–38","priority":"Flex / key unlock","focus":"Theramore, easy marsh quests","notes":"FP; P: Triage and Nat Pagle at lvl 35 + skill 225; B: northern marsh","region":"Kalimdor","branch":"Midgame","travel":"Menethil–Theramore boat; train Artisan FA / Fishing at 35+ and 225. Move before Desolace/STV fish if fishing."},{"id":"r21","enter":"36–38","zone":"Alterac / Hillsbrad II","mobs":"32–36","priority":"Flex","focus":"Dalaran / mountain quests","notes":"B: Defensive Magics; City of Dalaran dungeon if still in range","region":"Eastern Kingdoms","branch":"Midgame","travel":"Southshore FP; combine with Arathi and Dalaran."},{"id":"r22","enter":"37–40","zone":"Arathi II","mobs":"34–38","priority":"Flex","focus":"Trolls, higher elementals, Stromgarde if grouped","notes":"B: A Web of Lies; finish FA purchase if missed","region":"Eastern Kingdoms","branch":"Midgame","travel":"Only return if XP, book or FA purchase justifies it."},{"id":"r23","enter":"38–40","zone":"STV II","mobs":"35–38","priority":"Core","focus":"Mid-zone hunters, trolls, basilisks","notes":"B: Basilisks (group/pet if needed); P: Nat Pagle fish","region":"Eastern Kingdoms","branch":"Midgame","travel":"From northern STV or Booty Bay. Fishing catch after Nat Pagle start."},{"id":"r24","enter":"38–40","zone":"Riverglades I","mobs":"35–39","priority":"Core","focus":"Redridge entrance → southern farms → Farholde Keep","notes":"FP: Farholde; new linear quest chains","region":"Eastern Kingdoms","branch":"Midgame","travel":"Enter from Redridge; unlock Farholde Keep FP. Stay through pass II if leveling into the next band."},{"id":"r25","enter":"39–43","zone":"Badlands","mobs":"35–41","priority":"Flex","focus":"Loch Modan approach, elementals, wildlife","notes":"B: Mummies; no standard Alliance FP in zone","region":"Eastern Kingdoms","branch":"Midgame","travel":"Approach from Loch Modan; no standard Alliance FP noted in earlier guide."},{"id":"r26","enter":"40–42","zone":"Swamp of Sorrows","mobs":"35–40","priority":"Flex","focus":"Eastern coast, easy kill quests","notes":"B: 2 (danger/group); P: Nat Pagle fish; FP: Nethergarde if passing","region":"Eastern Kingdoms","branch":"Midgame","travel":"Combine with STV / Riverglades / Blasted Lands when convenient; Nethergarde FP if passing."},{"id":"r27","enter":"40–43","zone":"Dustwallow II","mobs":"38–41","priority":"Flex","focus":"Higher marsh quests","notes":"Complete remaining profession stops if ready; do not make an extra trip just for mobs","region":"Kalimdor","branch":"Midgame","travel":"Do not cross continents just for the higher marsh quests."},{"id":"r28","enter":"40–43","zone":"Desolace II / Shen'dralas","mobs":"37–42","priority":"Flex","focus":"Chosen centaur clan, Valley of Bones → village","notes":"Choose clan for recipes / rewards; skip elites solo","region":"Kalimdor","branch":"Midgame","travel":"Stay after Desolace I if the next band is efficient; avoid extra crossing."},{"id":"r52","enter":"40","zone":"Riding trainer / capital","mobs":"—","priority":"Milestone","focus":"60% mount","notes":"Human: Eastvale Logging Camp; Paladin/Warlock class mount quest. Reserve gold.","region":"Both","branch":"Milestone","travel":"Combine with nearest city or current travel block."},{"id":"r30","enter":"44–46","zone":"STV III","mobs":"40–44","priority":"Core / flex","focus":"Booty Bay pirates, high-tier hunts","notes":"Finish remaining fish / quest turn-ins before EK departure","region":"Eastern Kingdoms","branch":"Midgame","travel":"Complete before Riverglades II ferry if doing both; avoid an unnecessary EK return."},{"id":"r29","enter":"43–45","zone":"Riverglades II","mobs":"40–44","priority":"Core","focus":"Terral's Watch, Wildplains, Sunnyglade, later ogre/Twilight clusters","notes":"FP; Powderfuse Port ferry; no library book confirmed in current guide","region":"Eastern Kingdoms","branch":"Midgame","travel":"Finish STV III first if doing both; Powderfuse Port ferry to Steamwheedle Port, Tanaris."},{"id":"r31","enter":"45–47","zone":"Tanaris I","mobs":"41–45","priority":"Core","focus":"Gadgetzan, early wastewander & wildlife","notes":"FP; P: Artisan Cooking (35 + Cooking 225); B: coastal Tidesages on later pass","region":"Kalimdor","branch":"Kalimdor finish","travel":"Arrive by Riverglades ferry; Gadgetzan FP. Artisan Cooking at level 35+ / skill 225.","grind":"Steeljaw Snapper 42-43, the turtles by the Steamwheedle Port dock (the player 8 Dec: 'the turtles by the doc in tanaris were fire')."},{"id":"r53","enter":"45–50","zone":"Theramore / Nat Pagle return","mobs":"—","priority":"Flex / unlock","focus":"Finish Artisan Fishing","notes":"Return only after all four fish. Bundle with existing Dustwallow quests if possible.","region":"Kalimdor","branch":"Midgame","travel":"Return via existing FPs/boats; don't make a special trip until all four catches are complete."},{"id":"r32","enter":"46–48","zone":"Feralas I","mobs":"42–46","priority":"Core","focus":"Thalanaar / Feathermoon, wildlife","notes":"FPs; P: Nat Pagle fish; B: northern Feralas later","region":"Kalimdor","branch":"Kalimdor finish","travel":"Thalanaar/Feathermoon FPs; Feathermoon ↔ Forgotten Coast ferry."},{"id":"r41","enter":"46–49","zone":"Hinterlands","mobs":"42–47","priority":"Flex","focus":"Aerie Peak, wildlife and troll quests","notes":"FP; B: Venomous Journeys","region":"Eastern Kingdoms","branch":"EK finish","travel":"Aerie Peak FP; begin alternative EK finish block if returning at ~49–52.","grind":"Saltwater Snapjaw 49-50, the sea turtles on the east coast (database 77.3, 60.6; Gary farmed them below the Overlook Cliffs at 81, 40): the player 9 Dec 'This was a GREAT skinning grind spot'. Gary's bags gained 38 Turtle Scale, 18 Thick Leather and 11 Rugged Leather between the 8 Dec evening save and 9 Dec 03:12. Also Silvermane Stalker 47-48 (wolves)."},{"id":"r33","enter":"49–51","zone":"Tanaris II","mobs":"46–49","priority":"Flex","focus":"Pirates, higher wastewander, late quests","notes":"B: Legends of the Tidesages; Steamwheedle recipes","region":"Kalimdor","branch":"Kalimdor finish","travel":"Finish pirates and book before Un'Goro if possible.","grind":"Surf Glider 48-50 (sea turtles on the coast); Steeljaw Snapper 42-43 by the dock once they are green."},{"id":"r56","enter":"49–51","zone":"Zul'Farrak (dungeon, group)","mobs":"—","priority":"Flex / dungeon","focus":"Tanaris troll city; quests from Gadgetzan and Steamwheedle Port","notes":"Gary holds 4 of its quests on 8 Dec: Scarab Shells, Troll Temper, Divino-matic Rod, The Prophecy of Mosh'aru (hand-ins in Gadgetzan and Steamwheedle Port). (Gary 49-60 plan, the player 8 Dec 16:55; docs/plans/gary-49-60.md)","region":"Kalimdor","branch":"Dungeon","travel":"Gadgetzan FP; the entrance is north-west of Gadgetzan."},{"id":"r34","enter":"49–51","zone":"Feralas II","mobs":"46–49","priority":"Flex","focus":"Ogres, higher-level wildlife","notes":"B: Liminal and the Arcane; finish coastal/Feathermoon content","region":"Kalimdor","branch":"Kalimdor finish","travel":"Combine with Tanaris before moving to Un'Goro."},{"id":"r42","enter":"49–51","zone":"Searing Gorge","mobs":"45–49","priority":"Core if EK","focus":"Thorium Point, compact quest stacks","notes":"FP; B: A Mind of Metal (group/hard)","region":"Eastern Kingdoms","branch":"EK finish","travel":"Thorium Point FP; continue nearby EK content.","grind":"Incendosaur 47-49 (skinnable not checked)."},{"id":"r35","enter":"51–53","zone":"Un'Goro","mobs":"48–52","priority":"Core","focus":"Marshal's Refuge, stacked kill/collection quests","notes":"FP; collect crystals and soil while questing","region":"Kalimdor","branch":"Kalimdor finish","travel":"Marshal's Refuge FP; stay for stacked collection objectives.","grind":"Ravasaur Hunter/Runner 49-50, Venomhide Ravasaur 50-51, Pterrordax 50-52, Diemetradon 51-52."},{"id":"r57","enter":"52–54","zone":"Sunken Temple + level-50 class quest","mobs":"—","priority":"Milestone / dungeon","focus":"Each class gets a quest chain at 50 from its class trainer","notes":"Sunken Temple (Swamp of Sorrows, group): Morphaz is the target of the hunter (Ogtinc, Azshara 42.2, 42.6: Courser Antlers, Wavethrashing, The Green Drake), mage (Archmage Xylem, Azshara 29.6, 40.6: Destroy Morphaz) and priest (Ogtinc: Blood of Morphaz) chains. Other classes, where the chain ends is not checked: rogue (Archmage Xylem: Encoded Fragments, The Azure Key), warlock (Impsy, Felwood 41.6, 44.8), warrior (Fallen Hero of the Horde, Swamp of Sorrows 34.3, 66.2), shaman (Bath'rah the Windwatcher, Alterac 80.4, 66.8), druid (Torwa Pathfinder, Un'Goro 71.6, 76.0), paladin (Commander Ashlam Valorfist, Western Plaguelands 42.7, 84.x: Forging the Mightstone). Fold in In Search of The Temple (Brohann Caskbelly, Stormwind) and Jammal'an the Prophet (Atal'ai Exile, Hinterlands 33.6, 75.2). (Gary 49-60 plan, the player 8 Dec 16:55; docs/plans/gary-49-60.md)","region":"Both","branch":"Dungeon","travel":"Swamp of Sorrows: Stonard is Horde; Alliance comes in from Duskwood or Redridge on foot."},{"id":"r43","enter":"51–54","zone":"Blasted Lands","mobs":"46–51","priority":"Flex","focus":"Nethergarde, consumable turn-ins","notes":"FP; B: Conjurer's Codex","region":"Eastern Kingdoms","branch":"EK finish","travel":"Nethergarde FP; optional detour, don't delay progression."},{"id":"r36","enter":"53–55","zone":"Felwood I","mobs":"49–53","priority":"Core / flex","focus":"Southern / central quests","notes":"FP; Timbermaw reputation; start relevant chains","region":"Kalimdor","branch":"Kalimdor finish","travel":"Southern/central quests, head north; obtain flight path.","grind":"Felpaw Ravager 51-52, Angerclaw Bear 47-48."},{"id":"r44","enter":"54–57","zone":"Burning Steppes","mobs":"50–55","priority":"Flex","focus":"Morgan's Vigil, Blackrock access","notes":"FP; B: Stonewrought + Magma or Lava? (Blackrock Mountain)","region":"Eastern Kingdoms","branch":"EK finish","travel":"Morgan's Vigil FP; Blackrock Mountain book route."},{"id":"r37","enter":"55–57","zone":"Felwood II","mobs":"52–55","priority":"Flex","focus":"Northern quests and Timbermaw Hold","notes":"B: Northern Kalimdor; make passage safe","region":"Kalimdor","branch":"Kalimdor finish","travel":"Timbermaw Hold; safe passage to Winterspring."},{"id":"r45","enter":"55–57","zone":"WPL I","mobs":"52–55","priority":"Core","focus":"Chillwind Camp, cauldron quests","notes":"FP; B: Undead Potatoes / Necromancy 101 if safe","region":"Eastern Kingdoms","branch":"EK finish","travel":"Chillwind Camp FP; cauldron chains.","grind":"Diseased Wolf 53-54, Plaguehound Runt 53-54, Diseased Black Bear 51-52."},{"id":"r38","enter":"56–58","zone":"Winterspring","mobs":"53–57","priority":"Core / flex","focus":"Everlook, wildlife","notes":"FP; B: Ka-Boom!","region":"Kalimdor","branch":"Kalimdor finish","travel":"Everlook FP, via Felwood; skip unnecessary EK return.","grind":"Ice Thistle Yeti 55-56, Chillwind Chimaera 55-57, Frostsaber 56-57, Shardtooth Bear 53-54."},{"id":"r39","enter":"56–58","zone":"Azshara","mobs":"49–54","priority":"Flex","focus":"Talrendis Point, selective quests","notes":"FP; B: Everyday Etiquette; skip low-yield travel","region":"Kalimdor","branch":"Kalimdor finish","travel":"Talrendis Point FP; optional low-yield detour.","grind":"Mosshoof Courser 52-53 (the hunter's Courser Antlers come from them), Thunderhead Stagwing 48-50."},{"id":"r46","enter":"57–59","zone":"WPL II","mobs":"55–58","priority":"Flex","focus":"Later cauldrons / undead","notes":"Finish nearby chains; don't force elites","region":"Eastern Kingdoms","branch":"EK finish","travel":"Stay for higher chains; move to EPL when efficient."},{"id":"r40","enter":"58–60","zone":"Silithus / Mount Hyjal","mobs":"55–60","priority":"Flex / endgame","focus":"Cenarion Hold / Hyjal hubs","notes":"FPs, relevant endgame chains; Hyjal details provisional","region":"Kalimdor","branch":"Kalimdor finish","travel":"Choose suitable endgame content rather than crossing back and forth.","grind":"Rock Stalker 57-58, Stonelash Scorpid 54-55."},{"id":"r47","enter":"58–60","zone":"EPL","mobs":"55–59","priority":"Core","focus":"Light's Hope Chapel, dense undead quests","notes":"FP; B: 3; endgame reputation","region":"Eastern Kingdoms","branch":"EK finish","travel":"Light's Hope Chapel FP; endgame reputation.","grind":"Plaguehound 55-56, Frenzied Plaguehound 57-58; Winterspring Frostsaber Huntress 58-59 / Stalker 59-60."},{"id":"r55","enter":"60","zone":"Capital / endgame","mobs":"—","priority":"Milestone","focus":"Epic riding, attunements, collections","notes":"Check costs and class mount options; finish remaining book pickups and endgame objectives.","region":"Both","branch":"Milestone","travel":"Combine with nearest city or current travel block."}]</script>
@@ -583,15 +601,15 @@ function shortAge(iso) {
   const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
   return m < 60 ? `${m}m` : m < 1440 ? `${Math.floor(m / 60)}h` : `${Math.floor(m / 1440)}d ${Math.floor(m % 1440 / 60)}h`;
 }
-// The board's save-age colours (the player 2 Dec 05:45): blue inside a day, green to yellow by day 5, red from day 10.
-const AGE_STOPS = [[0, [74, 163, 255]], [1, [74, 163, 255]], [1.01, [63, 191, 111]], [5, [230, 200, 74]], [10, [224, 82, 90]]];
+// Save-age colours (muted, 11 Dec): sage for the first 3 days, amber by day 5, brick red from day 10.
+const AGE_STOPS = [[0, [111, 143, 126]], [3, [111, 143, 126]], [5, [199, 154, 62]], [10, [181, 89, 78]]];
 function ageColour(days) {
   const d = Math.max(0, Math.min(days, 10));
   for (let i = 1; i < AGE_STOPS.length; i++) {
     const [d0, c0] = AGE_STOPS[i - 1], [d1, c1] = AGE_STOPS[i];
     if (d <= d1) { const f = d1 > d0 ? (d - d0) / (d1 - d0) : 1; return `rgb(${c0.map((v, k) => Math.round(v + (c1[k] - v) * f)).join(",")})`; }
   }
-  return "rgb(224,82,90)";
+  return "rgb(181,89,78)";
 }
 const savedAt = (c) => (c.saved && c.saved !== "unknown" ? c.saved : null);
 const ageDays = (c) => (savedAt(c) ? (Date.now() - Date.parse(savedAt(c))) / 864e5 : 10);
@@ -600,7 +618,7 @@ const more = (t) => t ? `<details class="more"><summary>more</summary><ul class=
 const AVA_LOW = new Set(["Bank", "Kolchak"]);  // short races framed lower in their portrait
 const ava = (n, cls) => {
   const pic = (D.avatars || {})[n];
-  return `<span class="ava${cls ? " " + cls : ""}" style="--cc:${cc(n)}" aria-hidden="true">${esc(n[0])}`
+  return `<span class="ava${cls ? " " + cls : ""}" aria-hidden="true">${esc(n[0])}`
     + (pic ? `<img class="face${AVA_LOW.has(n) ? " low" : ""}" src="${esc(pic)}" alt="" loading="lazy" onerror="this.remove()">` : "") + `</span>`;
 };
 // Gear on the AH cannot bind on pickup, so for gear it binds on equip (9 Dec check: 87 of 87 known bind-on-equip cards are listed)
@@ -731,20 +749,25 @@ function gradeBadge(n, big, inLink) {
 }
 
 /* ---------- strip and routing ---------- */
+const restedPct = (c) => { const x = c.xp; return x && x.max && typeof x.rested === "number" ? Math.max(0, Math.round(x.rested / x.max * 100)) : 0; };
+const savedTs = (n) => { const at = savedAt(D.chars[n]), t = at ? Date.parse(at) : NaN; return Number.isFinite(t) ? t : -Infinity; };
+// Row 1: playable characters only (never Bank or Guild), newest save on the left; no save yet sorts last, then by level and name.
+const playable = () => D.order.filter((n) => !STORAGE.has(n))
+  .sort((a, b) => (savedTs(b) - savedTs(a)) || ((D.chars[b].level || 0) - (D.chars[a].level || 0)) || a.localeCompare(b));
+const tabPlace = (c) => { const l = c.loc || {}; return [l.zone, l.subzone].find((v) => v && v !== "unknown") || ""; };
 function renderStrip() {
-  const view = (id, label, icon, m1, m2) => `<a class="tab view" role="tab" id="tab-${id}" href="#${id}" aria-selected="${S.view === id}">`
-    + `<span class="ava view" aria-hidden="true">${icon}</span><span class="nm">${label}</span><span class="meta"><span>${m1}</span></span><span class="meta"><span>${m2}</span></span></a>`;
-  const toSend = mail().now.length, toBuy = D.buys.reduce((t, x) => t + x.buy, 0);
-  const profs = new Set(D.recipes.map((r) => r.prof)).size;
-  document.getElementById("strip").innerHTML = view("today", "Today", "&#9776;", `${toSend} to send`, `${toBuy} to buy`)
-    + view("crafting", "Crafting", "&#9874;", `${D.recipes.length} recipes`, `${profs} professions`)
-    + D.order.map((n) => {
-      const c = D.chars[n], at = savedAt(c);
-      return `<a class="tab" role="tab" id="tab-${esc(n)}" href="#char/${esc(n)}" aria-selected="${S.view === "char" && S.sel === n}">${ava(n)}`
-        + `<span class="nm">${esc(n)}</span>${gradeBadge(n, false, true)}`
-        + `<span class="meta"><span>L${esc(c.level ?? "?")} ${esc(c.class || "")}</span><span class="agetxt" style="--age:${ageColour(ageDays(c))}">${at ? esc(shortAge(at)) : "never"}</span></span>`
-        + `<span class="meta">${coins(c.money)}</span></a>`;
-    }).join("");
+  document.getElementById("strip").innerHTML = playable().map((n) => {
+    const c = D.chars[n], pct = restedPct(c), place = tabPlace(c);
+    return `<a class="tab" role="tab" id="tab-${esc(n)}" href="#char/${esc(n)}" aria-selected="${S.view === "char" && S.sel === n}">${ava(n)}`
+      + `<span class="nm">${esc(n)}</span>${gradeBadge(n, false, true)}`
+      + `<span class="meta">L${esc(c.level ?? "?")}${place ? ` · ${esc(place)}` : ""}</span>`
+      + `<span class="rest${pct ? "" : " none"}" role="img" aria-label="Rested XP ${pct} percent" title="Rested XP: ${pct}% of a level (the bar is full at the game's 150% cap)"><span class="rbar"><i style="width:${Math.min(100, pct / 1.5)}%"></i></span><span class="rpct num">${pct}%</span></span></a>`;
+  }).join("");
+  const pill = (href, id, label, badge, on) => `<a class="pill" role="tab" id="tab-${esc(id)}" href="${href}" aria-selected="${on}">${esc(label)}${badge ? `<span class="n num">${badge}</span>` : ""}</a>`;
+  const toSend = mail().now.length;
+  document.getElementById("ops").innerHTML = pill("#today", "today", "Today", "", S.view === "today") + pill("#crafting", "crafting", "Crafting", "", S.view === "crafting")
+    + pill("#send", "send", "To Send", toSend || "", S.view === "send")
+    + [...STORAGE].filter((n) => D.chars[n]).map((n) => pill(`#char/${esc(n)}`, n, n, "", S.view === "char" && S.sel === n)).join("");
   const strip = document.getElementById("strip"), sel = strip.querySelector('[aria-selected="true"]');
   if (sel) strip.scrollLeft = Math.max(0, sel.offsetLeft - (strip.clientWidth - sel.offsetWidth) / 2);  // the selected tab, centred
   stripEdges();
@@ -754,7 +777,7 @@ function stripEdges() {
   w.classList.toggle("fl", s.scrollLeft > 4);
   w.classList.toggle("fr", s.scrollLeft + s.clientWidth < s.scrollWidth - 4);
 }
-/* Routes: #today[/part][?hl=row], #crafting[?q=..&prof=..], #char/Name[/section[/sub-section]][?hl=row]. hl opens every
+/* Routes: #today[/part][?hl=row], #send[/held|clear|vendor], #crafting[?q=..&prof=..], #char/Name[/section[/sub-section]][?hl=row]. hl opens every
    fold around the row named by its data-hl, then scrolls to it and marks it (critic 9 Dec: search hits landed on closed folds). */
 function route() {
   const raw = location.hash.slice(1), qi = raw.indexOf("?");
@@ -765,6 +788,7 @@ function route() {
     if (qi >= 0) { S.craft.q = p.get("q") || ""; if (p.has("q")) document.getElementById("q").value = S.craft.q; S.craft.profs = new Set(p.get("prof") ? [p.get("prof")] : []); }
   } else if (parts[0] === "char" && D.chars[parts[1]]) {
     S.view = "char"; S.sel = parts[1]; S.sec = parts[2] || null; S.sub = parts[3] || null;
+  } else if (parts[0] === "send") { S.view = "send"; S.sec = parts[1] || null;
   } else { S.view = "today"; S.sec = parts[1] || null; }
   render();
 }
@@ -772,7 +796,7 @@ function render() {
   TIP.clear(); hideTip();
   renderStrip();
   const main = document.getElementById("main");
-  main.innerHTML = S.view === "crafting" ? craftingHtml() : S.view === "char" ? charHtml(S.sel) : todayHtml();
+  main.innerHTML = S.view === "crafting" ? craftingHtml() : S.view === "char" ? charHtml(S.sel) : S.view === "send" ? sendHtml() : todayHtml();
   if (READONLY()) main.insertAdjacentHTML("afterbegin", `<p class="rovnote" id="rovnote">${RO_NOTE}</p>`);
   bindMain(main);
   applyGlobalFilter(main);
@@ -789,7 +813,7 @@ function render() {
   const target = hlEl || subEl || el;
   if (target) requestAnimationFrame(() => target.scrollIntoView({ block: hlEl ? "center" : "start", behavior: "smooth" }));
   else scrollTo(0, 0);
-  document.title = (S.view === "char" ? S.sel : S.view === "crafting" ? "Crafting" : "Today") + " · Roster board";
+  document.title = (S.view === "char" ? S.sel : S.view === "crafting" ? "Crafting" : S.view === "send" ? "To Send" : "Today") + " · Roster board";
 }
 function bindMain(main) {
   main.querySelectorAll(".clamp").forEach((p) => p.onclick = () => p.classList.toggle("open"));
@@ -838,7 +862,7 @@ function bindMain(main) {
     } catch (err) { const status = document.getElementById("noteStatus"); if (status) status.textContent = `Not saved (${err.code || err.message || "error"}). Your note is still in the box.`; }
     finally { button.disabled = false; }
   };
-  if (S.view === "today") bindToday(main);
+  if (S.view === "today" || S.view === "send") bindToday(main);
   if (S.view === "crafting") bindCrafting(main);
 }
 
@@ -945,11 +969,16 @@ function spotlightCard() {
     + `<p class="small" style="margin:0"><a href="#char/${esc(n)}">Open ${esc(n)}'s page: Now, Up next and errands</a></p></section>`;
 }
 function todayHtml() {
-  const m = mail(), jumps = [["spot", "Last played"], ["send", "Send now"], ["buy", "Worth buying"], ["roster", "Characters"], ["held", "Held back"]].filter(([id]) => id !== "held" || (D.held || []).length);
-  return `<nav class="jumps" aria-label="Jump to">${jumps.map(([id, t]) => `<a class="fchip" href="#today/${id}">${t}</a>`).join("")}</nav>`
-    + spotlightCard() + sendCard() + buyCard() + rosterCard() + heldCard()
-    + foldCard("clear", `Clear out to ${D.store || "the guild bank"}`, m.clear, "deposits that free bag space")
-    + foldCard("vendor", "Sell to any vendor", m.vendor, "nobody on the roster needs these");
+  const jumps = [["spot", "Last played"], ["buy", "Worth buying"], ["roster", "Characters"]], n = mail().now.length;
+  return `<nav class="jumps" aria-label="Jump to">${jumps.map(([id, t]) => `<a class="fchip" href="#today/${id}">${t}</a>`).join("")}<a class="fchip" href="#send">To Send${n ? ` <span class="n">${n}</span>` : ""}</a></nav>`
+    + spotlightCard() + buyCard() + rosterCard();
+}
+/* To Send (the player 11 Dec): everything to mail, in the order Send now, Held back, Clear out, Vendor. */
+function sendHtml() {
+  const m = mail(), open = (h) => h.replace('<details class="card"', '<details class="card" open');
+  return sendCard() + open(heldCard())
+    + open(foldCard("clear", `Clear out to ${D.store || "the guild bank"}`, m.clear, "deposits that free bag space"))
+    + open(foldCard("vendor", "Sell to any vendor", m.vendor, "nobody on the roster needs these"));
 }
 function bindToday(main) {
   main.querySelectorAll("[data-tag]").forEach((b) => b.onclick = () => {
