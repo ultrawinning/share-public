@@ -606,11 +606,11 @@ details.sec, details.subs, .tablewrap { min-width: 0; max-width: 100%; }
 .gd-tr .warnt { font-size: 12px; }
 .gd-dg { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; }
 .gd-d { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; background: var(--panel-2); display: grid; gap: 6px; min-width: 0; align-content: start; }
-.gd-d header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.gd-d header .lv { font-family: var(--mono); color: var(--accent-2); font-size: 12px; }
+.gd-d .gd-dh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.gd-d .gd-dh .lv { font-family: var(--mono); color: var(--accent-2); font-size: 12px; }
 .gd-d .tier { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; }
-.gd-d ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
-.gd-d li { font-size: 12.5px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 8px; align-items: start; }
+.gd-d ul.ch { margin: 0; padding: 0; list-style: none; display: grid; gap: 5px; }
+.gd-d ul.ch > li { font-size: 12.5px; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 8px; align-items: start; }
 .gd-d li .zb { font-size: 11px; font-weight: 600; border-radius: 4px; padding: 1px 6px; border: 1px solid var(--line-2); color: var(--muted); white-space: nowrap; }
 .gd-d li .zb.x { border-color: var(--accent); color: var(--on-accent); background: var(--accent); }
 .gd-d li small { color: var(--muted); display: block; overflow-wrap: anywhere; }
@@ -619,6 +619,10 @@ details.sec, details.subs, .tablewrap { min-width: 0; max-width: 100%; }
 .gd-ms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 8px; }
 .gd-ms div { border-left: 3px solid var(--accent); padding: 4px 10px; background: var(--panel-2); border-radius: 0 6px 6px 0; font-size: 12.5px; min-width: 0; }
 .gd-ms b { display: block; color: var(--accent-2); font-size: 12px; }
+.gd-waves, .gd-cols, .gd-dg, .gd-ms, .gd-ctl > * { min-width: 0; }
+.gd-d, .gd-d * { overflow-wrap: anywhere; }
+.gd-d, .gd-tr, .gd-wave, .gd-ctl { grid-template-columns: minmax(0, 1fr); }
+.gd-d li > span:last-child { min-width: 0; }
 @media (max-width: 760px) { .gd-cols { grid-template-columns: minmax(0, 1fr); } }
 </style>
 </head>
@@ -900,7 +904,7 @@ function render() {
   TIP.clear(); hideTip();
   renderStrip();
   const main = document.getElementById("main");
-  main.innerHTML = S.view === "crafting" ? craftingHtml() : S.view === "char" ? charHtml(S.sel) : S.view === "send" ? sendHtml() : S.view === "guide" ? guideHtml() : todayHtml();
+  main.innerHTML = S.view === "crafting" ? craftingHtml() : S.view === "char" ? charHtml(S.sel) : S.view === "send" ? sendHtml() : S.view === "guide" ? levelGuideHtml() : todayHtml();
   if (READONLY()) main.insertAdjacentHTML("afterbegin", `<p class="rovnote" id="rovnote">${RO_NOTE}</p>`);
   bindMain(main);
   applyGlobalFilter(main);
@@ -968,7 +972,7 @@ function bindMain(main) {
   };
   if (S.view === "today" || S.view === "send") bindToday(main);
   if (S.view === "crafting") bindCrafting(main);
-  if (S.view === "guide") bindGuide(main);
+  if (S.view === "guide") bindLevelGuide(main);
 }
 
 /* ---------- Guide (11 Dec) ----------
@@ -1010,7 +1014,7 @@ function gTrack(label, t, alt) {
     + (t.dungeon ? `<p><b>Dungeon once</b> ${esc(t.dungeon)}</p>` : "")
     + (t.note ? `<p class="warnt">${esc(t.note)}</p>` : "") + `</div>`;
 }
-function guideHtml() {
+function levelGuideHtml() {
   if (!GUIDE) return `<section class="card" id="guide"><div class="card-head"><h2>Levelling guide</h2></div><p class="empty">${esc(LIVE.errors.guide ? LIVE.errors.guide.message : "Loading the levelling guide…")}</p></section>`;
   const g = S.guide, waves = gWaves();
   const inWave = (w) => g.wave === "all" || w.id === g.wave;
@@ -1038,17 +1042,17 @@ function guideHtml() {
   }).join("") || `<p class="empty card">No bracket in this range.</p>`;
   const dungeons = `<section class="card" id="gdungeons"><div class="card-head"><h2>Once-only dungeons &amp; where chains start</h2><span class="muted small">Gold zone = pick it up before you go (another zone than the dungeon)</span></div><div class="gd-dg">`
     + GUIDE.dungeons.map((d) => { const away = [...new Set(d.chain_starts.filter((c) => c.cross_zone).map((c) => c.zone))];
-      return `<div class="gd-d" data-hl="${esc(d.name.toLowerCase())}"><header><h3>${esc(d.name)}</h3><span><span class="lv">L${esc(d.hit_at)}</span> <span class="tier">${esc(d.tier)}</span></span></header>`
+      return `<div class="gd-d" data-hl="${esc(d.name.toLowerCase())}"><div class="gd-dh"><h3>${esc(d.name)}</h3><span><span class="lv">L${esc(d.hit_at)}</span> <span class="tier">${esc(d.tier)}</span></span></div>`
         + `<p class="small" style="margin:0">${esc(d.why)}</p>`
         + (away.length ? `<div class="gd-pick"><b class="muted">Pick up before going:</b>${away.map((z) => `<span>${esc(z)}</span>`).join("")}</div>` : "")
-        + `<ul>${d.chain_starts.map((c) => `<li><span class="zb${c.cross_zone ? " x" : ""}">${esc(c.zone)}</span><span>${esc(c.quest)}<small>${esc(c.note)}</small></span></li>`).join("")}</ul>`
+        + `<ul class="ch">${d.chain_starts.map((c) => `<li><span class="zb${c.cross_zone ? " x" : ""}">${esc(c.zone)}</span><span>${esc(c.quest)}<small>${esc(c.note)}</small></span></li>`).join("")}</ul>`
         + ((d.prereqs || []).length ? `<ul class="bul">${d.prereqs.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : "") + `</div>`; }).join("")
     + `</div>${(GUIDE.excluded_dungeons || []).map((x) => `<p class="small muted" style="margin:0">Left out: <b>${esc(x.name)}</b>, ${esc(x.why)}</p>`).join("")}</section>`;
   const ms = `<section class="card" id="gmilestones"><div class="card-head"><h2>WoW: Forever must-do milestones</h2></div><div class="gd-ms">${(GUIDE.milestones || []).map((m) => `<div><b>${esc(m.label)}</b>${esc(m.value)}</div>`).join("")}</div></section>`;
   const review = (GUIDE.review || []).length ? `<details class="card fold" id="greview"><summary><h2>Fact-check log (${GUIDE.review.length} fixes)</h2></summary><ul class="bul">${GUIDE.review.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></details>` : "";
   return controls + ms + cards + dungeons + review;
 }
-function bindGuide(main) {
+function bindLevelGuide(main) {
   const g = S.guide;
   main.querySelectorAll("[data-gwave]").forEach((b) => b.onclick = () => { g.wave = b.dataset.gwave; g.who = null; g.br = "All"; render(); });
   main.querySelectorAll("[data-gtrack]").forEach((b) => b.onclick = () => { g.track = b.dataset.gtrack; render(); });
