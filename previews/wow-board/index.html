@@ -522,7 +522,7 @@ ul.qlist > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 
 /* Character page hero (the player 11 Dec): paper-doll left, Now and Up next right. */
 .herogrid { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); gap: 12px; align-items: start; }
 .herocol { display: grid; gap: 12px; min-width: 0; align-content: start; }
-@media (max-width: 959px) { .herogrid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 959px) { .herogrid { grid-template-columns: minmax(0, 1fr); } .herogrid > .herocol { order: -1; } }  /* phone: Live from save and Now come before the paper-doll */
 .kitstd { display: flex; gap: 12px; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .kitstd b { font-family: var(--display); font-size: 17px; letter-spacing: .02em; }
 .kitstd small { display: block; color: var(--muted); font-size: 12.5px; }
@@ -535,6 +535,18 @@ ul.qlist > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 
 .sb-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; }
 .sb-times { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
 .sb-times b { color: var(--fg); font-weight: 600; }
+/* Live from save (12 Dec): ready hand-ins and the active quests in the current zone, from the newest save */
+.livecard { gap: 10px; }
+.livecard h2 { font-size: 13px; }
+.livecard .lv-sub { margin: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.lq { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.lq > li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; font-size: 13px; align-items: baseline; overflow-wrap: anywhere; }
+.lq .ql { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; }
+.lq .obj { display: block; font-size: 12px; color: var(--muted); }
+.lq .obj.ok { text-decoration: line-through; }
+.livecard details.fold { display: grid; gap: 5px; }
+.livecard details.fold > summary { font-weight: 600; color: var(--fg); }
+.partsnote { margin: 0; font-size: 12px; color: var(--muted); }
 .nowcard { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); gap: 12px; }
 .nowcard h2 { color: var(--accent); font-size: 13px; }
 .stepno { font-family: var(--mono); font-size: 12px; color: var(--muted); }
@@ -1085,10 +1097,10 @@ async function loadGuide() {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const d = await r.json();
     GUIDE = d.guide || null;
-    XC = { stockpile: d.stockpile || null, factories: d.factories || null, food: d.food || null, deals: d.w3deals || null };
+    XC = { stockpile: d.stockpile || null, factories: d.factories || null, food: d.food || null, deals: d.w3deals || null, live: d.live_now || null };
     delete LIVE.errors.guide;
   } catch (e) { if (!GUIDE) LIVE.errors.guide = { message: "The levelling guide did not load (" + (e.message || "error") + ")." }; }
-  if (S.view === "guide" || S.view === "crafting" || S.view === "today" || S.view === "w3profs") refreshPage();
+  if (S.view === "guide" || S.view === "crafting" || S.view === "today" || S.view === "w3profs" || S.view === "char") refreshPage();
 }
 // Waves from the guide; any playable character the guide does not list joins an "Unassigned" group, so a new character shows up by itself.
 function gWaves() {
@@ -1413,7 +1425,7 @@ function catGroups(list) {
 }
 
 /* ---------- Crafting extras (11 Dec): Wave 3 Guild stockpile, craft vs buy factories, food factory. All numbers from data/wow.db via bin/board-publish. ---------- */
-let XC = { stockpile: null, factories: null, food: null, deals: null };
+let XC = { stockpile: null, factories: null, food: null, deals: null, live: null };
 S.xc = { who: "All", span: "1-300" };
 const xMoney = (c) => c == null ? `<span class="muted">no price</span>` : coins(c);
 function stockpileHtml() {
@@ -1725,19 +1737,39 @@ function statusBar(n) {
     + `<div class="sb-times"><span>Character saved: ${at ? `<b>${esc(stampLong(at))}</b> <span class="age" style="--age:${ageColour(ageDays(c))}">${esc(ago(at))}</span>` : `<b>never</b>`}</span>`
     + `<span>Board built: ${built ? `<b>${esc(stampLong(built))}</b> <span class="muted">${esc(ago(built))}</span>` : `<b>not known</b>`}</span></div></section>`;
 }
+const partsNote = (s) => s && s.parts_total && s.parts_done ? `<p class="partsnote">${esc(s.parts_done)} of ${esc(s.parts_total)} parts done in your last save</p>` : "";
+function liveNowCard(n) {
+  const v = XC.live && XC.live[n];
+  if (!v) return "";
+  const head = (sub) => `<div class="card-head"><h2>Live from save</h2><span class="muted small">${sub}</span></div>`;
+  if (!v.has_save) return `<section class="card livecard" aria-label="Live from save">${head("")}<p class="empty">No save yet for ${esc(n)}: log in and /reload.</p></section>`;
+  const place = [v.subzone, v.zone].filter(Boolean).join(", ");
+  const li = (q) => `<li><span class="ql">${esc(q.level ?? "?")}</span><span>${esc(q.title)}</span></li>`;
+  const groups = v.ready_groups || [], many = v.ready_total > 6;
+  const ready = !groups.length ? `<p class="empty">Nothing is ready to hand in.</p>`
+    : many ? groups.map((g, i) => `<details class="fold"${i === 0 ? " open" : ""}><summary>${esc(g.zone)} <span class="num muted">(${esc(g.count)})</span></summary><ul class="lq">${g.quests.map(li).join("")}</ul></details>`).join("")
+    : groups.map((g) => `<p class="gh">${esc(g.zone)}</p><ul class="lq">${g.quests.map(li).join("")}</ul>`).join("");
+  const obj = (o) => `<span class="obj${o.done ? " ok" : ""}">${esc(o.text)}</span>`;
+  const zq = (v.in_zone || []).map((q) => `<li><span class="ql">${esc(q.level ?? "?")}</span><span>${esc(q.title)}${(q.objectives || []).map(obj).join("")}</span></li>`).join("");
+  return `<section class="card livecard" aria-label="Live from save">${head(v.saved_at ? "Saved " + esc(ago(v.saved_at)) : "")}`
+    + `<p class="lv-sub">Ready to turn in (${esc(v.ready_total)})</p>${ready}`
+    + `<p class="lv-sub">Active in ${esc(place || "this zone")} (${esc((v.in_zone || []).length)})</p>`
+    + ((v.in_zone || []).length ? `<ul class="lq">${zq}</ul>` : `<p class="empty">No unfinished quests in ${esc(place || "this zone")} in your log.</p>`)
+    + `</section>`;
+}
 function nowCard(n) {
   const st = nowStep(n), mine = D.steps.filter((s) => s.char === n);
   if (!st) return `<section class="card nowcard" aria-label="Now"><div class="card-head"><h2>Now</h2></div><p class="empty">${mine.length ? `Every step for ${esc(n)} is done.` : `No steps for ${esc(n)} yet.`}</p></section>`;
   const wps = waypoints(st), first = wps[0];
-  return `<section class="card nowcard" aria-label="Now"><div class="card-head"><h2>Now</h2><span class="stepno">${esc(stepNo(st))}</span></div>`
-    + `<p class="nowtext">${esc(st.text)}</p>`
+  return `<section class="card nowcard" aria-label="Now"><div class="card-head"><h2>Now · pinned route</h2><span class="stepno">${esc(stepNo(st))}</span></div>`
+    + `<p class="nowtext">${esc(st.text)}</p>` + partsNote(st)
     + (first ? `<div class="nowway"><code>${esc(first.cmd)}</code><button type="button" class="way big" data-way="${esc(first.cmd)}" aria-label="Copy ${esc(first.cmd)}"><span class="wt">Copy /way</span></button></div>` + waysHtml(wps.slice(1), 3) : "")
     + more(st.detail) + `</section>`;
 }
 function upNextCard(n) {
   const now = nowStep(n), steps = D.steps.filter((s) => s.char === n && !s.done && s !== now).slice(0, 3), errs = errandsFor(n);
   return `<section class="card upnext" aria-label="Up next"><div class="card-head"><h2>Up next for ${esc(n)}</h2><span class="muted small">${steps.length ? "Next steps after Now" : ""}</span></div>`
-    + (steps.length ? `<ol>${steps.map((s) => `<li><span class="stepno">${esc(stepNo(s))}</span><p class="untext">${esc(s.text)}</p>${waysHtml(waypoints(s), 2)}${more(s.detail)}</li>`).join("")}</ol>` : `<p class="empty">No more open steps for ${esc(n)}.</p>`)
+    + (steps.length ? `<ol>${steps.map((s) => `<li><span class="stepno">${esc(stepNo(s))}</span><p class="untext">${esc(s.text)}</p>${partsNote(s)}${waysHtml(waypoints(s), 2)}${more(s.detail)}</li>`).join("")}</ol>` : `<p class="empty">No more open steps for ${esc(n)}.</p>`)
     + (errs.length ? `<p class="gh">Errands</p><ul class="errs">${errs.map(([t, s, ss]) => `<li><span>${t}</span><button type="button" class="go" data-open="${s}" data-sub="${ss}">Show</button></li>`).join("")}</ul>` : "")
     + `</section>`;
 }
@@ -1748,7 +1780,7 @@ function stepsHtml(n) {
   for (const s of mine) { let g = groups.find((x) => x.name === (s.group || "Other")); if (!g) groups.push(g = { name: s.group || "Other", items: [] }); g.items.push(s); }
   const isDone = (s) => s.done;
   const ro = READONLY();
-  const li = (s) => `<li class="${isDone(s) ? "done" : ""}">${ro ? `<span class="mk" aria-hidden="true">${isDone(s) ? "✓" : "○"}</span>` : `<input type="checkbox" id="st-${esc(s.id)}" data-tick="step|${esc(s.id)}" ${isDone(s) ? "checked" : ""}>`}<div>${ro ? `<span class="lbl">${esc(s.text)}</span>` : `<label for="st-${esc(s.id)}">${esc(s.text)}</label>`}${waysHtml(waypoints(s), 2)}${more(s.detail)}</div></li>`;
+  const li = (s) => `<li class="${isDone(s) ? "done" : ""}">${ro ? `<span class="mk" aria-hidden="true">${isDone(s) ? "✓" : "○"}</span>` : `<input type="checkbox" id="st-${esc(s.id)}" data-tick="step|${esc(s.id)}" ${isDone(s) ? "checked" : ""}>`}<div>${ro ? `<span class="lbl">${esc(s.text)}</span>` : `<label for="st-${esc(s.id)}">${esc(s.text)}</label>`}${partsNote(s)}${waysHtml(waypoints(s), 2)}${more(s.detail)}</div></li>`;
   return groups.map((g) => {
     const open = g.items.filter((s) => !isDone(s)), done = g.items.filter(isDone);
     if (!open.length) return `<details class="fold"><summary>${g.name === "Done" ? `Done (${g.items.length})` : `${esc(g.name)}: all ${g.items.length} done`}</summary><ul class="steps">${done.map(li).join("")}</ul></details>`;
@@ -1977,7 +2009,7 @@ function charHtml(n) {
       + sub("sub-mail", "Mailbox", esc(mailHere.length ? `${mailHere.length} waiting` : "empty"), mailHere.length ? `<div class="cols2">${mailHere.map((h) => `<div data-hl="${esc(h[1].toLowerCase())}">${esc(h[1])} <span class="num muted">×${esc(h[3])}</span></div>`).join("")}</div>` : `<p class="empty">Nothing in the mailbox at the last save.</p>`)),
     sec("notes", "Scratch pad", esc(`${LIVE.jots.filter((j) => j.char === n && !j.done).length} open notes`), notesHtml(n)),
   ];
-  const top = doll ? `<div class="herogrid">${kitCard(n)}<div class="herocol">${nowCard(n)}${upNextCard(n)}</div></div>` : nowCard(n) + upNextCard(n);
+  const top = doll ? `<div class="herogrid">${kitCard(n)}<div class="herocol">${liveNowCard(n)}${nowCard(n)}${upNextCard(n)}</div></div>` : liveNowCard(n) + nowCard(n) + upNextCard(n);
   return toolNote("get_character_sitrep:" + n, LIVE.raw[n] ? 1 : 0) + statusBar(n) + top + `<div class="secs">${secs.join("")}</div>`;
 }
 
