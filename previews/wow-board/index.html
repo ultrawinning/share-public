@@ -1817,7 +1817,7 @@ function commerceChain(n) {
   const steps = cm.steps.map((s) => `<li class="cmx-step ${esc(s.status)}"><span class="cmx-n">${esc(s.name)}</span><span class="cmx-s">${esc(s.status === "locked" && s.min_level ? "Level " + s.min_level + " needed" : LABEL[s.status] || s.status)}</span>`
     + `<span class="cmx-d muted small">${esc(s.objective || "")} · ${fmt(s.reputation)} reputation · ${fmt(s.favor)} Favor${s.reward ? " · " + esc(s.reward) : ""}${s.progress && s.status !== "done" ? " · " + esc(s.progress) : ""}</span></li>`).join("");
   const w = cm.where;
-  return `<div class="cmx" aria-label="Commerce chain"><div class="cmx-h"><b>Commerce chain</b><span class="muted small">${cm.done} of ${cm.total} done · one-time quests at Marcy Baker${w ? ", " + esc(w.place) + " (" + w.x + ", " + w.y + ")" : ""}</span></div><ol class="cmx-list">${steps}</ol>`
+  return `<div class="cmx" aria-label="Commerce chain"><div class="cmx-h"><b>Commerce chain</b><span class="muted small">${cm.done} of ${cm.total} done · one-time quests at Marcy Baker${w ? ", " + esc(w.place) + " (" + w.x.toFixed(1) + ", " + w.y.toFixed(1) + ")" : ""}</span></div><ol class="cmx-list">${steps}</ol>`
     + `<div class="cmx-f small"><span>Favor <b class="num">${fmt(cm.favor)}</b> now, <b class="num">${fmt(cm.favor_after)}</b> after the chain</span><span>Reputation <b class="num">${fmt(cm.rep)}</b> to <b class="num">${fmt(cm.rep_after)}</b> (${esc(cm.standing_after)})</span><span class="muted">Holding ${plural(cm.crates, "empty crate")}, ${plural(cm.writs, "writ")}</span></div></div>`;
 }
 function repCard(n) {
