@@ -527,6 +527,28 @@ ul.qlist > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 
 .kitstd b { font-family: var(--display); font-size: 17px; letter-spacing: .02em; }
 .kitstd small { display: block; color: var(--muted); font-size: 12.5px; }
 .herogrid, .herocol, .kitcard { min-width: 0; max-width: 100%; }
+/* Character page tabs (12 Dec): the tab bar sits at the top of the right column, above the fold; one panel shows at a time. */
+.ctabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.ctab { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 6px 12px; border: 1px solid transparent; border-radius: 6px;
+  background: transparent; color: var(--muted); font: inherit; font-weight: 600; font-size: 13.5px; cursor: pointer; white-space: nowrap; }
+.ctab:hover { color: var(--fg); background: var(--panel-2); }
+.ctab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+.ctab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ctab .n { font-size: 11px; line-height: 1; padding: 3px 6px; border-radius: 999px; background: var(--panel-2); color: var(--fg); }
+.ctab[aria-selected="true"] .n { background: rgba(0, 0, 0, .25); color: inherit; }
+.cpanel { display: grid; gap: 12px; min-width: 0; max-width: 100%; align-content: start; }
+.cpanel[hidden] { display: none !important; }
+.cpanel > .card { box-sizing: border-box; }
+.cpanel details.subs:first-of-type { border-top: 0; }
+.reps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 8px 14px; }
+.rep { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: baseline; font-size: 13px; }
+.rep .rn { overflow-wrap: anywhere; font-weight: 600; }
+.rep .rs { font-size: 11.5px; color: var(--muted); }
+.rep .rs.r5 { color: var(--q-green); } .rep .rs.r6 { color: #4aa3ff; } .rep .rs.r7 { color: #a78bfa; } .rep .rs.r8 { color: var(--gold); }
+.rep .bar { grid-column: 1; height: 7px; border: 0; align-self: center; } .rep .bar .cur { background: var(--accent); }
+.rep .rv { grid-column: 2; font-size: 11.5px; text-align: right; }
+.goldrow { font-size: 18px; }
+@media (max-width: 640px) { .ctabs { gap: 4px; padding: 4px; } .ctab { flex: 1 1 calc(33% - 6px); padding: 6px 8px; font-size: 13px; } }
 .statusbar { gap: 8px; }
 .sb-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .sb-top .nm { font-family: var(--display); font-size: 22px; font-weight: 700; letter-spacing: .02em; }
@@ -768,7 +790,7 @@ const SHORT = { "Finger 1": "Ring 1", "Finger 2": "Ring 2", "Main Hand": "Main h
 const NEVER = new Set(["Shirt", "Tabard"]);  // never counted in the kit grade
 const CAT_ORDER = ["Head", "Neck", "Shoulder", "Back", "Chest", "Wrist", "Hands", "Waist", "Legs", "Feet", "Finger", "Trinket", "Main Hand", "Off Hand", "Ranged", "Shirt"]
   .map((s) => "Gear: " + s).concat(["Enchants", "Bandages", "Potions and elixirs", "Food", "Armor kits", "Ammo and quivers", "Bags", "Materials and parts", "Other"]);
-const S = { view: "today", sel: null, sec: null, craft: { q: "", profs: new Set(), boe: false, wear: false }, sendTag: "all",
+const S = { view: "today", sel: null, sec: null, tab: "next", craft: { q: "", profs: new Set(), boe: false, wear: false }, sendTag: "all",
   ticks: (() => { try { return JSON.parse(localStorage.getItem("wowboard.sendTicks") || "{}"); } catch { return {}; } })() };
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -995,7 +1017,7 @@ function route() {
     S.view = "crafting";
     if (qi >= 0) { S.craft.q = p.get("q") || ""; if (p.has("q")) document.getElementById("q").value = S.craft.q; S.craft.profs = new Set(p.get("prof") ? [p.get("prof")] : []); }
   } else if (parts[0] === "char" && D.chars[parts[1]]) {
-    S.view = "char"; S.sel = parts[1]; S.sec = parts[2] || null; S.sub = parts[3] || null;
+    S.view = "char"; S.sel = parts[1]; S.sec = parts[2] || null; S.sub = parts[3] || null; S.tab = ctabOf(S.sec, S.sub);  // a new character always opens on Next Up
   } else if (parts[0] === "w3profs") { S.view = "w3profs"; S.sec = parts[1] || null;
   } else if (parts[0] === "send") { S.view = "send"; S.sec = parts[1] || null;
   } else if (parts[0] === "guide") { S.view = "guide"; S.sec = parts[1] || null;
@@ -1020,6 +1042,7 @@ function render() {
     for (let a = hlEl.parentElement; a && a !== main; a = a.parentElement) if (a.tagName === "DETAILS") a.open = true;
     hlEl.classList.add("hl");
   }
+  if (S.view === "char") { const hit = hlEl || subEl, pn = hit && hit.closest(".cpanel"); activateTab(pn ? pn.dataset.tab : S.tab, false); }  // a hit inside a hidden tab opens that tab
   const target = hlEl || subEl || el;
   if (target) requestAnimationFrame(() => target.scrollIntoView({ block: hlEl ? "center" : "start", behavior: "smooth" }));
   else scrollTo(0, 0);
@@ -1035,6 +1058,18 @@ function bindMain(main) {
   main.querySelectorAll("[data-slots]").forEach((b) => b.onclick = () => {
     const on = b.closest(".kitcard").classList.toggle("slots");
     b.textContent = on ? "Hide the gear slots" : b.dataset.slots;
+  });
+  main.querySelectorAll("[data-ctab]").forEach((b) => {
+    b.onclick = () => activateTab(b.dataset.ctab, true);
+    b.onkeydown = (e) => {
+      const tabs = [...main.querySelectorAll("[data-ctab]")], i = tabs.indexOf(b), to = e.key === "ArrowRight" ? tabs[(i + 1) % tabs.length] : e.key === "ArrowLeft" ? tabs[(i + tabs.length - 1) % tabs.length] : null;
+      if (to) { e.preventDefault(); activateTab(to.dataset.ctab, true); to.focus(); }
+    };
+  });
+  main.querySelectorAll("[data-goto]").forEach((b) => b.onclick = () => {  // an errand: open its tab and the fold that holds the detail
+    activateTab(b.dataset.goto, true);
+    const inner = b.dataset.sub && document.getElementById(b.dataset.sub);
+    if (inner) { inner.open = true; inner.scrollIntoView({ block: "start", behavior: "smooth" }); }
   });
   main.querySelectorAll("[data-open]").forEach((b) => b.onclick = () => {
     const el = document.getElementById(b.dataset.open);
@@ -1270,7 +1305,7 @@ function rosterCard() {
     + `</span></div><div class="roster"><div class="rrow head"><div>Character</div><div>Kit</div><div>Saved</div><div>Rested XP</div><div>Where</div><div>Next step</div></div>${rows}</div></section>`;
 }
 function buyLine(x, run) {
-  const price = x.price, prices = x.prices || [], varied = new Set(prices).size > 1, to = x.recipients.map((r) => `<span class="to" style="--cc:${cc(r.char)}"><a href="#char/${esc(r.char)}/gear/sub-upg">${esc(r.char)}</a>${r.copies > 1 ? `<span class="num">×${r.copies}</span>` : ""}<b class="gain">+${esc(gainTxt(r.gains[0] || 0))}${r.dps ? " DPS" : ""}</b></span>`).join("");
+  const price = x.price, prices = x.prices || [], varied = new Set(prices).size > 1, to = x.recipients.map((r) => `<span class="to" style="--cc:${cc(r.char)}"><a href="#char/${esc(r.char)}/stats/sub-upg">${esc(r.char)}</a>${r.copies > 1 ? `<span class="num">×${r.copies}</span>` : ""}<b class="gain">+${esc(gainTxt(r.gains[0] || 0))}${r.dps ? " DPS" : ""}</b></span>`).join("");
   return `<div class="buy" data-hl="${esc(x.name.toLowerCase())}"><div class="b-qty"><span class="qty">Buy ${esc(x.buy)}</span>${x.unlisted ? `<small>${esc(x.unlisted)} unlisted</small>` : ""}</div>`
     + `<div class="b-what"><b>${esc(x.name)}</b><div class="b-to">${to}</div><div class="b-note">${esc(x.where)}${price != null ? varied ? ` · ${prices.map((p) => coinText(p)).join(", ")} per unit` : ` · ${coins(price)} each` : " · price unknown"}${esc(x.trend || "")}${x.check ? ` · <b class="warnt">Check the price before buying</b>` : ""}</div>`
     + (x.alternatives.length ? `<div class="b-craft">Or ${x.alternatives.map(esc).join("; ")}</div>` : "")
@@ -1607,7 +1642,6 @@ function rerenderCrafting() {
 }
 
 /* ---------- character page ---------- */
-const sec = (id, title, sum, body) => `<details class="sec" id="sec-${id}"><summary><h2>${esc(title)}</h2><span class="sum">${sum}</span></summary><div class="secb">${body}</div></details>`;
 const sub = (id, title, sum, body) => `<details class="subs" id="${id}"><summary><b>${esc(title)}</b><span class="sum">${sum}</span></summary><div class="subb">${body}</div></details>`;
 const FINGERS = ["Finger 1", "Finger 2"], TRINKETS = ["Trinket 1", "Trinket 2"];
 /* An upgrade for "Finger" or "Trinket" goes to the empty hand, else the weaker one. */
@@ -1686,28 +1720,111 @@ function kitCard(n) {
   const c = D.chars[n], k = c.kit, pic = (D.avatars || {})[n], upN = Object.keys((D.upg || {})[n] || {}).length;
   const head = k ? `<div class="kitstd">${gradeBadge(n, true)}<div><b style="color:var(--g-${esc(k.grade)}, var(--fg))">Kit ${esc(k.grade)} · ${esc(Math.round(k.pct))}%</b><small>avg ilvl ${esc(k.avg ?? "—")} vs ${esc(k.E)}</small><small>${plural(k.empty_count, "empty slot")}${upN ? ` · <span class="upg-n">▲ ${plural(upN, "upgrade")} waiting</span>` : ""}</small></div></div>`
     : `<div class="kitstd"><small>${STORAGE.has(n) ? "Storage character: no kit grade" : "Kit grade not recorded"}</small></div>`;
-  const lv = `Level ${esc(c.level ?? "?")} ${esc(raceName(c.race))} ${esc(c.class || "")}`;
-  const core = pic ? `<img class="portrait" src="${esc(pic)}" alt="${esc(n)} in game" style="--cc:${cc(n)}"><small class="lvline">${lv}</small>`
-    : `${ava(n, "xl")}<span class="cname">${esc(n)}</span><small>${lv}</small>`;
+  const core = pic ? `<img class="portrait" src="${esc(pic)}" alt="${esc(n)}, level ${esc(c.level ?? "?")} ${esc(raceName(c.race))} ${esc(c.class || "")}" style="--cc:${cc(n)}">`
+    : `${ava(n, "xl")}<span class="cname">${esc(n)}</span>`;
   return `<section class="card kitcard" aria-label="Picture and kit">${head}<div class="doll"><div class="side">${DOLL_LEFT.map((s) => slotBox(n, s)).join("")}</div>`
     + `<div class="core${pic ? " pic" : ""}">${core}</div><div class="side">${DOLL_RIGHT.map((s) => slotBox(n, s)).join("")}</div><div class="weapons">${DOLL_LOW.map((s) => slotBox(n, s)).join("")}</div></div>`
     + `<button type="button" class="go slotbtn" data-slots="Show the gear slots">Show the gear slots</button></section>`;
 }
 const STAT_LABEL = { health: "Health", mana: "Mana", rage: "Rage", energy: "Energy", strength: "Strength", agility: "Agility", stamina: "Stamina",
   intellect: "Intellect", spirit: "Spirit", "critical-strike": "Crit", "attack-power": "Attack power", "spell-power": "Spell power", armor: "Armor" };
-function profileCard(n) {
-  const c = D.chars[n], xp = c.xp, loc = c.loc, at = savedAt(c);
-  const pct = xp ? Math.min(100, xp.current / xp.max * 100) : 0, rp = xp && xp.rested ? Math.min(100, (xp.current + xp.rested) / xp.max * 100) : 0;
-  const stats = (c.stats || []).filter((s) => STAT_LABEL[s.slug] && Number.isFinite(s.value));
-  return `<section class="card profile" aria-label="Profile">
-    <div class="who"><div><p class="pname">${esc(n)}</p><span class="sub">Level ${esc(c.level ?? "?")} ${esc(raceName(c.race))} ${esc(c.class || "")}</span></div>${c.money != null ? coins(c.money) : `<span class="muted">gold unknown</span>`}</div>
-    ${xp ? `<div class="xp"><div class="bar" role="img" aria-label="XP ${fmt(xp.current)} of ${fmt(xp.max)}"><span class="rested" style="width:${rp}%"></span><span class="cur" style="width:${pct}%"></span></div>
-      <div class="xpline" style="margin-top:6px"><span class="num">${fmt(xp.current)} / ${fmt(xp.max)} XP (${esc(xp.percent)}%)</span><span><b class="num">${fmt(xp.max - xp.current)}</b> to level ${esc((c.level || 0) + 1)}</span>${xp.rested ? `<span class="muted">rested <span class="num">${fmt(xp.rested)}</span></span>` : ""}</div></div>` : `<p class="empty">XP unknown</p>`}
-    <div class="facts">${loc ? `<span><b>${esc(loc.subzone || loc.zone)}</b>${loc.subzone ? ", " + esc(loc.zone) : ""} <span class="num muted">(${esc(loc.x)}, ${esc(loc.y)})</span></span><span class="muted">Hearth: ${esc(loc.hearth || "unknown")}</span>` : `<span class="muted">Location unknown</span>`}</div>
-    ${c.profs.length ? `<span class="chips">${c.profs.map((p) => `<span class="chip">${esc(p.name)} <span class="num">${esc(p.rank)}/${esc(p.max)}</span></span>`).join("")}</span>` : ""}
-    ${stats.length ? `<div class="astats">${stats.map((s) => `<div><small>${esc(STAT_LABEL[s.slug])}</small><b>${esc(s.slug === "critical-strike" ? s.value.toFixed(1) + "%" : Math.round(s.value).toLocaleString("en-GB"))}</b></div>`).join("")}</div>` : ""}
-    <div class="saved">${at ? `<span class="age" style="--age:${ageColour(ageDays(c))}">Saved ${esc(ago(at))}</span><span>${esc(new Date(at).toLocaleString("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}, from the last /reload or logout</span>` : `<span class="age" style="--age:${ageColour(10)}">Never saved</span>`}</div>
-  </section>`;
+/* ---------- Character page tabs (12 Dec, the player: "Next up, level and stats, skills, talents, bags and money" above the fold) ----------
+   One tab bar on the right of the paper doll. Every piece of a character's data is drawn once, in its own tab:
+   Next Up (live hand-ins, Now, Up next, then folds: more steps, levelling route, other quests, flights, notes), Level & Stats (XP, stats,
+   reputation, gear upgrades), Skills (professions, other skills, recipes), Talents, Bags & Money (gold, currencies, bags, bank, mailbox, mail on the way).
+   Address: #char/Name[/tab[/sub-fold]]; the old section names (plan, gear, profile, world, notes) still open the tab that now holds them. */
+const CTABS = [["next", "Next Up"], ["stats", "Level & Stats"], ["skills", "Skills"], ["talents", "Talents"], ["bags", "Bags & Money"]];
+const CTAB_OLD = { plan: "next", world: "next", notes: "next", gear: "stats", profile: "stats" };
+const CSUB_TAB = { "sub-steps": "next", "sub-route": "next", "sub-quests": "next", "sub-flights": "next", "sub-notes": "next", "sub-upg": "stats", "sub-guide": "stats",
+  "sub-gear": "stats", "sub-kit": "stats", "sub-profs": "skills", "sub-recipes": "skills", "sub-talents": "talents", "sub-money": "bags", "sub-bagsl": "bags",
+  "sub-bank": "bags", "sub-mail": "bags", "sub-plan": "bags" };
+const ctabOf = (sec, sub) => CSUB_TAB[sub] || (sec && (CTAB_OLD[sec] || (CTABS.some((t) => t[0] === sec) ? sec : null))) || "next";
+function activateTab(key, save) {
+  const main = document.getElementById("main");
+  if (!CTABS.some((t) => t[0] === key)) key = "next";
+  S.tab = key;
+  main.querySelectorAll("[data-ctab]").forEach((b) => { const on = b.dataset.ctab === key; b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
+  main.querySelectorAll(".cpanel").forEach((p) => { p.hidden = p.dataset.tab !== key; });
+  // replaceState: the address follows the tab without a page change, so the scroll position stays and refreshPage() keeps the tab
+  if (save && S.view === "char") try { history.replaceState(null, "", "#char/" + encodeURIComponent(S.sel) + (key === "next" ? "" : "/" + key)); } catch {}
+}
+function tabBar(n) {
+  const c = D.chars[n], v = XC.live && XC.live[n], tb = c.talent_build;
+  const badge = { next: v && v.ready_total ? v.ready_total : "", stats: Object.keys((D.upg || {})[n] || {}).length || "", talents: tb && tb.free ? tb.free : "" };
+  const title = { next: "quests ready to hand in", stats: "gear slots with an upgrade waiting", talents: "free talent points" };
+  return `<div class="ctabs" role="tablist" aria-label="${esc(n)}: pages">${CTABS.map(([k, label]) => `<button type="button" role="tab" class="ctab" id="ct-${k}" data-ctab="${k}" aria-controls="cp-${k}" aria-selected="${S.tab === k}" tabindex="${S.tab === k ? 0 : -1}">${esc(label)}`
+    + (badge[k] ? `<span class="n num" title="${esc(badge[k] + " " + title[k])}">${esc(badge[k])}</span>` : "") + `</button>`).join("")}</div>`;
+}
+const withOpen = (html) => html.replace('<details class="subs"', '<details class="subs" open');
+function xpCard(n) {
+  const c = D.chars[n], xp = c.xp, L = c.level || 0;
+  if (!xp) return `<section class="card" aria-label="Experience"><div class="card-head"><h2>Experience</h2></div><p class="empty">XP unknown in the last save.</p></section>`;
+  const pct = Math.min(100, xp.current / xp.max * 100), rp = xp.rested ? Math.min(100, (xp.current + xp.rested) / xp.max * 100) : 0;
+  return `<section class="card xpcard" aria-label="Experience"><div class="card-head"><h2>Experience</h2><span class="muted small">level ${esc(L)} → ${esc(L + 1)}</span></div>`
+    + `<div class="xp"><div class="bar" role="img" aria-label="XP ${fmt(xp.current)} of ${fmt(xp.max)}"><span class="rested" style="width:${rp}%"></span><span class="cur" style="width:${pct}%"></span></div>`
+    + `<div class="xpline" style="margin-top:6px"><span class="num">${fmt(xp.current)} / ${fmt(xp.max)} XP (${esc(xp.percent)}%)</span><span><b class="num">${fmt(xp.max - xp.current)}</b> to level ${esc(L + 1)}</span>${xp.rested ? `<span class="muted">rested <span class="num">${fmt(xp.rested)}</span></span>` : ""}</div></div></section>`;
+}
+function statsCard(n) {
+  const stats = (D.chars[n].stats || []).filter((s) => STAT_LABEL[s.slug] && Number.isFinite(s.value));
+  return `<section class="card" aria-label="Stats"><div class="card-head"><h2>Stats</h2></div>`
+    + (stats.length ? `<div class="astats">${stats.map((s) => `<div><small>${esc(STAT_LABEL[s.slug])}</small><b>${esc(s.slug === "critical-strike" ? s.value.toFixed(1) + "%" : Math.round(s.value).toLocaleString("en-GB"))}</b></div>`).join("")}</div>` : `<p class="empty">No stats recorded for ${esc(n)} yet.</p>`) + `</section>`;
+}
+function repCard(n) {
+  const c = D.chars[n], v = XC.live && XC.live[n];
+  const rows = v && v.factions ? v.factions.slice() : [];
+  const dm = c.darkmoon && c.darkmoon.reputation_next_at ? c.darkmoon : null;
+  if (!rows.some((r) => r.name === "Darkmoon Faire") && dm && Number.isFinite(dm.reputation)) rows.push({ name: "Darkmoon Faire", standing: "Neutral", rank: 4, have: dm.reputation, need: dm.reputation_next_at });
+  if (!rows.length) return `<section class="card" aria-label="Reputation"><div class="card-head"><h2>Reputation</h2></div><p class="empty">No reputation in the last save.</p></section>`;
+  return `<section class="card" aria-label="Reputation"><div class="card-head"><h2>Reputation</h2><span class="muted small">${plural(rows.length, "faction")} · standing and progress to the next one</span></div><div class="reps">`
+    + rows.map((r) => `<div class="rep"><span class="rn">${esc(r.name)}</span><span class="rs r${esc(r.rank)}">${esc(r.standing)}</span>`
+      + (r.need ? `<div class="bar"><span class="cur" style="width:${Math.min(100, r.have / r.need * 100)}%"></span></div><span class="rv num">${fmt(r.have)} / ${fmt(r.need)}</span>` : `<span class="rv muted">top standing</span>`) + `</div>`).join("") + `</div></section>`;
+}
+function statsPanel(n) {
+  const c = D.chars[n], k = c.kit, gp = guideParts(n), nx = Object.keys((D.upg || {})[n] || {}).length;
+  const gear = `<section class="card" aria-label="Gear and upgrades"><div class="card-head"><h2>Gear and upgrades</h2><span class="muted small">${k ? `average item level ${esc(k.avg ?? "—")} against ${esc(k.E)}` : `${esc(c.gear.length)} items worn`}${nx ? ` · ${plural(nx, "slot")} with an upgrade` : ""}</span></div>`
+    + withOpen(sub("sub-upg", "Upgrades and enchants", esc(`${c.upgrades.next.length} upgrades · ${c.upgrades.enchants.length} enchant slots`), upgradesHtml(n)))
+    + sub("sub-guide", "Gear plan", esc(gp ? `level ${gp.b.level}: ${gp.worn.length} of ${gp.b.rows.length} worn · ${gp.reach.length} reachable within ${D.meta.ahead} levels` : "no guide stored"), guideHtml(n))
+    + sub("sub-gear", "Worn gear list", esc(`${c.gear.length} items · item level and required level`), gearTable(n)) + `</section>`;
+  return xpCard(n) + statsCard(n) + repCard(n) + gear;
+}
+function skillsPanel(n) {
+  const c = D.chars[n], v = XC.live && XC.live[n], mine = D.recipes.filter((r) => r.who.some((w) => w[0] === n)), skillUp = mine.filter((r) => r.who.find((w) => w[0] === n)[1] !== "trivial").length;
+  const have = new Set(c.profs.map((p) => p.name)), other = ((v && v.skills) || []).filter((s) => !have.has(s.name) && s.max);
+  return `<section class="card" aria-label="Professions and skills"><div class="card-head"><h2>Professions and skills</h2><span class="muted small">${esc((c.prof_steps || []).filter((p) => (p.steps || []).length).length)} with a next step · level and skill gates: <a href="#guide">Guide</a></span></div>`
+    + profsHtml(n) + (other.length ? `<p class="gh">Other skills</p><span class="chips">${other.map((s) => `<span class="chip">${esc(s.name)} <span class="num">${esc(s.rank)}/${esc(s.max)}</span></span>`).join("")}</span>` : "") + `</section>`
+    + `<section class="card" aria-label="Recipes">` + withOpen(sub("sub-recipes", "Recipes", esc(`${mine.length} known · ${skillUp} still give skill-ups`), recipesHtml(n))) + `</section>`;
+}
+function talentsPanel(n) {
+  const c = D.chars[n], tb = c.talent_build, spent = (c.talents || []).reduce((t, x) => t + (Number.isFinite(x.rank) ? x.rank : 0), 0);
+  return `<section class="card" aria-label="Talents"><div class="card-head"><h2>Talents</h2><span class="muted small">${tb ? esc(tb.spec || "") + " · " : ""}${plural(spent, "point")} spent${tb && tb.free ? ` · <b>${esc(tb.free)} free</b>` : ""}</span></div>${talentsHtml(n)}</section>`;
+}
+function bagsPanel(n) {
+  const c = D.chars[n], v = XC.live && XC.live[n], mailHere = D.holdings.filter((h) => h[0] === n && h[2] === "mail"), cur = ((v && v.currencies) || []).filter((x) => x.count > 0);
+  const free = v && Number.isFinite(v.free_slots) ? v.free_slots : null, pp = planParts(n), nComing = pp.coming.reduce((t, s) => t + s.items.length, 0);
+  const money = `<section class="card" aria-label="Money"><div class="card-head"><h2>Money</h2><span class="muted small">${free != null ? plural(free, "free bag slot") : ""}</span></div>`
+    + `<div class="goldrow">${c.money != null ? coins(c.money) : `<span class="muted">Gold unknown</span>`}</div>`
+    + (cur.length ? `<span class="chips">${cur.map((x) => `<span class="chip">${esc(x.name)} <span class="num">${fmt(x.count)}</span></span>`).join("")}</span>` : "")
+    + moneyHtml(n) + `</section>`;
+  const items = `<section class="card" aria-label="Holdings"><div class="card-head"><h2>Bags, bank and mailbox</h2><span class="muted small">the top search box filters these lists</span></div>`
+    + withOpen(sub("sub-bagsl", "Bags", esc(`${plural(c.bags.length, "kind")} of item`), itemCols(c.bags)))
+    + sub("sub-bank", "Bank", esc(`${plural(c.bank.length, "kind")} of item`), itemCols(c.bank))
+    + sub("sub-mail", "Mailbox", esc(mailHere.length ? `${mailHere.length} waiting` : "empty"), mailHere.length ? `<div class="cols2">${mailHere.map((h) => `<div data-hl="${esc(h[1].toLowerCase())}">${esc(h[1])} <span class="num muted">×${esc(h[3])}</span></div>`).join("")}</div>` : `<p class="empty">Nothing in the mailbox at the last save.</p>`)
+    + sub("sub-plan", "Coming by mail and goal needs", esc(`${nComing} coming by mail · ${pp.needs.length} goal needs`), planHtml(n)) + `</section>`;
+  return money + items;
+}
+function moreCard(n) {
+  const c = D.chars[n], fl = c.flights && c.flights.at ? c.flights : null, cnt = (o) => Object.values(o || {}).reduce((t, l) => t + l.length, 0);
+  const shown = new Set([nowStep(n), ...upNextSteps(n)].filter(Boolean).map((s) => s.id)), rest = D.steps.filter((s) => s.char === n && !shown.has(s.id)), restOpen = rest.filter((s) => !s.done).length;
+  const v = XC.live && XC.live[n], onLive = new Set();
+  if (v && v.has_save) { for (const g of v.ready_groups || []) for (const q of g.quests) onLive.add(q.id); for (const q of v.in_zone || []) onLive.add(q.id); }
+  const qs = c.quests || [], others = onLive.size ? qs.filter((q) => !onLive.has(q.id)) : qs, rp = routeParts(n);
+  const notes = LIVE.jots.filter((j) => j.char === n && !j.done).length;
+  return `<section class="card" aria-label="More for ${esc(n)}"><div class="card-head"><h2>Everything else</h2><span class="muted small">each item once, folded</span></div>`
+    + (rest.length ? sub("sub-steps", "More route steps", esc(`${restOpen} open · ${rest.length - restOpen} done`), stepsHtml(n, shown)) : "")
+    + sub("sub-route", "Levelling route", esc(`${rp.here ? `${rp.atZone ? "here" : `fits level ${c.level}`}: ${rp.here.st.zone}` : "between stops"}${rp.now.length > 1 ? ` (+${rp.now.length - 1} more fit level ${c.level})` : ""} · ${rp.done.length} of ${rp.total} done`), routeHtml(n))
+    + sub("sub-quests", "Other quests in the log", esc(`${others.length} not shown above · ${qs.length}/40 in the log`), questsHtml(n, others))
+    + sub("sub-flights", "Flight paths", esc(fl ? `${cnt(fl.known)} known · ${cnt(fl.missing)} not yet` : "not recorded"), flightsHtml(n))
+    + sub("sub-notes", "Notes", esc(`${notes} open`), notesHtml(n)) + `</section>`;
 }
 function myBuys(n) {
   return D.buys.map((x) => ({ x, r: x.recipients.find((r) => r.char === n) })).filter((o) => o.r);
@@ -1718,20 +1835,18 @@ const stepNo = (s) => { const mine = D.steps.filter((x) => x.char === s.char), m
 function errandsFor(n) {
   const c = D.chars[n], out = [];
   const buy = myBuys(n)[0];
-  if (buy) out.push([`<span class="tag k-recipe">Buy</span>${esc(buy.x.name)}${buy.x.price != null ? ` · ${coinText(buy.x.price)} each` : " · price unknown"} <b class="gain">+${esc(gainTxt(buy.r.gains[0] || 0))}</b>`, "sec-gear", "sub-upg"]);
+  if (buy) out.push([`<span class="tag k-recipe">Buy</span>${esc(buy.x.name)}${buy.x.price != null ? ` · ${coinText(buy.x.price)} each` : " · price unknown"} <b class="gain">+${esc(gainTxt(buy.r.gains[0] || 0))}</b>`, "stats", "sub-upg"]);
   const coming = D.deliver.concat(D.send).filter((r) => r.to === n && !["earmark", "vendor", "deposit"].includes(r.kind));
-  if (coming.length) out.push([`<span class="tag k-gear">Mail</span>${plural(coming.length, "item")} to send: ${esc(coming.slice(0, 3).map((r) => `${r.item} ×${r.count} from ${r.from}`).join(", "))}`, "sec-plan", "sub-plan"]);
-  const ready = (c.quests || []).find((q) => q.ready_to_hand_in);
-  if (ready) out.push([`<span class="tag k-goal">Hand in</span>${esc(ready.title)}`, "sec-world", "sub-quests"]);
+  if (coming.length) out.push([`<span class="tag k-gear">Mail</span>${plural(coming.length, "item")} to send: ${esc(coming.slice(0, 3).map((r) => `${r.item} ×${r.count} from ${r.from}`).join(", "))}`, "bags", "sub-plan"]);
   const ps = c.prof_steps.find((p) => (p.steps || []).length);
-  if (ps) out.push([`<span class="tag">Skill</span>${esc(ps.profession)} ${esc(ps.rank)}/${esc(ps.max)}: ${esc(ps.steps[0].do)}`, "sec-skills", "sub-profs"]);
+  if (ps) out.push([`<span class="tag">Skill</span>${esc(ps.profession)} ${esc(ps.rank)}/${esc(ps.max)}: ${esc(ps.steps[0].do)}`, "skills", "sub-profs"]);
   return out.slice(0, 4);
 }
 function statusBar(n) {
   const c = D.chars[n], xp = c.xp, loc = c.loc, at = savedAt(c), built = boardBuilt();
   const place = loc ? [loc.subzone, loc.zone].filter((v) => v && v !== "unknown").join(", ") : "";
   return `<section class="card statusbar" aria-label="Status"><div class="sb-top">${ava(n)}<span class="nm">${esc(n)}</span>`
-    + `<span class="lv">Level ${esc(c.level ?? "?")} ${esc(c.class || "")}${xp ? ` · <span class="xpp">${esc(xp.percent)}%</span> XP` : ""}</span></div>`
+    + `<span class="lv">Level ${esc(c.level ?? "?")} ${esc(c.class || "")}</span></div>`
     + `<div class="sb-facts"><span>${place ? `<b>${esc(place)}</b>` : `<span class="muted">Location unknown</span>`}${loc && loc.x != null ? ` <span class="num muted">(${esc(loc.x)}, ${esc(loc.y)})</span>` : ""}</span>`
     + `<span class="muted">Hearthstone: ${esc(loc && loc.hearth || "unknown")}</span></div>`
     + `<div class="sb-times"><span>Character saved: ${at ? `<b>${esc(stampLong(at))}</b> <span class="age" style="--age:${ageColour(ageDays(c))}">${esc(ago(at))}</span>` : `<b>never</b>`}</span>`
@@ -1744,13 +1859,13 @@ function liveNowCard(n) {
   const head = (sub) => `<div class="card-head"><h2>Live from save</h2><span class="muted small">${sub}</span></div>`;
   if (!v.has_save) return `<section class="card livecard" aria-label="Live from save">${head("")}<p class="empty">No save yet for ${esc(n)}: log in and /reload.</p></section>`;
   const place = [v.subzone, v.zone].filter(Boolean).join(", ");
-  const li = (q) => `<li><span class="ql">${esc(q.level ?? "?")}</span><span>${esc(q.title)}</span></li>`;
+  const li = (q) => `<li data-hl="${esc(String(q.title).toLowerCase())}"><span class="ql">${esc(q.level ?? "?")}</span><span>${esc(q.title)}</span></li>`;
   const groups = v.ready_groups || [], many = v.ready_total > 6;
   const ready = !groups.length ? `<p class="empty">Nothing is ready to hand in.</p>`
     : many ? groups.map((g, i) => `<details class="fold"${i === 0 ? " open" : ""}><summary>${esc(g.zone)} <span class="num muted">(${esc(g.count)})</span></summary><ul class="lq">${g.quests.map(li).join("")}</ul></details>`).join("")
     : groups.map((g) => `<p class="gh">${esc(g.zone)}</p><ul class="lq">${g.quests.map(li).join("")}</ul>`).join("");
   const obj = (o) => `<span class="obj${o.done ? " ok" : ""}">${esc(o.text)}</span>`;
-  const zq = (v.in_zone || []).map((q) => `<li><span class="ql">${esc(q.level ?? "?")}</span><span>${esc(q.title)}${(q.objectives || []).map(obj).join("")}</span></li>`).join("");
+  const zq = (v.in_zone || []).map((q) => `<li data-hl="${esc(String(q.title).toLowerCase())}"><span class="ql">${esc(q.level ?? "?")}</span><span>${esc(q.title)}${(q.objectives || []).map(obj).join("")}</span></li>`).join("");
   return `<section class="card livecard" aria-label="Live from save">${head(v.saved_at ? "Saved " + esc(ago(v.saved_at)) : "")}`
     + `<p class="lv-sub">Ready to turn in (${esc(v.ready_total)})</p>${ready}`
     + `<p class="lv-sub">Active in ${esc(place || "this zone")} (${esc((v.in_zone || []).length)})</p>`
@@ -1766,15 +1881,16 @@ function nowCard(n) {
     + (first ? `<div class="nowway"><code>${esc(first.cmd)}</code><button type="button" class="way big" data-way="${esc(first.cmd)}" aria-label="Copy ${esc(first.cmd)}"><span class="wt">Copy /way</span></button></div>` + waysHtml(wps.slice(1), 3) : "")
     + more(st.detail) + `</section>`;
 }
+const upNextSteps = (n) => { const now = nowStep(n); return D.steps.filter((s) => s.char === n && !s.done && s !== now).slice(0, 3); };
 function upNextCard(n) {
-  const now = nowStep(n), steps = D.steps.filter((s) => s.char === n && !s.done && s !== now).slice(0, 3), errs = errandsFor(n);
+  const steps = upNextSteps(n), errs = errandsFor(n);
   return `<section class="card upnext" aria-label="Up next"><div class="card-head"><h2>Up next for ${esc(n)}</h2><span class="muted small">${steps.length ? "Next steps after Now" : ""}</span></div>`
     + (steps.length ? `<ol>${steps.map((s) => `<li><span class="stepno">${esc(stepNo(s))}</span><p class="untext">${esc(s.text)}</p>${partsNote(s)}${waysHtml(waypoints(s), 2)}${more(s.detail)}</li>`).join("")}</ol>` : `<p class="empty">No more open steps for ${esc(n)}.</p>`)
-    + (errs.length ? `<p class="gh">Errands</p><ul class="errs">${errs.map(([t, s, ss]) => `<li><span>${t}</span><button type="button" class="go" data-open="${s}" data-sub="${ss}">Show</button></li>`).join("")}</ul>` : "")
+    + (errs.length ? `<p class="gh">Errands</p><ul class="errs">${errs.map(([t, s, ss]) => `<li><span>${t}</span><button type="button" class="go" data-goto="${s}" data-sub="${ss}">Show</button></li>`).join("")}</ul>` : "")
     + `</section>`;
 }
-function stepsHtml(n) {
-  const mine = D.steps.filter((s) => s.char === n);
+function stepsHtml(n, skip) {
+  const mine = D.steps.filter((s) => s.char === n && !(skip && skip.has(s.id)));
   if (!mine.length) return `<p class="empty">No steps for ${esc(n)} yet.</p>`;
   const groups = [];
   for (const s of mine) { let g = groups.find((x) => x.name === (s.group || "Other")); if (!g) groups.push(g = { name: s.group || "Other", items: [] }); g.items.push(s); }
@@ -1914,7 +2030,11 @@ function guideHtml(n) {
 }
 function talentsHtml(n) {
   const tb = D.chars[n].talent_build, lvl = D.chars[n].level || 0;
-  if (!tb) return `<p class="empty">No talent build stored for ${esc(n)}.</p>`;
+  if (!tb) {  // no stored build: show what the save says was learned
+    const got = (D.chars[n].talents || []).filter((t) => Number.isFinite(t.rank) && t.rank > 0);
+    if (got.length) return `<p class="small muted">No levelling build is stored for ${esc(n)}; these are the talents learned so far.</p><span class="chips">${got.map((t) => `<span class="chip">${esc(t.name)} <span class="num">${esc(t.rank)}${Number.isFinite(t.max) ? "/" + esc(t.max) : ""}</span></span>`).join("")}</span>`;
+    return `<p class="empty">${lvl < 10 ? "Talent points start at level 10." : `No talents learned and no build stored for ${esc(n)}.`}</p>`;
+  }
   const left = tb.rows.filter((r) => !r.done), first = left[0];
   // as today's board (renderTalents): the guide link, the Talented note and the points already spent off plan
   const src = String(tb.source || "").startsWith("https://") ? ` · <a href="${esc(tb.source)}" target="_blank" rel="noopener">source</a>` : "";
@@ -1947,8 +2067,8 @@ function recipesHtml(n) {
       + (greys.length ? `<details class="greys"><summary>Grey recipes (${greys.length}): no skill-ups, still craftable</summary>${catGroups(greys)}</details>` : "") + `</div>`;
   }).join("");
 }
-function questsHtml(n) {
-  const c = D.chars[n], qs = c.quests, L = c.level, here = c.loc && c.loc.zone;
+function questsHtml(n, list) {
+  const c = D.chars[n], qs = list || c.quests, L = c.level, here = c.loc && c.loc.zone;
   if (!qs) return `<p class="empty">Quest log unknown in the last save.</p>`;
   const zones = {};
   for (const q of qs) (zones[q.zone || "Other"] ||= []).push(q);
@@ -1956,7 +2076,7 @@ function questsHtml(n) {
     const r = l.filter((q) => q.ready_to_hand_in).length;
     return `<details class="zq"${z === here ? " open" : ""}><summary>${esc(z)}<span class="cnt">${plural(l.length, "quest")}${r ? `, ${r} ready` : ""}${z === here ? " · you are here" : ""}</span></summary><ul class="qlist">${l.slice().sort((a, b) => b.ready_to_hand_in - a.ready_to_hand_in || (a.level || 0) - (b.level || 0)).map((q) =>
       `<li data-hl="${esc(String(q.title || "").toLowerCase())}"><span class="lvl ${L && q.level ? questColour(q.level, L) : "grey"}">${esc(q.level ?? "?")}</span><span>${esc(q.title)}${q.ready_to_hand_in ? ' <span class="ready">ready</span>' : ""}${q.ready_to_hand_in ? "" : (q.objectives || []).filter((o) => !o.done).map((o) => `<span class="obj">${esc(o.text)}</span>`).join("")}</span></li>`).join("")}</ul></details>`;
-  }).join("") || `<p class="empty">Quest log is empty.</p>`;
+  }).join("") || `<p class="empty">Nothing else in the quest log.</p>`;
 }
 function flightsHtml(n) {
   const f = D.chars[n].flights;
@@ -1968,49 +2088,16 @@ function flightsHtml(n) {
 }
 function moneyHtml(n) {
   const c = D.chars[n];
-  return `<div>${c.money != null ? coins(c.money) : "Gold unknown"}</div>`
-    + (c.savings || []).map((f) => { const pct = f.need ? Math.min(100, f.have / f.need * 100) : 0;
+  return (c.savings || []).map((f) => { const pct = f.need ? Math.min(100, f.have / f.need * 100) : 0;
       return `<div class="fund"><span>${esc(f.text)}</span><div class="bar"><span class="cur" style="width:${pct}%"></span></div><span>${coins(f.have)} of ${coins(f.need)} (${Math.floor(pct)}%; ${esc(f.parts.map((x) => `${x.name} ${coinText(x.copper)}`).join(" + "))})</span></div>`; }).join("")
     + (c.money_events.length ? `<details class="fold"><summary>Recent money (${c.money_events.length})</summary><dl class="kv">${c.money_events.map((e) => `<dt class="num">${esc(new Date(e.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }))}</dt><dd>${esc(e.category.replace(/_/g, " "))} <span class="num">${esc(e.text)}</span></dd>`).join("")}</dl></details>` : "");
 }
 const itemCols = (list) => list.length ? `<div class="cols2">${list.slice().sort((a, b) => a.name.localeCompare(b.name)).map((b) => `<div data-hl="${esc(b.name.toLowerCase())}">${esc(b.name)} <span class="num muted">×${esc(b.count)}</span></div>`).join("")}</div>` : `<p class="empty">Empty or unknown.</p>`;
 function charHtml(n) {
-  const c = D.chars[n], k = c.kit, steps = D.steps.filter((s) => s.char === n), open = steps.filter((s) => !s.done);
-  const rp = routeParts(n), pp = planParts(n), nComing = pp.coming.reduce((t, s) => t + s.items.length, 0);
-  const qs = c.quests || [], ready = qs.filter((q) => q.ready_to_hand_in).length;
-  const fl = c.flights && c.flights.at ? c.flights : null, cnt = (o) => Object.values(o || {}).reduce((t, l) => t + l.length, 0);
-  const mine = D.recipes.filter((r) => r.who.some((w) => w[0] === n)), skillUp = mine.filter((r) => r.who.find((w) => w[0] === n)[1] !== "trivial").length;
-  const gp = guideParts(n), best = myBuys(n).find((o) => o.x.buy || o.x.send) || null, nx = c.upgrades.next[0];
-  const mailHere = D.holdings.filter((h) => h[0] === n && h[2] === "mail");
-  const tb = c.talent_build;
   const doll = !STORAGE.has(n);  // playable characters get the paper-doll hero; Bank and Guild keep one clean column
-  const secs = [
-    sec("plan", "Levelling route and steps", esc([open[0] ? `next: ${open[0].text.split(/[:(,]/)[0]}` : "no open step", `${open.length} of ${steps.length} steps open`, rp.here ? `route: ${rp.here.st.zone}${rp.atZone ? "" : ` (fits level ${c.level})`}` : "", nComing ? `${nComing} coming by mail` : ""].filter(Boolean).join(" · ")),
-      sub("sub-steps", "Next steps", `${open.length} of ${steps.length} open`, stepsHtml(n))
-      + sub("sub-route", "Levelling route", esc(`${rp.here ? `${rp.atZone ? "here" : `fits level ${c.level}`}: ${rp.here.st.zone}` : "between stops"}${rp.now.length > 1 ? ` (+${rp.now.length - 1} more fit level ${c.level})` : ""} · ${rp.done.length} of ${rp.total} done`), routeHtml(n))
-      + sub("sub-plan", "Roster plan", esc(`${nComing} coming by mail · ${pp.needs.length} goal needs`), planHtml(n))),
-    sec("gear", doll ? "Gear details and upgrades" : "Gear", esc([doll ? "" : k ? `kit ${k.grade} (${Math.round(k.pct)}%)` : STORAGE.has(n) ? "storage: no kit grade" : "kit grade not recorded", doll ? "" : k ? `${plural(k.empty_count, "empty slot")}` : "", best ? `buy: ${best.x.name} +${gainTxt(best.r.gains[0])}` : nx && k ? `best upgrade: ${nx.slot} +${nx.gain}` : ""].filter(Boolean).join(" · ")),
-      (doll ? "" : sub("sub-kit", "Kit grade and gear slots", esc(k ? `kit ${k.grade} (${Math.round(k.pct)}%)` : "no kit grade"), kitCard(n)))
-      + sub("sub-gear", "Worn gear", esc(k ? `average item level ${k.avg} against ${k.E}` : `${c.gear.length} items`), gearTable(n))
-      + sub("sub-upg", "Upgrades and enchants", esc(`${c.upgrades.next.length} upgrades · ${c.upgrades.enchants.length} enchant slots`), upgradesHtml(n))
-      + sub("sub-guide", "Gear plan", esc(gp ? `level ${gp.b.level}: ${gp.worn.length} of ${gp.b.rows.length} worn · ${gp.reach.length} reachable within ${D.meta.ahead} levels` : "no guide stored"), guideHtml(n))
-      + sub("sub-talents", "Talents", esc(tb ? `${tb.spec || ""} · ${tb.rows.filter((r) => r.done).length} of ${tb.rows.length} points${tb.free ? ` · ${tb.free} free` : ""}${(tb.off_plan || []).length ? ` · ${tb.off_plan.reduce((t, o) => t + o.ranks, 0)} off plan` : ""}` : "no build stored"), talentsHtml(n))),
-    sec("profile", "Profile and stats", esc(`level ${c.level ?? "?"} ${c.class || ""} · ${(c.stats || []).length ? "stats recorded" : "no stats recorded"}`), profileCard(n)),
-    sec("skills", "Skills", esc([c.profs.map((p) => `${p.name} ${p.rank}/${p.max}`).join(", ") || "no professions", `${mine.length} recipes`].join(" · ")),
-      sub("sub-profs", "Professions", esc(`${(c.prof_steps || []).filter((p) => (p.steps || []).length).length} with a next step`), profsHtml(n))
-      + sub("sub-recipes", "Recipes", esc(`${mine.length} known · ${skillUp} still give skill-ups`), recipesHtml(n))),
-    sec("world", "World", esc([`${qs.length} quests, ${ready} ready`, fl ? `${cnt(fl.known)} flight paths, ${cnt(fl.missing)} others have` : "flights not recorded"].join(" · ")),
-      sub("sub-quests", "Quests", esc(`${qs.length}/40 in the log · ${ready} ready to hand in`), questsHtml(n))
-      + sub("sub-flights", "Flight paths", esc(fl ? `${cnt(fl.known)} known · ${cnt(fl.missing)} not yet` : "not recorded"), flightsHtml(n))),
-    sec("bags", "Bags and money", (c.money != null ? coins(c.money) + " · " : "") + esc(`${c.bags.length} kinds in bags · ${c.bank.length} in the bank${mailHere.length ? ` · ${mailHere.length} in the mailbox` : ""}`),
-      sub("sub-money", "Money", esc(c.savings.length ? c.savings[0].text : c.money_events.length ? plural(c.money_events.length, "recent money event") : "no recent money events"), moneyHtml(n))
-      + sub("sub-bagsl", "Bags", esc(`${plural(c.bags.length, "kind")} of item`), itemCols(c.bags))
-      + sub("sub-bank", "Bank", esc(`${plural(c.bank.length, "kind")} of item`), itemCols(c.bank))
-      + sub("sub-mail", "Mailbox", esc(mailHere.length ? `${mailHere.length} waiting` : "empty"), mailHere.length ? `<div class="cols2">${mailHere.map((h) => `<div data-hl="${esc(h[1].toLowerCase())}">${esc(h[1])} <span class="num muted">×${esc(h[3])}</span></div>`).join("")}</div>` : `<p class="empty">Nothing in the mailbox at the last save.</p>`)),
-    sec("notes", "Scratch pad", esc(`${LIVE.jots.filter((j) => j.char === n && !j.done).length} open notes`), notesHtml(n)),
-  ];
-  const top = doll ? `<div class="herogrid">${kitCard(n)}<div class="herocol">${liveNowCard(n)}${nowCard(n)}${upNextCard(n)}</div></div>` : liveNowCard(n) + nowCard(n) + upNextCard(n);
-  return toolNote("get_character_sitrep:" + n, LIVE.raw[n] ? 1 : 0) + statusBar(n) + top + `<div class="secs">${secs.join("")}</div>`;
+  const panels = { next: liveNowCard(n) + nowCard(n) + upNextCard(n) + moreCard(n), stats: statsPanel(n), skills: skillsPanel(n), talents: talentsPanel(n), bags: bagsPanel(n) };
+  const col = `<div class="herocol">${tabBar(n)}${CTABS.map(([k]) => `<div class="cpanel" id="cp-${k}" data-tab="${k}" role="tabpanel" aria-labelledby="ct-${k}"${S.tab === k ? "" : " hidden"}>${panels[k]}</div>`).join("")}</div>`;
+  return toolNote("get_character_sitrep:" + n, LIVE.raw[n] ? 1 : 0) + statusBar(n) + (doll ? `<div class="herogrid">${kitCard(n)}${col}</div>` : col);
 }
 
 /* ---------- one search box over everything ---------- */
@@ -2036,7 +2123,7 @@ function buildIndex() {
     for (const b of c.bank) add(b.name, n, b.count, "bank");
   }
   for (const [ch, it, loc, n] of D.holdings) if (loc === "mail") add(it, ch, n, "mail");
-  const SUBOF = { worn: "gear/sub-gear", bags: "bags/sub-bagsl", bank: "bags/sub-bank", mail: "bags/sub-mail" };
+  const SUBOF = { worn: "stats/sub-gear", bags: "bags/sub-bagsl", bank: "bags/sub-bank", mail: "bags/sub-mail" };
   const WHERE = { worn: "worn", bags: "in bags", bank: "in the bank", mail: "in the mailbox" };
   for (const [it, hs] of Object.entries(items)) {
     const tot = hs.reduce((t, h) => t + (h[1] || 0), 0);
@@ -2044,7 +2131,7 @@ function buildIndex() {
       go: `#char/${hs[0][0]}/${SUBOF[hs[0][2]]}${hl(it)}` });
   }
   for (const n of D.order) for (const q of D.chars[n].quests || []) I.push({ g: "Quests", t: q.title, s: `${n} · ${q.zone || "?"} · level ${q.level ?? "?"}${q.ready_to_hand_in ? " · ready to hand in" : ""}`, k: "",
-    h: `${q.title} ${q.zone || ""} ${n}`.toLowerCase(), go: `#char/${n}/world/sub-quests${hl(q.title)}` });
+    h: `${q.title} ${q.zone || ""} ${n}`.toLowerCase(), go: `#char/${n}/next/sub-quests${hl(q.title)}` });
   return I;
 }
 const GROUPS = ["Characters", "Worth buying", "Recipes", "Items", "Quests"];
@@ -2117,7 +2204,7 @@ function recipeTip(r) {
 function notesHtml(n) {
   const notes = LIVE.jots.filter((j) => j.char === n), ro = READONLY();
   const when = (j) => esc(new Date(j.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }));
-  return `<div id="sub-notes">` + toolNote("jots", notes.length) + `<div class="jots" role="log" aria-label="Notes">${notes.map((j) => `<label class="jot${j.done ? " done" : ""}">${ro ? `<span class="mk" aria-hidden="true">${j.done ? "✓" : "○"}</span>` : `<input type="checkbox" data-jot="${esc(j.id)}" ${j.done ? "checked" : ""}>`}<span>${esc(j.text)}</span><time>${when(j)}</time></label>`).join("") || `<p class="empty">No notes for ${esc(n)} yet.</p>`}</div>`
+  return `<div class="notesbox">` + toolNote("jots", notes.length) + `<div class="jots" role="log" aria-label="Notes">${notes.map((j) => `<label class="jot${j.done ? " done" : ""}">${ro ? `<span class="mk" aria-hidden="true">${j.done ? "✓" : "○"}</span>` : `<input type="checkbox" data-jot="${esc(j.id)}" ${j.done ? "checked" : ""}>`}<span>${esc(j.text)}</span><time>${when(j)}</time></label>`).join("") || `<p class="empty">No notes for ${esc(n)} yet.</p>`}</div>`
     + (ro ? `<p class="rules">${RO_NOTE}</p>` : `<form id="jotForm" class="jotform"><input id="jot" autocomplete="off" placeholder="Type a note and press Enter" aria-label="New note"><button class="go" type="submit">Add</button></form><p id="noteStatus" class="empty" role="status"></p>`) + `</div>`;
 }
 function normalCharacter(name, sr) {
