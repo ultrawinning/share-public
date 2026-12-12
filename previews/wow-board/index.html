@@ -548,6 +548,14 @@ ul.qlist > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 
 .rep .bar { grid-column: 1; height: 7px; border: 0; align-self: center; } .rep .bar .cur { background: var(--accent); }
 .rep .rv { grid-column: 2; font-size: 11.5px; text-align: right; }
 .goldrow { font-size: 18px; }
+.cons { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.crow { display: grid; gap: 3px; padding: 9px 0; border-top: 1px solid var(--line); min-width: 0; }
+.cons > .crow:first-child, .card > .crow:first-of-type { border-top: 0; padding-top: 2px; }
+.crow .cn { overflow-wrap: anywhere; }
+.crow .cn .tag { margin-right: 4px; }
+.crow .cc { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12.5px; }
+.crow .cc.none b { color: var(--q-orange); }
+.crow .cx { overflow-wrap: anywhere; }
 @media (max-width: 640px) { .ctabs { gap: 4px; padding: 4px; } .ctab { flex: 1 1 calc(33% - 6px); padding: 6px 8px; font-size: 13px; } }
 .statusbar { gap: 8px; }
 .sb-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
@@ -977,11 +985,13 @@ const savedTs = (n) => { const at = savedAt(D.chars[n]), t = at ? Date.parse(at)
 // Row 1: playable characters only (never Bank or Guild), newest save on the left; no save yet sorts last, then by level and name.
 const playable = () => D.order.filter((n) => !STORAGE.has(n))
   .sort((a, b) => (savedTs(b) - savedTs(a)) || ((D.chars[b].level || 0) - (D.chars[a].level || 0)) || a.localeCompare(b));
-const tabPlace = (c) => { const l = c.loc || {}; return [l.zone, l.subzone].find((v) => v && v !== "unknown") || ""; };
+/* Where a character stands: the save's zone, but an inn counts as its parent zone (bin/board-steps parent_zone, via the live block) */
+const locOf = (c) => { const v = XC.live && XC.live[c.name]; return v && v.has_save && v.zone ? { ...(c.loc || {}), zone: v.zone, subzone: v.subzone || "" } : (c.loc || {}); };
+const tabPlace = (c) => { const l = locOf(c); return [l.zone, l.subzone].find((v) => v && v !== "unknown") || ""; };
 // Short zone names for the tab subline; the full place stays in the hover title.
 const ZSHORT = { "The Barrens": "Barrens", "Stormwind City": "Stormwind", "Redridge Mountains": "Redridge", "Scarlet Raven Tavern": "Scarlet Raven", "Lakeshire Inn": "Lakeshire" };
 const shortPlace = (p) => ZSHORT[p] || p.replace(/^The /, "").replace(/ (City|Mountains|Inn|Tavern)$/, "");
-const fullPlace = (c) => { const l = c.loc || {}; return [l.subzone, l.zone].filter((v, i, a) => v && v !== "unknown" && a.indexOf(v) === i).join(", "); };
+const fullPlace = (c) => { const l = locOf(c); return [l.subzone, l.zone].filter((v, i, a) => v && v !== "unknown" && a.indexOf(v) === i).join(", "); };
 function renderStrip() {
   const chars = playable();
   document.getElementById("strip").style.setProperty("--nchars", chars.length);
@@ -1132,7 +1142,7 @@ async function loadGuide() {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const d = await r.json();
     GUIDE = d.guide || null;
-    XC = { stockpile: d.stockpile || null, factories: d.factories || null, food: d.food || null, deals: d.w3deals || null, live: d.live_now || null };
+    XC = { cons: d.consumables || null, stockpile: d.stockpile || null, factories: d.factories || null, food: d.food || null, deals: d.w3deals || null, live: d.live_now || null };
     delete LIVE.errors.guide;
   } catch (e) { if (!GUIDE) LIVE.errors.guide = { message: "The levelling guide did not load (" + (e.message || "error") + ")." }; }
   if (S.view === "guide" || S.view === "crafting" || S.view === "today" || S.view === "w3profs" || S.view === "char") refreshPage();
@@ -1733,8 +1743,8 @@ const STAT_LABEL = { health: "Health", mana: "Mana", rage: "Rage", energy: "Ener
    Next Up (live hand-ins, Now, Up next, then folds: more steps, levelling route, other quests, flights, notes), Level & Stats (XP, stats,
    reputation, gear upgrades), Skills (professions, other skills, recipes), Talents, Bags & Money (gold, currencies, bags, bank, mailbox, mail on the way).
    Address: #char/Name[/tab[/sub-fold]]; the old section names (plan, gear, profile, world, notes) still open the tab that now holds them. */
-const CTABS = [["next", "Next Up"], ["stats", "Level & Stats"], ["skills", "Skills"], ["talents", "Talents"], ["bags", "Bags & Money"]];
-const CTAB_OLD = { plan: "next", world: "next", notes: "next", gear: "stats", profile: "stats" };
+const CTABS = [["next", "Next Up"], ["cons", "Consumables"], ["stats", "Level & Stats"], ["skills", "Skills"], ["talents", "Talents"], ["bags", "Bags & Money"]];
+const CTAB_OLD = { consumables: "cons", food: "cons", plan: "next", world: "next", notes: "next", gear: "stats", profile: "stats" };
 const CSUB_TAB = { "sub-steps": "next", "sub-route": "next", "sub-quests": "next", "sub-flights": "next", "sub-notes": "next", "sub-upg": "stats", "sub-guide": "stats",
   "sub-gear": "stats", "sub-kit": "stats", "sub-profs": "skills", "sub-recipes": "skills", "sub-talents": "talents", "sub-money": "bags", "sub-bagsl": "bags",
   "sub-bank": "bags", "sub-mail": "bags", "sub-plan": "bags" };
@@ -1778,6 +1788,46 @@ function repCard(n) {
   return `<section class="card" aria-label="Reputation"><div class="card-head"><h2>Reputation</h2><span class="muted small">${plural(rows.length, "faction")} · standing and progress to the next one</span></div><div class="reps">`
     + rows.map((r) => `<div class="rep"><span class="rn">${esc(r.name)}</span><span class="rs r${esc(r.rank)}">${esc(r.standing)}</span>`
       + (r.need ? `<div class="bar"><span class="cur" style="width:${Math.min(100, r.have / r.need * 100)}%"></span></div><span class="rv num">${fmt(r.have)} / ${fmt(r.need)}</span>` : `<span class="rv muted">top standing</span>`) + `</div>`).join("") + `</div></section>`;
+}
+/* Consumables tab (12 Dec): best buff food from the Food Factory, then the potions, elixirs, weapon oils, stones, poisons and ammo that suit the class and level.
+   data.consumables (bin/board-publish consumables()) holds only items found in the tooltip cache and wow.db; counts are the character's bags, bank and mailbox plus the Guild vault. */
+function consCounts(x, need) {
+  const have = x.bags + x.bank + x.mail;
+  return `<span class="cc${have ? "" : " none"}"><span>Bags <b class="num">${fmt(x.bags)}</b></span><span>Bank <b class="num">${fmt(x.bank)}</b></span><span>Mail <b class="num">${fmt(x.mail)}</b></span><span>Guild <b class="num">${fmt(x.vault)}</b></span>`
+    + (x.ah ? `<span class="muted">AH ${coinText(x.ah)}</span>` : "") + `</span>`;
+}
+function consRow(r) {
+  const b = r.best, nx = r.next;
+  const next = nx ? `<div class="cx small muted">Next: <b>${esc(nx.name)}</b> at level ${esc(nx.level)} · ${esc(nx.effect)}</div>` : "";
+  if (!b) return `<li class="crow"><div class="cn"><span class="tag">${esc(r.label)}</span> <span class="muted">nothing usable yet</span></div>${next}</li>`;
+  return `<li class="crow" data-hl="${esc(b.name.toLowerCase())}"><div class="cn"><span class="tag">${esc(r.label)}</span> <b>${esc(b.name)}</b> <span class="muted small">level ${esc(b.level)}</span></div>`
+    + `<div class="ce muted small">${esc(b.effect)}${b.makers.length ? ` · made by ${esc(b.makers.join(", "))}` : ""}</div>` + consCounts(b) + next + `</li>`;
+}
+function consCard(title, sub, rows) {
+  return `<section class="card" aria-label="${esc(title)}"><div class="card-head"><h2>${esc(title)}</h2><span class="muted small">${esc(sub)}</span></div>${rows.length ? `<ul class="cons">${rows.map(consRow).join("")}</ul>` : `<p class="empty">Nothing to recommend at this level.</p>`}</section>`;
+}
+function foodCard(n) {
+  const ff = XC.food, p = ff && (ff.people || []).find((x) => x.name === n);
+  const head = (s) => `<div class="card-head"><h2>Best buff food</h2><span class="muted small">${s}</span></div>`;
+  if (STORAGE.has(n)) return `<section class="card" aria-label="Best buff food">${head("")}<p class="empty">Storage character: no food plan.</p></section>`;
+  if (!p) return `<section class="card" aria-label="Best buff food">${head("")}<p class="empty">The Food Factory data is not in this copy yet; it appears after the next publish.</p></section>`;
+  const b = p.best, nx = p.next, link = `<a href="#crafting">Food Factory: ingredients and batches →</a>`;
+  const body = b ? `<div class="crow"><div class="cn"><b>${esc(b.recipe)}</b> <span class="gain">+${esc(b.amount)} ${esc(b.stat)}</span> <span class="muted small">level ${esc(b.level)}</span>${b.gary_knows ? "" : ` <span class="tag unknown">${esc(ff.cook)} still has to learn it</span>`}</div>`
+      + `<div class="cc${b.bags + b.mail ? "" : " none"}"><span>Bags <b class="num">${esc(b.bags)}/${esc(ff.target_bags)}</b></span><span>Mailbox <b class="num">${esc(b.mail)}/${esc(ff.target_mail)}</b></span><span>Guild <b class="num">${fmt(b.in_vault)}</b></span>${b.bank ? `<span>Bank <b class="num">${fmt(b.bank)}</b></span>` : ""}${b.ah ? `<span class="muted">AH ${coinText(b.ah)}</span>` : ""}</span>`
+      + `<div class="cx small muted">${b.short ? `${fmt(b.short)} short of ${esc(ff.target_bags + ff.target_mail)} · ${esc(ff.cook)} cooks, then mails or ships to the Guild` : "At target: nothing to cook"}</div></div>`
+    : `<p class="empty">No buff food suits ${esc(n)} at level ${esc(p.level)} yet.</p>`;
+  return `<section class="card" aria-label="Best buff food">${head(`${esc(p.stats.slice(0, 2).join(" or "))} suit ${esc(p.class.toLowerCase())}s · ${link}`)}${body}${nx ? `<div class="cx small muted">Next food: <b>${esc(nx.recipe)}</b> +${esc(nx.amount)} ${esc(nx.stat)} at level ${esc(nx.level)}${nx.gary_knows ? "" : ` · ${esc(ff.cook)} has to learn it`}</div>` : ""}</section>`;
+}
+function consumablesPanel(n) {
+  const cons = XC.cons, row = cons && cons[n];
+  let out = foodCard(n);
+  if (!cons) return out + `<section class="card" aria-label="Potions and elixirs"><p class="empty">The consumables list is not in this copy of the data yet; it appears after the next publish.</p></section>`;
+  if (!row) return out + `<section class="card" aria-label="Consumables"><p class="empty">${STORAGE.has(n) ? "Storage characters carry no consumables plan." : `No consumables plan for ${esc(n)} yet.`}</p></section>`;
+  const sub = "the strongest the level allows, and the next unlock · counts: bags, bank, mailbox, Guild";
+  out += consCard("Potions", sub, row.potions) + consCard("Elixirs and flasks", sub, row.elixirs);
+  if (row.weapon.length) out += consCard(D.chars[n].class === "Rogue" ? "Poisons and stones" : "Weapon oils and stones", sub, row.weapon);  // a hunter's ammo has its own card
+  if (row.ammo.length) out += consCard("Ammo", "for the ranged weapon worn", row.ammo);
+  return out;
 }
 function statsPanel(n) {
   const c = D.chars[n], k = c.kit, gp = guideParts(n), nx = Object.keys((D.upg || {})[n] || {}).length;
@@ -1843,7 +1893,7 @@ function errandsFor(n) {
   return out.slice(0, 4);
 }
 function statusBar(n) {
-  const c = D.chars[n], xp = c.xp, loc = c.loc, at = savedAt(c), built = boardBuilt();
+  const c = D.chars[n], xp = c.xp, loc = c.loc && locOf(c), at = savedAt(c), built = boardBuilt();
   const place = loc ? [loc.subzone, loc.zone].filter((v) => v && v !== "unknown").join(", ") : "";
   return `<section class="card statusbar" aria-label="Status"><div class="sb-top">${ava(n)}<span class="nm">${esc(n)}</span>`
     + `<span class="lv">Level ${esc(c.level ?? "?")} ${esc(c.class || "")}</span></div>`
@@ -1934,7 +1984,7 @@ function autoTick(st, c, L) {
 /* now: "here" only when the character's zone is that stop's zone; "best" is the stop that fits the level but not the zone; "fits" the others that also fit this level
    (11 Dec: Macragge, level 25 in Ashenvale, read "you are here" on Wetlands I). */
 function stopZoneHere(st, c) {
-  const z = ((c.loc && c.loc.zone) || "").toLowerCase(), base = st.zone.replace(/ (I|II|III)$/, "");
+  const z = (locOf(c).zone || "").toLowerCase(), base = st.zone.replace(/ (I|II|III)$/, "");
   return !!z && (ROUTE_ZONE[base] || [base]).some((x) => x.toLowerCase() === z);
 }
 function stopHtml(st, now, L) {
@@ -2068,7 +2118,7 @@ function recipesHtml(n) {
   }).join("");
 }
 function questsHtml(n, list) {
-  const c = D.chars[n], qs = list || c.quests, L = c.level, here = c.loc && c.loc.zone;
+  const c = D.chars[n], qs = list || c.quests, L = c.level, here = locOf(c).zone;
   if (!qs) return `<p class="empty">Quest log unknown in the last save.</p>`;
   const zones = {};
   for (const q of qs) (zones[q.zone || "Other"] ||= []).push(q);
@@ -2095,7 +2145,7 @@ function moneyHtml(n) {
 const itemCols = (list) => list.length ? `<div class="cols2">${list.slice().sort((a, b) => a.name.localeCompare(b.name)).map((b) => `<div data-hl="${esc(b.name.toLowerCase())}">${esc(b.name)} <span class="num muted">×${esc(b.count)}</span></div>`).join("")}</div>` : `<p class="empty">Empty or unknown.</p>`;
 function charHtml(n) {
   const doll = !STORAGE.has(n);  // playable characters get the paper-doll hero; Bank and Guild keep one clean column
-  const panels = { next: liveNowCard(n) + nowCard(n) + upNextCard(n) + moreCard(n), stats: statsPanel(n), skills: skillsPanel(n), talents: talentsPanel(n), bags: bagsPanel(n) };
+  const panels = { next: liveNowCard(n) + nowCard(n) + upNextCard(n) + moreCard(n), cons: consumablesPanel(n), stats: statsPanel(n), skills: skillsPanel(n), talents: talentsPanel(n), bags: bagsPanel(n) };
   const col = `<div class="herocol">${tabBar(n)}${CTABS.map(([k]) => `<div class="cpanel" id="cp-${k}" data-tab="${k}" role="tabpanel" aria-labelledby="ct-${k}"${S.tab === k ? "" : " hidden"}>${panels[k]}</div>`).join("")}</div>`;
   return toolNote("get_character_sitrep:" + n, LIVE.raw[n] ? 1 : 0) + statusBar(n) + (doll ? `<div class="herogrid">${kitCard(n)}${col}</div>` : col);
 }
