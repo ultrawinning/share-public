@@ -664,7 +664,7 @@ details.gd-all > summary { cursor: pointer; font-size: 12.5px; display: flex; fl
 .gd-pg, .gd-pg > div { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 760px) { .gd-cols { grid-template-columns: minmax(0, 1fr); } }
 
-.w3banner { padding: 8px 12px; font-size: 13px; } .w3banner a { color: var(--gold); text-decoration: none; } .w3banner a:hover { text-decoration: underline; }
+.w3banner { padding: 8px 12px; font-size: 13px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; } .w3banner a { color: var(--gold); text-decoration: none; } .w3banner a:hover { text-decoration: underline; }
 .w3tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-top: 8px; }
 .w3tile { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; display: grid; gap: 3px; min-width: 0; align-content: start; }
 .w3tile b { font-size: 15px; font-weight: 600; }
@@ -1500,7 +1500,7 @@ function w3BannerHtml() {
   const sp = XC.stockpile;
   if (!sp) return "";
   const a = spanSummary(sp, "1-150"), z = spanSummary(sp, "1-300"), n = XC.deals ? XC.deals.totals.items : 0;
-  return '<section class="card w3banner" id="w3banner"><a href="#w3profs">Wave 3 stockpile and AH deals moved to <b>W3 Profs</b></a> <span class="muted small">· shortfall ≈ ' + coinText(a.cost) + ' for 1–150, ' + coinText(z.cost) + ' for 1–300' + (XC.deals && XC.deals.scan_at ? ' · ' + (n ? n + ' AH deal' + (n === 1 ? '' : 's') + ' now' : 'no AH deals now') : '') + ' →</span></section>';
+  return '<section class="card w3banner" id="w3banner"><a href="#w3profs">Wave 3 stockpile and AH deals moved to <b>W3 Profs</b></a> <span class="muted small">shortfall ≈ ' + coinText(a.cost) + ' for 1–150, ' + coinText(z.cost) + ' for 1–300' + (XC.deals && XC.deals.scan_at ? ' · ' + (n ? n + ' AH deal' + (n === 1 ? '' : 's') + ' now' : 'no AH deals now') : '') + ' →</span></section>';
 }
 function w3SummaryHtml() {
   const sp = XC.stockpile;
