@@ -241,6 +241,10 @@ button.grade { font-family: var(--display); }
 .tip { position: fixed; z-index: 50; width: min(330px, calc(100vw - 16px)); background: var(--tip-bg); color: var(--tip-fg); border: 1px solid var(--tip-line);
   border-radius: 7px; padding: 9px 11px; font-size: 12.5px; line-height: 1.4; box-shadow: 0 10px 28px rgba(0, 0, 0, .35); display: grid; gap: 3px; }
 .tip[hidden] { display: none; }
+.tip { pointer-events: auto; }  /* 12 Dec: the cursor can move from a gear slot onto the tooltip (upgrade link) without it closing */
+.tip::before { content: ""; position: absolute; inset: -8px; z-index: -1; }  /* bridges the gap between the slot and the tooltip */
+.tip a.upg-link { display: inline-block; margin-top: 2px; color: #f0c14b; font-weight: 600; font-size: 12px; }
+.sbox.pinned { outline: 2px solid var(--accent); outline-offset: 1px; }
 .tip b { font-weight: 600; }
 .tip .row { display: flex; justify-content: space-between; gap: 12px; }
 .tip .src { color: var(--tip-muted); font-size: 11px; margin-top: 4px; }
@@ -547,6 +551,16 @@ ul.qlist > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 
 .rep .rs.r5 { color: var(--q-green); } .rep .rs.r6 { color: #4aa3ff; } .rep .rs.r7 { color: #a78bfa; } .rep .rs.r8 { color: var(--gold); }
 .rep .bar { grid-column: 1; height: 7px; border: 0; align-self: center; } .rep .bar .cur { background: var(--accent); }
 .rep .rv { grid-column: 2; font-size: 11.5px; text-align: right; }
+.cmx { display: grid; gap: 6px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line); min-width: 0; }
+.cmx-h { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; }
+.cmx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cmx-step { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 8px; align-items: baseline; font-size: 13px; padding-left: 8px; border-left: 3px solid var(--line-2); }
+.cmx-step .cmx-n { font-weight: 600; overflow-wrap: anywhere; }
+.cmx-step .cmx-s { font-size: 11.5px; color: var(--muted); text-align: right; }
+.cmx-step .cmx-d { grid-column: 1 / -1; overflow-wrap: anywhere; }
+.cmx-step.done { border-left-color: var(--q-green); } .cmx-step.done .cmx-s { color: var(--q-green); }
+.cmx-step.next, .cmx-step.active, .cmx-step.ready { border-left-color: var(--accent); } .cmx-step.next .cmx-s, .cmx-step.active .cmx-s, .cmx-step.ready .cmx-s { color: var(--accent); }
+.cmx-f { display: flex; flex-wrap: wrap; gap: 2px 14px; }
 .goldrow { font-size: 18px; }
 .cons { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .crow { display: grid; gap: 3px; padding: 9px 0; border-top: 1px solid var(--line); min-width: 0; }
@@ -939,28 +953,45 @@ const saveTicks = () => { try { localStorage.setItem("wowboard.sendTicks", JSON.
 
 /* ---------- floating tooltip: hover with a mouse, focus with the keyboard, tap on a phone ---------- */
 const TIP = new Map(), tipEl = document.getElementById("tip");
-let tipFor = null, lastPointer = { type: "", at: 0 };
+let tipFor = null, tipPinned = null, tipTimer = 0, lastPointer = { type: "", at: 0 };
+const cancelHide = () => { clearTimeout(tipTimer); tipTimer = 0; };
 function showTip(el) {
   const html = TIP.get(el.dataset.tip);
   if (!html) return;
+  cancelHide();
   tipEl.innerHTML = html; tipEl.hidden = false; tipFor = el;
   const r = el.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
   let x = Math.min(r.left, innerWidth - 8 - w), y = r.bottom + 6;
   if (y + h > innerHeight - 8) y = Math.max(8, r.top - 6 - h);
   tipEl.style.left = Math.max(8, x) + "px"; tipEl.style.top = y + "px";
 }
-const hideTip = () => { tipEl.hidden = true; tipFor = null; };
+const unpin = () => { if (tipPinned) tipPinned.classList.remove("pinned"); tipPinned = null; };
+const hideTip = () => { cancelHide(); unpin(); tipEl.hidden = true; tipFor = null; };
+/* A mouse leaving a slot closes the tooltip after a short delay (200 ms), so the cursor can cross onto the tooltip (upgrade link) first; entering the tooltip
+   cancels it, leaving the tooltip closes it. A click on a paper-doll slot pins its tooltip (also how a phone reads it): it stays until a click outside,
+   another slot, or Escape (12 Dec, the player: the upgrade tooltip vanished before it could be clicked). */
+const hideTipSoon = () => { if (tipPinned) return; cancelHide(); tipTimer = setTimeout(hideTip, 200); };
 document.addEventListener("pointerdown", (e) => { lastPointer = { type: e.pointerType, at: Date.now() }; }, true);
-document.addEventListener("pointerover", (e) => { const el = e.target.closest("[data-tip]"); if (el && e.pointerType === "mouse") showTip(el); });
-document.addEventListener("pointerout", (e) => { const el = e.target.closest("[data-tip]"); if (el && e.pointerType === "mouse" && !el.contains(e.relatedTarget)) hideTip(); });
-document.addEventListener("focusin", (e) => { const el = e.target.closest("[data-tip]"); if (el && Date.now() - lastPointer.at > 400) showTip(el); });
+document.addEventListener("pointerover", (e) => { const el = e.target.closest("[data-tip]"); if (el && e.pointerType === "mouse" && !tipPinned) showTip(el); });
+document.addEventListener("pointerout", (e) => {
+  const el = e.target.closest("[data-tip]");
+  if (el && e.pointerType === "mouse" && !el.contains(e.relatedTarget) && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest("#tip"))) hideTipSoon();
+});
+tipEl.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") cancelHide(); });
+tipEl.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") hideTipSoon(); });
+tipEl.addEventListener("click", (e) => { if (e.target.closest("a")) hideTip(); });
+document.addEventListener("focusin", (e) => { const el = e.target.closest("[data-tip]"); if (el && !tipPinned && Date.now() - lastPointer.at > 400) showTip(el); });
 document.addEventListener("focusout", (e) => { if (e.target.closest("[data-tip]") && Date.now() - lastPointer.at > 400) hideTip(); });
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-tip]");
-  if (el && lastPointer.type !== "mouse") { if (tipFor === el && !tipEl.hidden) hideTip(); else showTip(el); }
+  if (el && el.classList.contains("sbox")) {  // a gear slot: click pins, click again unpins
+    if (tipPinned === el) { unpin(); if (lastPointer.type !== "mouse") hideTip(); }
+    else { unpin(); showTip(el); tipPinned = el; el.classList.add("pinned"); }
+  } else if (el && lastPointer.type !== "mouse") { if (tipFor === el && !tipEl.hidden) hideTip(); else showTip(el); }
   else if (!el && !e.target.closest("#tip")) hideTip();
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });
+addEventListener("hashchange", hideTip);
 document.addEventListener("error", (e) => { const im = e.target; if (im && im.classList && im.classList.contains("si")) { im.parentNode.classList.add("noimg"); im.remove(); } }, true);
 addEventListener("scroll", hideTip, { passive: true });
 
@@ -1702,7 +1733,7 @@ function upgTipHtml(n, s) {
   if (!list.length) return "";
   return `<div class="upg"><div class="upg-h">▲ Upgrade available${list.length > 1 ? ` (${list.length})` : ""}</div>`
     + list.slice(0, 3).map((u) => `<div class="upg-row"><div class="row"><b>${esc(u.item)}</b><span>${esc(u.meta)}</span></div><div class="src">${esc(u.where)}</div></div>`).join("")
-    + (list.length > 3 ? `<div class="upg-more">+${list.length - 3} more on the Gear drawer</div>` : "") + `</div>`;
+    + `<a class="upg-link" href="#char/${encodeURIComponent(n)}/stats/sub-upg">${list.length > 3 ? "See all " + list.length + " upgrades and enchants" : "Open upgrades and enchants"}</a></div>`;
 }
 function slotTip(n, s, g) {
   const k = D.chars[n].kit, up = upgTipHtml(n, s);
@@ -1779,15 +1810,26 @@ function statsCard(n) {
   return `<section class="card" aria-label="Stats"><div class="card-head"><h2>Stats</h2></div>`
     + (stats.length ? `<div class="astats">${stats.map((s) => `<div><small>${esc(STAT_LABEL[s.slug])}</small><b>${esc(s.slug === "critical-strike" ? s.value.toFixed(1) + "%" : Math.round(s.value).toLocaleString("en-GB"))}</b></div>`).join("")}</div>` : `<p class="empty">No stats recorded for ${esc(n)} yet.</p>`) + `</section>`;
 }
+function commerceChain(n) {
+  const v = XC.live && XC.live[n], cm = v && v.commerce;
+  if (!cm) return "";
+  const LABEL = { done: "Done", ready: "Ready to hand in", active: "In your log", next: "Next", later: "After the one above", locked: "Level 10 needed" };
+  const steps = cm.steps.map((s) => `<li class="cmx-step ${esc(s.status)}"><span class="cmx-n">${esc(s.name)}</span><span class="cmx-s">${esc(s.status === "locked" && s.min_level ? "Level " + s.min_level + " needed" : LABEL[s.status] || s.status)}</span>`
+    + `<span class="cmx-d muted small">${esc(s.objective || "")} · ${fmt(s.reputation)} reputation · ${fmt(s.favor)} Favor${s.reward ? " · " + esc(s.reward) : ""}${s.progress && s.status !== "done" ? " · " + esc(s.progress) : ""}</span></li>`).join("");
+  const w = cm.where;
+  return `<div class="cmx" aria-label="Commerce chain"><div class="cmx-h"><b>Commerce chain</b><span class="muted small">${cm.done} of ${cm.total} done · one-time quests at Marcy Baker${w ? ", " + esc(w.place) + " (" + w.x + ", " + w.y + ")" : ""}</span></div><ol class="cmx-list">${steps}</ol>`
+    + `<div class="cmx-f small"><span>Favor <b class="num">${fmt(cm.favor)}</b> now, <b class="num">${fmt(cm.favor_after)}</b> after the chain</span><span>Reputation <b class="num">${fmt(cm.rep)}</b> to <b class="num">${fmt(cm.rep_after)}</b> (${esc(cm.standing_after)})</span><span class="muted">Holding ${plural(cm.crates, "empty crate")}, ${plural(cm.writs, "writ")}</span></div></div>`;
+}
 function repCard(n) {
   const c = D.chars[n], v = XC.live && XC.live[n];
   const rows = v && v.factions ? v.factions.slice() : [];
   const dm = c.darkmoon && c.darkmoon.reputation_next_at ? c.darkmoon : null;
   if (!rows.some((r) => r.name === "Darkmoon Faire") && dm && Number.isFinite(dm.reputation)) rows.push({ name: "Darkmoon Faire", standing: "Neutral", rank: 4, have: dm.reputation, need: dm.reputation_next_at });
-  if (!rows.length) return `<section class="card" aria-label="Reputation"><div class="card-head"><h2>Reputation</h2></div><p class="empty">No reputation in the last save.</p></section>`;
+  const chain = commerceChain(n);
+  if (!rows.length) return `<section class="card" aria-label="Reputation"><div class="card-head"><h2>Reputation</h2></div><p class="empty">No reputation in the last save.</p>${chain}</section>`;
   return `<section class="card" aria-label="Reputation"><div class="card-head"><h2>Reputation</h2><span class="muted small">${plural(rows.length, "faction")} · standing and progress to the next one</span></div><div class="reps">`
     + rows.map((r) => `<div class="rep"><span class="rn">${esc(r.name)}</span><span class="rs r${esc(r.rank)}">${esc(r.standing)}</span>`
-      + (r.need ? `<div class="bar"><span class="cur" style="width:${Math.min(100, r.have / r.need * 100)}%"></span></div><span class="rv num">${fmt(r.have)} / ${fmt(r.need)}</span>` : `<span class="rv muted">top standing</span>`) + `</div>`).join("") + `</div></section>`;
+      + (r.need ? `<div class="bar"><span class="cur" style="width:${Math.min(100, r.have / r.need * 100)}%"></span></div><span class="rv num">${fmt(r.have)} / ${fmt(r.need)}</span>` : `<span class="rv muted">top standing</span>`) + `</div>`).join("") + `</div>${chain}</section>`;
 }
 /* Consumables tab (12 Dec): best buff food from the Food Factory, then the potions, elixirs, weapon oils, stones, poisons and ammo that suit the class and level.
    data.consumables (bin/board-publish consumables()) holds only items found in the tooltip cache and wow.db; counts are the character's bags, bank and mailbox plus the Guild vault. */
