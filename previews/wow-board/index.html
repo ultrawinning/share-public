@@ -339,10 +339,22 @@ details.card > summary > :first-child { flex: 1; }
 .frow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .frow .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
-.kn { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; border: 1px solid color-mix(in srgb, var(--rc, var(--q-grey)) 55%, var(--line));
-  border-radius: 999px; padding: 0 7px 0 5px; white-space: nowrap; color: var(--fg); }
-.kn i { width: 8px; height: 8px; border-radius: 50%; background: var(--rc, var(--q-grey)); }
-.kn.rc-grey { color: var(--muted); }
+/* Who knows a recipe (the player 13 Dec): a pill tinted by that character's skill-up colour, name only; the colour name lives in title and aria-label. */
+.kn { --rc: var(--q-grey); display: inline-flex; align-items: center; gap: 5px; font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; padding: 0 8px 0 6px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--rc) 72%, var(--line)); background: color-mix(in srgb, var(--rc) 17%, var(--panel)); color: color-mix(in srgb, var(--rc) 50%, var(--fg)); }
+.kn i { width: 8px; height: 8px; border-radius: 50%; background: var(--rc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--rc) 28%, transparent); flex: none; }
+.kn.rc-grey { background: color-mix(in srgb, var(--q-grey) 8%, var(--panel)); border-color: color-mix(in srgb, var(--q-grey) 45%, var(--line)); color: var(--muted); }
+.kn.rc-none { --rc: var(--accent); border-style: dashed; background: transparent; color: var(--fg); }
+.kn.sel { box-shadow: 0 0 0 1.5px var(--accent); }
+.kn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ri small .kn { margin: 2px 4px 0 0; }
+.frow .flabel { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-right: 2px; flex: none; }
+.fchip.who[aria-pressed="false"]:hover { border-color: var(--line-2); }
+.ccount { font-size: 12.5px; color: var(--muted); }
+.ccount b { color: var(--fg); font-weight: 600; }
+.ccount button, .ccount a { margin-left: 10px; }
+.fchip.zero { opacity: .5; }
+section.prof { scroll-margin-top: 64px; }
 .prof { gap: 8px; }
 .prof > .card-head h2 { font-size: 13px; color: var(--fg); }
 .cat { display: grid; gap: 0; }
@@ -368,7 +380,7 @@ details.greys > summary::before { content: "▸ "; }
 details.greys[open] > summary::before { content: "▾ "; }
 .cempty { padding: 16px; text-align: center; }
 @media (max-width: 900px) {
-  .frow.profs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+  .frow.profs, .frow.whos { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
   details.rec > summary { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name price" "who who" "meta meta" "fit fit"; }
   .r-name { grid-area: name; } .r-price { grid-area: price; } .r-who { grid-area: who; } .r-meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; }
   .r-meta small { display: inline; } .r-bind { grid-area: meta; justify-self: end; } .r-fit { grid-area: fit; }
@@ -812,7 +824,7 @@ const SHORT = { "Finger 1": "Ring 1", "Finger 2": "Ring 2", "Main Hand": "Main h
 const NEVER = new Set(["Shirt", "Tabard"]);  // never counted in the kit grade
 const CAT_ORDER = ["Head", "Neck", "Shoulder", "Back", "Chest", "Wrist", "Hands", "Waist", "Legs", "Feet", "Finger", "Trinket", "Main Hand", "Off Hand", "Ranged", "Shirt"]
   .map((s) => "Gear: " + s).concat(["Enchants", "Bandages", "Potions and elixirs", "Food", "Armor kits", "Ammo and quivers", "Bags", "Materials and parts", "Other"]);
-const S = { view: "today", sel: null, sec: null, tab: "next", craft: { q: "", profs: new Set(), boe: false, wear: false }, sendTag: "all",
+const S = { view: "today", sel: null, sec: null, tab: "next", craft: { q: "", who: "", profs: new Set(), boe: false, wear: false }, sendTag: "all",
   ticks: (() => { try { return JSON.parse(localStorage.getItem("wowboard.sendTicks") || "{}"); } catch { return {}; } })() };
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -877,7 +889,16 @@ function matchers(words, hays) {
     return hays.some((h) => whole.test(h)) ? whole : new RegExp(`(?:^|[^\\p{L}\\p{N}])${reEsc(w)}`, "u");
   });
 }
-const kn = (n, col) => { const r = RC[col] || ["grey", col || "?", ""]; return `<span class="kn rc-${r[0]}" tabindex="0" title="${esc(`${n}: ${r[1]}, ${r[2]}`)}"><i></i>${esc(n)} <small>${esc(r[1])}</small></span>`; };
+/* Skill-up badge for one character and one recipe: tinted by orange / yellow / green / grey, neutral dashed when no colour was recorded. The text is the name only; title and aria-label
+   carry the colour (and the character's skill in that profession). o.prof: profession, for the skill number. o.legend: label badge. o.plain: not a tab stop (inside a link). o.sel: the character filter. */
+const knTitle = (n, col, prof, legend) => {
+  const r = RC[col];
+  if (legend) return `${n}: ${r ? r[2] : "no skill-up colour recorded"}`;
+  const pr = prof && D.chars[n] && (D.chars[n].profs || []).find((x) => x.name === prof), skill = prof ? ` (${prof}${pr && pr.rank != null ? " " + pr.rank : ""})` : "";
+  return r ? `${n} · ${r[0]}${skill} · ${r[2]}` : `${n} · no skill-up colour recorded${skill}`;
+};
+const kn = (n, col, o = {}) => { const r = RC[col], t = esc(knTitle(n, col, o.prof, o.legend));
+  return `<span class="kn rc-${r ? r[0] : "none"}${o.sel ? " sel" : ""}" role="img"${o.plain ? "" : ' tabindex="0"'} title="${t}" aria-label="${t}"><i aria-hidden="true"></i>${esc(n)}</span>`; };
 const fitChip = (f, req) => `<span class="fit${f[1] ? "" : " soon"}" style="--cc:${cc(f[0])}" title="${esc(`${f[0]}: +${gainTxt(f[2])} ${f[3] === "ilvl" ? "item levels over the weakest worn item in that slot" : "by bin/plan's class score"}${f[1] ? "" : `; wearable at level ${req}`}`)}">${esc(f[0])} <b class="gain">+${esc(gainTxt(f[2]))}${f[3] === "ilvl" ? " ilvl" : ""}</b>${f[1] ? "" : ` at ${esc(req)}`}</span>`;
 const RELIC = new Set(["Druid", "Paladin", "Shaman"]);  // their slot 18 holds a relic (idol, libram, totem), not a ranged weapon
 const slotName = (n, s) => (s === "Ranged" && RELIC.has(D.chars[n].class) ? "Relic" : s);
@@ -1048,7 +1069,7 @@ function stripEdges() {
   w.classList.toggle("fl", s.scrollLeft > 4);
   w.classList.toggle("fr", s.scrollLeft + s.clientWidth < s.scrollWidth - 4);
 }
-/* Routes: #today[/part][?hl=row], #send[/held|clear|vendor], #guide, #w3profs[/deals|stockpile], #crafting[?q=..&prof=..], #char/Name[/section[/sub-section]][?hl=row]. hl opens every
+/* Routes: #today[/part][?hl=row], #send[/held|clear|vendor], #guide, #w3profs[/deals|stockpile], #crafting[?q=..&prof=..&who=..], #char/Name[/section[/sub-section]][?hl=row]. hl opens every
    fold around the row named by its data-hl, then scrolls to it and marks it (critic 9 Dec: search hits landed on closed folds). */
 function route() {
   const raw = location.hash.slice(1), qi = raw.indexOf("?");
@@ -1056,7 +1077,7 @@ function route() {
   S.sec = null; S.sub = null; S.hl = p.get("hl");
   if (parts[0] === "crafting") {
     S.view = "crafting";
-    if (qi >= 0) { S.craft.q = p.get("q") || ""; if (p.has("q")) document.getElementById("q").value = S.craft.q; S.craft.profs = new Set(p.get("prof") ? [p.get("prof")] : []); }
+    if (qi >= 0) { S.craft.q = p.get("q") || ""; if (p.has("q")) document.getElementById("q").value = S.craft.q; S.craft.profs = new Set(p.get("prof") ? [p.get("prof")] : []); S.craft.who = p.get("who") || ""; }
   } else if (parts[0] === "char" && D.chars[parts[1]]) {
     S.view = "char"; S.sel = parts[1]; S.sec = parts[2] || null; S.sub = parts[3] || null; S.tab = ctabOf(S.sec, S.sub);  // a new character always opens on Next Up
   } else if (parts[0] === "w3profs") { S.view = "w3profs"; S.sec = parts[1] || null;
@@ -1469,7 +1490,9 @@ function bindToday(main) {
 }
 
 /* ---------- Crafting ---------- */
-const greyRow = (r) => r.who.every(([, c]) => c === "trivial");
+/* With a character picked, a recipe is grey only if it is grey for them. */
+const greyRow = (r, who) => r.who.filter(([n]) => !who || n === who).every(([, c]) => c === "trivial");
+const knowsRecipe = (r, who) => !who || r.who.some(([n]) => n === who);
 const hay = (r) => (r._h ||= [r.name, r.product, r.prof, r.cat, r.slot, r.type, ...r.stats, ...r.who.map((w) => w[0]), ...r.fits.map((f) => f[0]),
   ...r.reagents.flatMap((g) => [g.name, ...(g.who || []).map((w) => w[0])]), bindLabel(r.bind, !!r.slot)[0]].filter(Boolean).join(" ").toLowerCase());
 const boeGear = (r) => !!r.slot && (r.bind === "boe" || r.bind === "trade");  // "Binds on equip only": gear another character can wear
@@ -1484,7 +1507,7 @@ function recRow(r) {
   const sk = r.skill;
   return `<details class="rec"><summary>
     <span class="r-name"><b tabindex="0" data-tip="${esc(tipKey)}">${esc(r.name)}</b>${r.product ? `<small>makes ${esc(r.product)}</small>` : ""}${stats ? `<small>${esc(stats)}</small>` : ""}${r.reagents.length ? `<small class="reagent-summary">${esc(r.reagents.map((g) => `${g.n}× ${g.name}`).join(" · "))}</small>` : ""}</span>
-    <span class="r-who">${r.who.map(([n, c]) => kn(n, c)).join("")}</span>
+    <span class="r-who">${r.who.map(([n, c]) => kn(n, c, { prof: r.prof, sel: S.view === "crafting" && n === S.craft.who })).join("")}</span>
     <span class="r-meta">${r.slot ? `<span>${esc(r.slot)}${r.type ? " · " + esc(r.type) : ""}</span>` : ""}${r.req ? `<small>needs level ${esc(r.req)}</small>` : ""}</span>
     <span class="r-bind">${bindTag(r.bind, !!r.slot)}</span>
     <span class="r-price">${p}</span>
@@ -1629,32 +1652,42 @@ function w3profsHtml() {
 function craftingHtml() {
   const f = S.craft, words = (document.getElementById("q").value || f.q).trim().toLowerCase().split(/\s+/).filter(Boolean), res = matchers(words, D.recipes.map(hay));
   const profs = [...new Set(D.recipes.map((r) => r.prof))].sort();
-  const pass = (r, ignoreProf) => (ignoreProf || !f.profs.size || f.profs.has(r.prof)) && (!f.boe || boeGear(r))
+  // Characters come from the recipes themselves: roster order first (newest save, storage last), then anyone only the recipe data knows.
+  const known = new Set(D.recipes.flatMap((r) => r.who.map((w) => w[0])));
+  const crafters = [...D.order.filter((c) => known.has(c)), ...[...known].filter((c) => !D.order.includes(c)).sort()];
+  const who = crafters.includes(f.who) ? f.who : "";
+  const pass = (r, skip) => (skip === "prof" || !f.profs.size || f.profs.has(r.prof)) && (skip === "who" || knowsRecipe(r, who)) && (!f.boe || boeGear(r))
     && (!f.wear || r.fits.some((x) => x[1])) && res.every((re) => re.test(hay(r)));
-  const filtered = words.length || f.boe || f.wear;  // critic 9 Dec: a filter must not hide its grey matches in a closed fold
+  const filtered = words.length || f.boe || f.wear || who;  // critic 9 Dec: a filter must not hide its grey matches in a closed fold
   const rows = D.recipes.filter((r) => pass(r));
   const ranks = {};
-  for (const n of D.order) for (const p of D.chars[n].profs) (ranks[p.name] ||= []).push(`${n} ${p.rank}/${p.max}`);
+  for (const n of D.order) if (!who || n === who) for (const p of D.chars[n].profs) (ranks[p.name] ||= []).push(`${n} ${p.rank}/${p.max}`);
   const sections = profs.filter((p) => rows.some((r) => r.prof === p)).map((p) => {
-    const mine = rows.filter((r) => r.prof === p), live = mine.filter((r) => !greyRow(r)), greys = mine.filter(greyRow);
-    const all = D.recipes.filter((r) => r.prof === p).length;
-    return `<section class="card prof" id="prof-${esc(p.replace(/\s/g, "-"))}"><div class="card-head"><h2>${esc(p)}</h2><span class="muted small">${esc((ranks[p] || []).join(" · "))}${ranks[p] ? " · " : ""}${mine.length === all ? all : `${mine.length} of ${all}`} recipes${greys.length ? `, ${greys.length} grey folded` : ""}</span></div>`
+    const mine = rows.filter((r) => r.prof === p), live = mine.filter((r) => !greyRow(r, who)), greys = mine.filter((r) => greyRow(r, who));
+    const all = D.recipes.filter((r) => r.prof === p && knowsRecipe(r, who)).length;
+    return `<section class="card prof" id="prof-${esc(p.replace(/\s/g, "-"))}"><div class="card-head"><h2>${esc(p)}</h2><span class="muted small">${esc((ranks[p] || []).join(" · "))}${ranks[p] ? " · " : ""}${mine.length === all ? all : `${mine.length} of ${all}`} recipes${who ? `, ${esc(who)} knows` : ""}${greys.length ? `, ${greys.length} grey ${filtered ? "shown" : "folded"}` : ""}</span></div>`
       + (live.length ? catGroups(live) : `<p class="empty">No orange, yellow or green recipes${filtered ? ` match${greys.length ? "; the grey ones that do are below" : ""}` : ""}.</p>`)
       + (greys.length ? `<details class="greys"${filtered ? " open" : ""}><summary>Grey recipes (${greys.length}): no skill-ups, still craftable</summary>${catGroups(greys)}</details>` : "")
       + `</section>`;
   }).join("");
-  const n = (p) => D.recipes.filter((r) => r.prof === p && pass(r, true)).length;
-  const m = D.meta;
+  const n = (p) => D.recipes.filter((r) => r.prof === p && pass(r, "prof")).length;
+  const nw = (c) => D.recipes.filter((r) => knowsRecipe(r, c) && pass(r, "who")).length;
+  const m = D.meta, anyFilter = who || words.length || f.profs.size || f.boe || f.wear;
+  const count = `Showing <b>${rows.length}</b> of ${D.recipes.length} recipes${who ? ` · ${esc(who)} knows ${D.recipes.filter((r) => knowsRecipe(r, who)).length} in total` : ""}${anyFilter ? `<button type="button" class="fchip" id="f-clear">Clear filters</button>` : ""}${rows.length ? `<a href="#crafting" id="f-jump">Jump to the recipes ↓</a>` : ""}`;
+  const hasNone = D.recipes.some((r) => r.who.some(([, c]) => !RC[c]));
   return `<section class="card ctools"><div class="card-head"><h2>Crafting: every recipe the roster knows</h2><span class="muted small">${D.recipes.length} recipes · AH prices ${m.ah_scan ? "from the " : "not recorded"}${m.ah_scan ? esc(new Date(m.ah_scan).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) + " scan" : ""} · tap a row for materials</span></div>
-    <div class="frow profs" role="group" aria-label="Professions"><button type="button" class="fchip" data-prof="" aria-pressed="${!f.profs.size}">All professions</button>
+    <div class="frow whos" role="group" aria-label="Character"><span class="flabel">Who knows it</span><button type="button" class="fchip who" data-who="" aria-pressed="${!who}">All characters</button>
+      ${crafters.map((c) => `<button type="button" class="fchip who${nw(c) ? "" : " zero"}" data-who="${esc(c)}" aria-pressed="${c === who}" title="Recipes ${esc(c)} knows">${esc(c)}<span class="n">${nw(c)}</span></button>`).join("")}</div>
+    <div class="frow profs" role="group" aria-label="Professions"><span class="flabel">Profession</span><button type="button" class="fchip" data-prof="" aria-pressed="${!f.profs.size}">All professions</button>
       ${profs.map((p) => `<button type="button" class="fchip" data-prof="${esc(p)}" aria-pressed="${f.profs.has(p)}">${esc(p)}<span class="n">${n(p)}</span></button>`).join("")}</div>
     <div class="frow" role="group" aria-label="Filters">
       <button type="button" class="fchip" id="f-boe" aria-pressed="${f.boe}" title="Gear that binds on equip, or is listed on the AH (so it cannot bind on pickup): gear one character can make for another">Binds on equip only</button>
       <button type="button" class="fchip" id="f-wear" aria-pressed="${f.wear}" title="An item on the canonical roster buy list that a recipient can wear now">On the buy list · wearable now</button></div>
-    <div class="legend"><span>Who knows it, by skill colour (hover or focus for the label):</span>${Object.entries(RC).map(([c, [, label, why]]) => `<span title="${esc(why)}">${kn(label, c)}</span>`).join("")}
+    <div class="ccount" id="ccount" role="status" aria-live="polite">${count}</div>
+    <div class="legend"><span>Each name is tinted by that character's skill-up colour (hover or focus for the label):</span>${Object.entries(RC).map(([c, [, label]]) => `<span>${kn(label, c, { legend: true })}</span>`).join("")}${hasNone ? `<span>${kn("No colour recorded", "?", { legend: true })}</span>` : ""}
       <span><span class="fit" style="--cc:#999">Name <b class="gain">+6</b></span> an upgrade for them by +${m.min_gain} or more (dashed: within ${m.ahead} levels)</span></div>
     <details class="fold"><summary>About this data</summary><p class="rules">Recipes from each character's last save, joined with data/wow.db (recipe, materials) and the Wowhead tooltip cache. ${m.dupes} duplicate or misfiled recipe records removed. Bind: ${m.bind_known} from tooltips, ${m.bind_trade} tradeable because they are listed on the AH, ${m.bind_unknown} unknown (treated as the crafter's own). Upgrade chips come only from the saved roster buy plan; unscored classes do not receive inferred scores.</p></details></section>
-    ${w3BannerHtml()}${foodHtml()}${factoriesHtml()}${toolNote("get_recipes", D.recipes.length)}${sections || `<section class="card cempty"><p class="empty">No recipe matches${f.q ? ` “${esc(f.q)}”` : ""} with these filters.</p></section>`}`;
+    ${w3BannerHtml()}${foodHtml()}${factoriesHtml()}${toolNote("get_recipes", D.recipes.length)}${sections || `<section class="card cempty"><p class="empty" id="craft-empty">No recipe matches${f.q ? ` “${esc(f.q)}”` : ""}${who ? ` for ${esc(who)}` : ""} with these filters. <button type="button" class="fchip" id="f-clear2">Clear filters</button></p></section>`}`;
 }
 function bindCrafting(main) {
   bindXc(main);
@@ -1663,14 +1696,26 @@ function bindCrafting(main) {
     if (!p) S.craft.profs.clear(); else if (S.craft.profs.has(p)) S.craft.profs.delete(p); else S.craft.profs.add(p);
     rerenderCrafting();
   });
+  main.querySelectorAll("[data-who]").forEach((b) => b.onclick = () => { S.craft.who = b.dataset.who; rerenderCrafting(); jumpToRecipes(); });
+  const jump = main.querySelector("#f-jump");
+  if (jump) jump.onclick = (e) => { e.preventDefault(); jumpToRecipes(true); };
+  main.querySelectorAll("#f-clear, #f-clear2").forEach((b) => b.onclick = () => {
+    S.craft.q = ""; S.craft.who = ""; S.craft.profs.clear(); S.craft.boe = false; S.craft.wear = false; document.getElementById("q").value = ""; searchResults(""); rerenderCrafting();
+  });
   main.querySelector("#f-boe").onclick = () => { S.craft.boe = !S.craft.boe; rerenderCrafting(); };
   main.querySelector("#f-wear").onclick = () => { S.craft.wear = !S.craft.wear; rerenderCrafting(); };
+}
+/* The recipes sit below the filter card and the food and craft-vs-buy cards: after picking a character, bring the first section up so the pick visibly did something. */
+function jumpToRecipes(force) {
+  const sec = document.querySelector("#main section.prof");
+  if (sec && (force || sec.getBoundingClientRect().top > innerHeight * 0.7)) sec.scrollIntoView({ block: "start", behavior: "smooth" });
 }
 /* The search and a single profession live in the address, so a reload or a shared link keeps them (critic 9 Dec). */
 function syncCraftHash() {
   const p = new URLSearchParams();
   if (S.craft.q.trim()) p.set("q", S.craft.q.trim());
   if (S.craft.profs.size === 1) p.set("prof", [...S.craft.profs][0]);
+  if (S.craft.who) p.set("who", S.craft.who);
   const h = "#crafting" + (p.toString() ? "?" + p.toString().replace(/\+/g, "%20") : "");
   if (h !== location.hash) history.replaceState(null, "", h);
 }
@@ -2204,6 +2249,7 @@ function buildIndex() {
   for (const x of D.buys) I.push({ g: "Worth buying", t: x.name, s: `${x.buy ? `buy ${x.buy}` : x.send ? `send ${x.send}` : "covered"} · ${x.recipients.map((r) => r.gains.length ? `${r.char} +${gainTxt(r.gains[0])}` : `${r.char} has one`).join(", ")}`, k: x.where === "AH" ? `AH ${coinText(x.price)}` : "vendor",
     h: `${x.name} ${x.slot} ${x.recipients.map((r) => r.char).join(" ")} ${x.stats.join(" ")}`.toLowerCase(), go: "#today/buy" + hl(x.name) });
   for (const r of D.recipes) I.push({ g: "Recipes", t: r.name, s: `${r.prof} · ${r.who.map(([n, c]) => `${n} ${(RC[c] || [c])[0]}`).join(", ")}${r.fits.length ? ` · upgrade for ${r.fits.map((f) => f[0]).join(", ")}` : ""}`,
+    sh: `${esc(r.prof)} · ${r.who.map(([n, c]) => kn(n, c, { prof: r.prof, plain: true })).join("")}${r.fits.length ? ` · upgrade for ${esc(r.fits.map((f) => f[0]).join(", "))}` : ""}`,
     k: r.ah ? `AH ${coinText(r.ah)}` : "", h: hay(r), go: `#crafting?q=${encodeURIComponent(r.name)}` });
   // Items straight from every character's newest save (worn, bags, bank), plus the mailboxes, which only holdings has
   // (critic 9 Dec: holdings lagged Suzy's newest save and missed the Bank character's own bank)
@@ -2240,7 +2286,7 @@ function searchResults(q) {
     const list = hits.filter((e) => e.g === g).sort((a, b) => rank(a) - rank(b) || a.t.localeCompare(b.t));
     if (!list.length) return "";
     const cap = g === "Characters" ? 10 : 6;
-    return `<div class="rg"><h2><span>${g}</span><span>${list.length}</span></h2>${list.slice(0, cap).map((e) => `<a class="ri" href="${esc(e.go)}" data-t="${esc(e.t.toLowerCase())}"><b>${esc(e.t)}</b><span class="k">${esc(e.k)}</span><small>${esc(e.s)}</small></a>`).join("")}`
+    return `<div class="rg"><h2><span>${g}</span><span>${list.length}</span></h2>${list.slice(0, cap).map((e) => `<a class="ri" href="${esc(e.go)}" data-t="${esc(e.t.toLowerCase())}"><b>${esc(e.t)}</b><span class="k">${esc(e.k)}</span><small>${e.sh || esc(e.s)}</small></a>`).join("")}`
       + (list.length > cap ? (g === "Recipes" ? `<a class="rmore" href="#crafting?q=${encodeURIComponent(q.trim())}">All ${list.length} in Crafting →</a>` : `<span class="rmore muted">${list.length - cap} more: type more to narrow it</span>`) : "") + `</div>`;
   }).join("");
   box.innerHTML = html || `<p class="empty" style="padding:10px">Nothing on the roster matches “${esc(q)}”.</p>`;
