@@ -340,9 +340,9 @@ details.card > summary > :first-child { flex: 1; }
 .frow .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--muted); }
 /* Who knows a recipe (the player 13 Dec): a pill tinted by that character's skill-up colour, name only; the colour name lives in title and aria-label. */
-.kn { --rc: var(--q-grey); display: inline-flex; align-items: center; gap: 5px; font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; padding: 0 8px 0 6px; border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--rc) 72%, var(--line)); background: color-mix(in srgb, var(--rc) 17%, var(--panel)); color: color-mix(in srgb, var(--rc) 50%, var(--fg)); }
-.kn i { width: 8px; height: 8px; border-radius: 50%; background: var(--rc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--rc) 28%, transparent); flex: none; }
+.kn { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; line-height: 18px; font-weight: 500; white-space: nowrap; padding: 0 8px 0 6px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--rc, var(--q-grey)) 72%, var(--line)); background: color-mix(in srgb, var(--rc, var(--q-grey)) 17%, var(--panel)); color: color-mix(in srgb, var(--rc, var(--q-grey)) 60%, var(--fg)); }
+.kn i { width: 8px; height: 8px; border-radius: 50%; background: var(--rc, var(--q-grey)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--rc, var(--q-grey)) 28%, transparent); flex: none; }
 .kn.rc-grey { background: color-mix(in srgb, var(--q-grey) 8%, var(--panel)); border-color: color-mix(in srgb, var(--q-grey) 45%, var(--line)); color: var(--muted); }
 .kn.rc-none { --rc: var(--accent); border-style: dashed; background: transparent; color: var(--fg); }
 .kn.sel { box-shadow: 0 0 0 1.5px var(--accent); }
@@ -380,6 +380,7 @@ details.greys > summary::before { content: "▸ "; }
 details.greys[open] > summary::before { content: "▾ "; }
 .cempty { padding: 16px; text-align: center; }
 @media (max-width: 900px) {
+  .frow.profs .fchip, .frow.whos .fchip { flex: none; }
   .frow.profs, .frow.whos { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
   details.rec > summary { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name price" "who who" "meta meta" "fit fit"; }
   .r-name { grid-area: name; } .r-price { grid-area: price; } .r-who { grid-area: who; } .r-meta { grid-area: meta; display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; }
@@ -1665,7 +1666,7 @@ function craftingHtml() {
   const sections = profs.filter((p) => rows.some((r) => r.prof === p)).map((p) => {
     const mine = rows.filter((r) => r.prof === p), live = mine.filter((r) => !greyRow(r, who)), greys = mine.filter((r) => greyRow(r, who));
     const all = D.recipes.filter((r) => r.prof === p && knowsRecipe(r, who)).length;
-    return `<section class="card prof" id="prof-${esc(p.replace(/\s/g, "-"))}"><div class="card-head"><h2>${esc(p)}</h2><span class="muted small">${esc((ranks[p] || []).join(" · "))}${ranks[p] ? " · " : ""}${mine.length === all ? all : `${mine.length} of ${all}`} recipes${who ? `, ${esc(who)} knows` : ""}${greys.length ? `, ${greys.length} grey ${filtered ? "shown" : "folded"}` : ""}</span></div>`
+    return `<section class="card prof" id="prof-${esc(p.replace(/\s/g, "-"))}"><div class="card-head"><h2>${esc(p)}</h2><span class="muted small">${esc((ranks[p] || []).join(" · "))}${ranks[p] ? " · " : ""}${mine.length === all ? all : `${mine.length} of ${all}`} recipes${who ? ` known by ${esc(who)}` : ""}${greys.length ? `, ${greys.length} grey ${filtered ? "shown" : "folded"}` : ""}</span></div>`
       + (live.length ? catGroups(live) : `<p class="empty">No orange, yellow or green recipes${filtered ? ` match${greys.length ? "; the grey ones that do are below" : ""}` : ""}.</p>`)
       + (greys.length ? `<details class="greys"${filtered ? " open" : ""}><summary>Grey recipes (${greys.length}): no skill-ups, still craftable</summary>${catGroups(greys)}</details>` : "")
       + `</section>`;
@@ -1684,10 +1685,11 @@ function craftingHtml() {
       <button type="button" class="fchip" id="f-boe" aria-pressed="${f.boe}" title="Gear that binds on equip, or is listed on the AH (so it cannot bind on pickup): gear one character can make for another">Binds on equip only</button>
       <button type="button" class="fchip" id="f-wear" aria-pressed="${f.wear}" title="An item on the canonical roster buy list that a recipient can wear now">On the buy list · wearable now</button></div>
     <div class="ccount" id="ccount" role="status" aria-live="polite">${count}</div>
+    ${rows.length ? "" : `<p class="empty" id="craft-empty">No recipe matches${words.length ? ` “${esc(words.join(" "))}”` : ""}${who ? ` for ${esc(who)}` : ""} with these filters. Clear a filter above to see more.</p>`}
     <div class="legend"><span>Each name is tinted by that character's skill-up colour (hover or focus for the label):</span>${Object.entries(RC).map(([c, [, label]]) => `<span>${kn(label, c, { legend: true })}</span>`).join("")}${hasNone ? `<span>${kn("No colour recorded", "?", { legend: true })}</span>` : ""}
       <span><span class="fit" style="--cc:#999">Name <b class="gain">+6</b></span> an upgrade for them by +${m.min_gain} or more (dashed: within ${m.ahead} levels)</span></div>
     <details class="fold"><summary>About this data</summary><p class="rules">Recipes from each character's last save, joined with data/wow.db (recipe, materials) and the Wowhead tooltip cache. ${m.dupes} duplicate or misfiled recipe records removed. Bind: ${m.bind_known} from tooltips, ${m.bind_trade} tradeable because they are listed on the AH, ${m.bind_unknown} unknown (treated as the crafter's own). Upgrade chips come only from the saved roster buy plan; unscored classes do not receive inferred scores.</p></details></section>
-    ${w3BannerHtml()}${foodHtml()}${factoriesHtml()}${toolNote("get_recipes", D.recipes.length)}${sections || `<section class="card cempty"><p class="empty" id="craft-empty">No recipe matches${f.q ? ` “${esc(f.q)}”` : ""}${who ? ` for ${esc(who)}` : ""} with these filters. <button type="button" class="fchip" id="f-clear2">Clear filters</button></p></section>`}`;
+    ${w3BannerHtml()}${foodHtml()}${factoriesHtml()}${toolNote("get_recipes", D.recipes.length)}${sections}`;
 }
 function bindCrafting(main) {
   bindXc(main);
@@ -1699,7 +1701,7 @@ function bindCrafting(main) {
   main.querySelectorAll("[data-who]").forEach((b) => b.onclick = () => { S.craft.who = b.dataset.who; rerenderCrafting(); jumpToRecipes(); });
   const jump = main.querySelector("#f-jump");
   if (jump) jump.onclick = (e) => { e.preventDefault(); jumpToRecipes(true); };
-  main.querySelectorAll("#f-clear, #f-clear2").forEach((b) => b.onclick = () => {
+  main.querySelectorAll("#f-clear").forEach((b) => b.onclick = () => {
     S.craft.q = ""; S.craft.who = ""; S.craft.profs.clear(); S.craft.boe = false; S.craft.wear = false; document.getElementById("q").value = ""; searchResults(""); rerenderCrafting();
   });
   main.querySelector("#f-boe").onclick = () => { S.craft.boe = !S.craft.boe; rerenderCrafting(); };
