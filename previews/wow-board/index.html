@@ -782,6 +782,105 @@ details.gd-all > summary { cursor: pointer; font-size: 12.5px; display: flex; fl
   #food .xf-send .coin i { display: none; } #food .xf-send .money { gap: 2px; }
   #food .xf-send { table-layout: fixed; } #food .xf-send th:first-child { width: 44%; } #food .xf-send td, #food .xf-send th { white-space: normal; }
   #food .xf-send th:nth-child(3), #food .xf-send td:nth-child(3), #food .xf-send th:nth-child(4), #food .xf-send td:nth-child(4), #food .xf-send th:nth-child(5), #food .xf-send td:nth-child(5) { display: none; } }
+
+/* ---------- Leveling tab (14 Dec): zone and dungeon cards, tiers, each character's route (drag to reorder), everyone side by side ---------- */
+.lv-nav { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.lv-nav .fchip img, .lv-who img { width: 18px; height: 18px; border-radius: 4px; vertical-align: -4px; margin-right: 5px; }
+.lv-filters { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.lv-filters .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-right: 2px; }
+.lv-filters .seg { align-items: center; }
+.lv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.lvc { --tc: var(--line-2); --fc: transparent; position: relative; background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 9%, var(--panel)), var(--panel) 46%);
+  border: 1px solid var(--line); border-top: 3px solid var(--tc); border-radius: 8px; padding: 10px 12px 10px 14px; display: grid; gap: 8px; min-width: 0; box-shadow: inset 4px 0 0 var(--fc); }
+.lvc.t-S, .lvr.t-S { --tc: var(--g-S); } .lvc.t-A, .lvr.t-A { --tc: var(--g-A); } .lvc.t-B, .lvr.t-B { --tc: var(--g-B); } .lvc.t-C, .lvr.t-C { --tc: var(--g-C); } .lvc.t-D, .lvr.t-D { --tc: var(--g-D); }
+.st-fit { --fc: var(--q-green); } .st-soon { --fc: var(--q-yellow); } .st-high { --fc: var(--q-red); } .st-past { --fc: var(--q-grey); } .st-done, .st-skip { --fc: var(--accent); }
+.lvc header { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.lv-ic { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--line-2); object-fit: cover; display: grid; place-items: center; background: var(--panel-2);
+  font-family: var(--display); font-weight: 700; color: var(--muted); box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.lv-ic.sm { width: 28px; height: 28px; border-radius: 6px; font-size: 12px; }
+.lvc .nm { font-family: var(--display); font-weight: 700; font-size: 15px; line-height: 1.2; min-width: 0; }
+.lvc .nm small, .lvr .nm small { font-family: var(--mono); font-weight: 600; font-size: 12px; color: var(--accent-2); margin-left: 6px; white-space: nowrap; }
+.lv-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.lv-tag { font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; border-radius: 4px; padding: 1px 6px; background: var(--panel-2); color: var(--muted); border: 1px solid var(--line); }
+.lv-tag.dg { color: #e59a4f; border-color: color-mix(in srgb, #e59a4f 50%, var(--line)); } .lv-tag.fv { color: #3fd1b4; border-color: color-mix(in srgb, #3fd1b4 50%, var(--line)); }
+.lv-tag.sp { color: var(--accent-2); }
+.tierb { display: inline-grid; place-items: center; min-width: 34px; height: 34px; border-radius: 8px; font-family: var(--display); font-weight: 800; font-size: 20px;
+  color: #fff; background: var(--tc); border: 0; cursor: help; box-shadow: 0 0 0 2px color-mix(in srgb, var(--tc) 35%, transparent), 0 2px 6px rgba(0,0,0,.35); text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.tierb.sm { min-width: 24px; height: 24px; font-size: 14px; border-radius: 6px; }
+.tierb.unk { background: var(--panel-2); color: var(--muted); box-shadow: none; }
+.tierb .src { position: absolute; }
+.lv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.lv-stat { background: color-mix(in srgb, var(--bg) 40%, var(--panel-2)); border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; min-width: 0; }
+.lv-stat .k { display: flex; align-items: center; gap: 4px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); white-space: nowrap; }
+.lv-stat .k img { width: 14px; height: 14px; border-radius: 3px; }
+.lv-stat .v { font-family: var(--mono); font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-stat .s { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lv-stat.rec .v { color: var(--accent-2); }
+.lv-unk { color: var(--muted); font-weight: 400; font-style: italic; }
+.lv-sides { display: flex; flex-wrap: wrap; gap: 5px; align-items: flex-start; align-content: flex-start; }
+.lv-side { flex: 0 0 auto; height: 22px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 3px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px 1px 2px; font-size: 11.5px; background: var(--panel-2); cursor: help; color: var(--fg); }
+.lv-side img { width: 18px; height: 18px; border-radius: 50%; }
+.lv-side.cls { border-color: var(--accent); }
+.lv-me { display: grid; gap: 4px; padding: 6px 8px; border-radius: 6px; background: color-mix(in srgb, var(--fc) 12%, var(--panel-2)); border: 1px solid color-mix(in srgb, var(--fc) 40%, var(--line)); font-size: 12.5px; }
+.lv-me .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lv-bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.lv-bar i { display: block; height: 100%; background: var(--fc); border-radius: 999px; }
+.lv-state { font-weight: 700; color: var(--fc); text-transform: uppercase; font-size: 11px; letter-spacing: .06em; }
+.st-past .lv-state, .st-past.lvr .lv-state { color: var(--muted); }
+.lvc details > summary, .lvr details > summary { cursor: pointer; font-size: 12.5px; color: var(--accent); }
+.lv-list { margin: 6px 0 0; padding-left: 18px; font-size: 12.5px; display: grid; gap: 3px; }
+.lv-list li.ok { color: var(--muted); text-decoration: line-through; }
+.lv-list .who { font-size: 11px; color: var(--muted); }
+.lv-lanes { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; align-items: start; }
+.lv-lane { --cc: #888; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--cc); border-radius: 8px; padding: 10px; display: grid; gap: 8px; min-width: 0; }
+.lv-lane > header { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 8px; align-items: center; }
+.lv-lane > header a { color: var(--fg); text-decoration: none; font-family: var(--display); font-weight: 700; font-size: 15px; }
+.lv-lane .lvl { font-family: var(--mono); font-size: 18px; font-weight: 700; color: var(--cc); }
+.lv-lane .sub { font-size: 11.5px; color: var(--muted); }
+.lv-lane h4, .lv-sec h4 { margin: 2px 0 0; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+.lv-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.lvr { --tc: var(--line-2); --fc: var(--line-2); display: grid; grid-template-columns: auto auto minmax(0,1fr) auto; gap: 7px; align-items: center; background: var(--panel-2);
+  border: 1px solid var(--line); border-left: 4px solid var(--fc); border-radius: 6px; padding: 4px 6px; min-width: 0; font-size: 12.5px; }
+.lvr.nohandle { grid-template-columns: auto minmax(0,1fr) auto; }
+.lvr .nm { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lvr .nm small { margin-left: 4px; }
+.lvr .meta { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lvr .mini { height: 3px; border-radius: 999px; background: var(--line); margin-top: 2px; overflow: hidden; } .lvr .mini i { display: block; height: 100%; background: var(--fc); }
+.lvr .end { display: flex; gap: 4px; align-items: center; }
+.lvr .pos { font-family: var(--mono); font-size: 11px; color: var(--muted); min-width: 18px; text-align: right; }
+.lvr .lv-h { cursor: grab; touch-action: none; user-select: none; color: var(--muted); font-size: 16px; line-height: 1; padding: 6px 4px; border-radius: 4px; }
+.lvr .lv-h:hover { background: var(--panel); color: var(--fg); }
+.lvr.drag { opacity: .85; outline: 2px dashed var(--accent); box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+.lvr .mv { border: 1px solid var(--line); background: var(--panel); border-radius: 4px; width: 26px; height: 26px; cursor: pointer; color: var(--muted); padding: 0; }
+.lvr .mv:hover { color: var(--fg); border-color: var(--line-2); }
+.lvr .more { grid-column: 1 / -1; }
+.lvr .more > .lvc { margin-top: 6px; }
+.lv-done { display: flex; flex-wrap: wrap; gap: 5px; }
+.lv-chip { --fc: var(--accent); display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px 2px 3px; font-size: 11.5px; background: var(--panel-2); cursor: help; }
+.lv-chip img { width: 18px; height: 18px; border-radius: 50%; }
+.lv-chip.st-skip { opacity: .65; text-decoration: line-through; }
+.lv-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; }
+.lv-head .big { font-family: var(--display); font-size: 22px; font-weight: 700; }
+.lv-head .lvl { font-family: var(--mono); color: var(--cc); }
+.lv-head .big .lv-ic { display: inline-grid; vertical-align: middle; width: 26px; height: 26px; }
+.lv-step { font-size: 13px; border-left: 3px solid var(--accent); padding: 4px 8px; background: var(--panel-2); border-radius: 0 6px 6px 0; }
+.lv-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.lv-btn { border: 1px solid var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); color: var(--accent-2); border-radius: 6px; padding: 6px 12px; cursor: pointer; font-weight: 600; font-size: 13px; }
+.lv-btn.ghost { border-color: var(--line-2); background: var(--panel); color: var(--fg); }
+.lv-local { font-size: 12px; color: var(--warn-fg); background: var(--warn-bg); border-radius: 4px; padding: 2px 8px; }
+.lv-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--muted); }
+.lv-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--fc); margin-right: 4px; vertical-align: -1px; }
+.lv-empty { color: var(--muted); font-size: 13px; padding: 8px; border: 1px dashed var(--line); border-radius: 6px; text-align: center; }
+@media (max-width: 640px) {
+  .lv-grid { grid-template-columns: minmax(0, 1fr); }
+  .lv-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lv-lanes { grid-template-columns: minmax(0, 1fr); }
+  .lv-filters { gap: 6px; } .lv-filters .seg { gap: 4px; } .lv-filters .fchip { padding: 4px 9px; font-size: 12.5px; }
+  .lvr .meta { display: none; }
+  .lv-head { grid-template-columns: 52px minmax(0, 1fr); gap: 10px; align-items: start; }
+  .lv-head .ava.xl { width: 52px; height: 52px; font-size: 22px; }
+  .lv-head .big { font-size: 19px; }
+}
 </style>
 </head>
 <body>
@@ -796,16 +895,15 @@ details.gd-all > summary { cursor: pointer; font-size: 12.5px; display: flex; fl
 <div class="stripwrap" id="stripwrap"><button type="button" class="sarrow l" data-dir="-1" aria-label="Scroll the tabs left">‹</button>
 <nav class="strip" id="strip" role="tablist" aria-label="Characters, most recently played first"></nav>
 <button type="button" class="sarrow r" data-dir="1" aria-label="Scroll the tabs right">›</button></div>
-<nav class="ops" id="ops" role="tablist" aria-label="Today, Crafting, W3 Profs, To Send, Guide, Bank and Guild"></nav>
+<nav class="ops" id="ops" role="tablist" aria-label="Today, Crafting, W3 Profs, To Send, Leveling, Bank and Guild"></nav>
 <main class="wrap" id="main"></main>
 <div id="tip" class="tip" role="tooltip" hidden></div>
-<script type="application/json" id="levelRoute">[{"id":"r1","enter":"1","zone":"Elwynn / racial start","mobs":"1–10","priority":"Core","focus":"Goldshire, starting chains","notes":"B: Elwynn; P: primary professions, First Aid, Cooking, Fishing; FP: Stormwind","region":"Eastern Kingdoms","branch":"EK early","travel":"Stormwind FP, tram to Ironforge; pick up early professions."},{"id":"r48","enter":"10","zone":"Capital / class trainer","mobs":"—","priority":"Milestone","focus":"Talents, weapons, class quests","notes":"Train class-specific skills and quests as appropriate. Obtain primary/secondary professions early.","region":"Both","branch":"Milestone","travel":"Combine with nearest city or current travel block."},{"id":"r54","enter":"10 / 20 / 25 / 50","zone":"Stormwind library turn-ins","mobs":"—","priority":"Milestone","focus":"Book collection rewards","notes":"Garion Wendell inside Mage Tower (49.0, 86.4). Rewards at reported levels 10 (neck), 20 (ring), 25 (bow/shield/off-hand); fourth quest level 50, book count uncertain. Mage Study unlock after first book. Check actual quest requirements.","region":"Eastern Kingdoms","branch":"Milestone","travel":"Combine with nearest city or current travel block."},{"id":"r2","enter":"12–13","zone":"Westfall","mobs":"10–16","priority":"Core","focus":"Sentinel Hill, farms, Defias","notes":"B: 2; K: Sleeping Bag start from 14; FP","region":"Eastern Kingdoms","branch":"EK early","travel":"Stay in EK via Stormwind; alternatively take SW–Auberdine boat for Darkshore block."},{"id":"r11","enter":"12–16","zone":"Darkshore I","mobs":"12–15","priority":"Core for NElf; flex for EK","focus":"Auberdine, nearby coastal quests","notes":"FP; B: north Darkshore when safe","region":"Kalimdor","branch":"Kalimdor early","travel":"Stormwind–Auberdine boat; pick up Auberdine FP; substitute for overlapping EK content."},{"id":"r50","enter":"14+","zone":"Southern Barrens","mobs":"—","priority":"Flex / unlock","focus":"Sleeping Bag step 2; book detours","notes":"Burned tower and board (46, 74). Only after Westfall start. Northern Barrens book is a separate detour.","region":"Kalimdor","branch":"Kalimdor early","travel":"Bundle with Booty Bay–Ratchet, bag chain or Thousand Needles branch."},{"id":"r3","enter":"15–17","zone":"Loch Modan","mobs":"12–18","priority":"Core","focus":"Thelsamar, troggs, wildlife","notes":"B: 1 + duplicate Rumi; B: Ironforge en route; FP","region":"Eastern Kingdoms","branch":"EK early","travel":"Stormwind–Ironforge tram; Thelsamar FP; pick up Ironforge book on the way."},{"id":"r49","enter":"15–25","zone":"AH / bank alt","mobs":"—","priority":"Milestone","focus":"Expert secondary skill books","notes":"Buy tradeable books instead of traveling when cheaper; skill 150 to use, confirm tooltip requirements.","region":"Both","branch":"Milestone","travel":"Combine with nearest city or current travel block."},{"id":"r51","enter":"17–25","zone":"Wailing Caverns","mobs":"—","priority":"Flex / dungeon","focus":"Optional library book","notes":"Dungeon/cave reports differ; consult map. Do not go out of your way unless doing the dungeon.","region":"Kalimdor","branch":"Kalimdor early","travel":"Bundle with Barrens travel if doing the dungeon."},{"id":"r4","enter":"18–20","zone":"Redridge I","mobs":"15–19","priority":"Core","focus":"Lakeshire, low-level gnolls and errands","notes":"FP; defer elite fort / harder orcs","region":"Eastern Kingdoms","branch":"EK early","travel":"Lakeshire FP; return only for higher quests if worth it."},{"id":"r12","enter":"19–21","zone":"Darkshore II","mobs":"17–20","priority":"Flex","focus":"Farther coast, ruins and southern chains","notes":"Finish B if missed; avoid high-level outliers","region":"Kalimdor","branch":"Kalimdor early","travel":"Stay if next cluster is efficient; Ashenvale next, or return to Stormwind."},{"id":"r5","enter":"23–24","zone":"Duskwood I","mobs":"19–23","priority":"Core","focus":"Darkshire, early undead and wolves","notes":"FP; start long local chains","region":"Eastern Kingdoms","branch":"EK early","travel":"From Redridge / Stormwind; Darkshire FP."},{"id":"r13","enter":"23–24","zone":"Ashenvale I","mobs":"19–23","priority":"Core if in Kalimdor","focus":"Astranaar, nearby forest quests","notes":"FP; P: Expert Cookbook from Shandrina (Cooking 150)","region":"Kalimdor","branch":"Kalimdor early","travel":"Astranaar FP; cooking book; combine with Stonetalon if pursuing bag."},{"id":"r6","enter":"24–25","zone":"Redridge II","mobs":"21–24","priority":"Flex","focus":"Finish orc and gnoll clusters","notes":"Group elites only if convenient","region":"Eastern Kingdoms","branch":"EK early","travel":"Combine with Duskwood or later Riverglades; avoid a special trip just for elites."},{"id":"r7","enter":"24–26","zone":"Wetlands I","mobs":"20–25","priority":"Core","focus":"Menethil, crocs, raptors, excavation","notes":"B: Goaz; FP; optional Excavation Site dungeon","region":"Eastern Kingdoms","branch":"EK early","travel":"Menethil FP; boat loop Menethil → Southshore → Auberdine → Menethil."},{"id":"r14","enter":"24–26","zone":"Stonetalon","mobs":"20–25","priority":"Flex","focus":"Stonetalon Peak, selected Alliance chains","notes":"FP; B: Fury of the Land; Sleeping Bag steps if already started in Barrens","region":"Kalimdor","branch":"Kalimdor early","travel":"Stonetalon Peak FP; do bag steps after Southern Barrens step."},{"id":"r8","enter":"28–29","zone":"Wetlands II","mobs":"25–28","priority":"Flex","focus":"Higher-level raptors, gnolls and dragonmaw","notes":"Finish only if good XP; Menethil boat access","region":"Eastern Kingdoms","branch":"EK early","travel":"Stay for second pass if you have leveled enough; Menethil–Theramore boat also useful."},{"id":"r9","enter":"28–30","zone":"Duskwood II","mobs":"25–29","priority":"Core / flex","focus":"Raven Hill and advanced undead chains","notes":"B: Crimes Against Anatomy (crypt; caution)","region":"Eastern Kingdoms","branch":"EK early","travel":"Complete advanced chains if nearby; avoid unnecessary return after Wetlands."},{"id":"r15","enter":"28–30","zone":"Ashenvale II","mobs":"25–29","priority":"Flex","focus":"Higher forest / Satyr / eastern quests","notes":"Finish cooking book and head north to Auberdine–Menethil","region":"Kalimdor","branch":"Kalimdor early","travel":"Return via Auberdine–Menethil if moving to EK."},{"id":"r10","enter":"29–31","zone":"Hillsbrad / Southshore","mobs":"26–30","priority":"Core / flex","focus":"Coastal quests, yetis, Dalaran access","notes":"FP; K: Dalaran breadcrumb; Sleeping Bag final if ready","region":"Eastern Kingdoms","branch":"EK early","travel":"Menethil → Southshore loop; Southshore FP; proceed to Arathi."},{"id":"r16","enter":"31–33","zone":"Arathi I","mobs":"29–32","priority":"Core / flex","focus":"Refuge Pointe, low elementals, raptors","notes":"FP; P: Deneb Walker First Aid books if safe; B: eastern Arathi later","region":"Eastern Kingdoms","branch":"Midgame","travel":"Refuge Pointe FP; buy FA books from vendor or AH."},{"id":"r17","enter":"32–35","zone":"Northern STV I","mobs":"30–33","priority":"Core","focus":"Rebel Camp / Nesingwary early hunts","notes":"FP: Booty Bay if feasible; P: Expert Fishing book; do not overextend south","region":"Eastern Kingdoms","branch":"Midgame","travel":"Rebel Camp; unlock Booty Bay if safe. Boat Booty Bay–Ratchet for midgame Kalimdor branch."},{"id":"r18","enter":"33–35","zone":"Thousand Needles","mobs":"30–34","priority":"Flex / one-shot","focus":"Mirage Raceway, all Shimmering Flats kill/collection quests","notes":"B: Geomancy in canyon (separate, group if needed); no Alliance FP in zone","region":"Kalimdor","branch":"Midgame","travel":"Optional Kalimdor branch: Booty Bay–Ratchet, south through Barrens. No Alliance FP in zone."},{"id":"r19","enter":"35–38","zone":"Desolace I","mobs":"30–36","priority":"Flex","focus":"Nijel's Point, centaur choice, wildlife","notes":"FP; B: Demons and You; P: Nat Pagle fish if quest active","region":"Kalimdor","branch":"Midgame","travel":"Nijel's Point FP; ideally visit after Nat Pagle if fishing matters."},{"id":"r20","enter":"35–40","zone":"Dustwallow / Theramore I","mobs":"33–38","priority":"Flex / key unlock","focus":"Theramore, easy marsh quests","notes":"FP; P: Triage and Nat Pagle at lvl 35 + skill 225; B: northern marsh","region":"Kalimdor","branch":"Midgame","travel":"Menethil–Theramore boat; train Artisan FA / Fishing at 35+ and 225. Move before Desolace/STV fish if fishing."},{"id":"r21","enter":"36–38","zone":"Alterac / Hillsbrad II","mobs":"32–36","priority":"Flex","focus":"Dalaran / mountain quests","notes":"B: Defensive Magics; City of Dalaran dungeon if still in range","region":"Eastern Kingdoms","branch":"Midgame","travel":"Southshore FP; combine with Arathi and Dalaran."},{"id":"r22","enter":"37–40","zone":"Arathi II","mobs":"34–38","priority":"Flex","focus":"Trolls, higher elementals, Stromgarde if grouped","notes":"B: A Web of Lies; finish FA purchase if missed","region":"Eastern Kingdoms","branch":"Midgame","travel":"Only return if XP, book or FA purchase justifies it."},{"id":"r23","enter":"38–40","zone":"STV II","mobs":"35–38","priority":"Core","focus":"Mid-zone hunters, trolls, basilisks","notes":"B: Basilisks (group/pet if needed); P: Nat Pagle fish","region":"Eastern Kingdoms","branch":"Midgame","travel":"From northern STV or Booty Bay. Fishing catch after Nat Pagle start."},{"id":"r24","enter":"38–40","zone":"Riverglades I","mobs":"35–39","priority":"Core","focus":"Redridge entrance → southern farms → Farholde Keep","notes":"FP: Farholde; new linear quest chains","region":"Eastern Kingdoms","branch":"Midgame","travel":"Enter from Redridge; unlock Farholde Keep FP. Stay through pass II if leveling into the next band."},{"id":"r25","enter":"39–43","zone":"Badlands","mobs":"35–41","priority":"Flex","focus":"Loch Modan approach, elementals, wildlife","notes":"B: Mummies; no standard Alliance FP in zone","region":"Eastern Kingdoms","branch":"Midgame","travel":"Approach from Loch Modan; no standard Alliance FP noted in earlier guide."},{"id":"r26","enter":"40–42","zone":"Swamp of Sorrows","mobs":"35–40","priority":"Flex","focus":"Eastern coast, easy kill quests","notes":"B: 2 (danger/group); P: Nat Pagle fish; FP: Nethergarde if passing","region":"Eastern Kingdoms","branch":"Midgame","travel":"Combine with STV / Riverglades / Blasted Lands when convenient; Nethergarde FP if passing."},{"id":"r27","enter":"40–43","zone":"Dustwallow II","mobs":"38–41","priority":"Flex","focus":"Higher marsh quests","notes":"Complete remaining profession stops if ready; do not make an extra trip just for mobs","region":"Kalimdor","branch":"Midgame","travel":"Do not cross continents just for the higher marsh quests."},{"id":"r28","enter":"40–43","zone":"Desolace II / Shen'dralas","mobs":"37–42","priority":"Flex","focus":"Chosen centaur clan, Valley of Bones → village","notes":"Choose clan for recipes / rewards; skip elites solo","region":"Kalimdor","branch":"Midgame","travel":"Stay after Desolace I if the next band is efficient; avoid extra crossing."},{"id":"r52","enter":"40","zone":"Riding trainer / capital","mobs":"—","priority":"Milestone","focus":"60% mount","notes":"Human: Eastvale Logging Camp; Paladin/Warlock class mount quest. Reserve gold.","region":"Both","branch":"Milestone","travel":"Combine with nearest city or current travel block."},{"id":"r30","enter":"44–46","zone":"STV III","mobs":"40–44","priority":"Core / flex","focus":"Booty Bay pirates, high-tier hunts","notes":"Finish remaining fish / quest turn-ins before EK departure","region":"Eastern Kingdoms","branch":"Midgame","travel":"Complete before Riverglades II ferry if doing both; avoid an unnecessary EK return."},{"id":"r29","enter":"43–45","zone":"Riverglades II","mobs":"40–44","priority":"Core","focus":"Terral's Watch, Wildplains, Sunnyglade, later ogre/Twilight clusters","notes":"FP; Powderfuse Port ferry; no library book confirmed in current guide","region":"Eastern Kingdoms","branch":"Midgame","travel":"Finish STV III first if doing both; Powderfuse Port ferry to Steamwheedle Port, Tanaris."},{"id":"r31","enter":"45–47","zone":"Tanaris I","mobs":"41–45","priority":"Core","focus":"Gadgetzan, early wastewander & wildlife","notes":"FP; P: Artisan Cooking (35 + Cooking 225); B: coastal Tidesages on later pass","region":"Kalimdor","branch":"Kalimdor finish","travel":"Arrive by Riverglades ferry; Gadgetzan FP. Artisan Cooking at level 35+ / skill 225.","grind":"Steeljaw Snapper 42-43, the turtles by the Steamwheedle Port dock (the player 8 Dec: 'the turtles by the doc in tanaris were fire')."},{"id":"r53","enter":"45–50","zone":"Theramore / Nat Pagle return","mobs":"—","priority":"Flex / unlock","focus":"Finish Artisan Fishing","notes":"Return only after all four fish. Bundle with existing Dustwallow quests if possible.","region":"Kalimdor","branch":"Midgame","travel":"Return via existing FPs/boats; don't make a special trip until all four catches are complete."},{"id":"r32","enter":"46–48","zone":"Feralas I","mobs":"42–46","priority":"Core","focus":"Thalanaar / Feathermoon, wildlife","notes":"FPs; P: Nat Pagle fish; B: northern Feralas later","region":"Kalimdor","branch":"Kalimdor finish","travel":"Thalanaar/Feathermoon FPs; Feathermoon ↔ Forgotten Coast ferry."},{"id":"r41","enter":"46–49","zone":"Hinterlands","mobs":"42–47","priority":"Flex","focus":"Aerie Peak, wildlife and troll quests","notes":"FP; B: Venomous Journeys","region":"Eastern Kingdoms","branch":"EK finish","travel":"Aerie Peak FP; begin alternative EK finish block if returning at ~49–52.","grind":"Saltwater Snapjaw 49-50, the sea turtles on the east coast (database 77.3, 60.6; Gary farmed them below the Overlook Cliffs at 81, 40): the player 9 Dec 'This was a GREAT skinning grind spot'. Gary's bags gained 38 Turtle Scale, 18 Thick Leather and 11 Rugged Leather between the 8 Dec evening save and 9 Dec 03:12. Also Silvermane Stalker 47-48 (wolves)."},{"id":"r33","enter":"49–51","zone":"Tanaris II","mobs":"46–49","priority":"Flex","focus":"Pirates, higher wastewander, late quests","notes":"B: Legends of the Tidesages; Steamwheedle recipes","region":"Kalimdor","branch":"Kalimdor finish","travel":"Finish pirates and book before Un'Goro if possible.","grind":"Surf Glider 48-50 (sea turtles on the coast); Steeljaw Snapper 42-43 by the dock once they are green."},{"id":"r56","enter":"49–51","zone":"Zul'Farrak (dungeon, group)","mobs":"—","priority":"Flex / dungeon","focus":"Tanaris troll city; quests from Gadgetzan and Steamwheedle Port","notes":"Gary holds 4 of its quests on 8 Dec: Scarab Shells, Troll Temper, Divino-matic Rod, The Prophecy of Mosh'aru (hand-ins in Gadgetzan and Steamwheedle Port). (Gary 49-60 plan, the player 8 Dec 16:55; docs/plans/gary-49-60.md)","region":"Kalimdor","branch":"Dungeon","travel":"Gadgetzan FP; the entrance is north-west of Gadgetzan."},{"id":"r34","enter":"49–51","zone":"Feralas II","mobs":"46–49","priority":"Flex","focus":"Ogres, higher-level wildlife","notes":"B: Liminal and the Arcane; finish coastal/Feathermoon content","region":"Kalimdor","branch":"Kalimdor finish","travel":"Combine with Tanaris before moving to Un'Goro."},{"id":"r42","enter":"49–51","zone":"Searing Gorge","mobs":"45–49","priority":"Core if EK","focus":"Thorium Point, compact quest stacks","notes":"FP; B: A Mind of Metal (group/hard)","region":"Eastern Kingdoms","branch":"EK finish","travel":"Thorium Point FP; continue nearby EK content.","grind":"Incendosaur 47-49 (skinnable not checked)."},{"id":"r35","enter":"51–53","zone":"Un'Goro","mobs":"48–52","priority":"Core","focus":"Marshal's Refuge, stacked kill/collection quests","notes":"FP; collect crystals and soil while questing","region":"Kalimdor","branch":"Kalimdor finish","travel":"Marshal's Refuge FP; stay for stacked collection objectives.","grind":"Ravasaur Hunter/Runner 49-50, Venomhide Ravasaur 50-51, Pterrordax 50-52, Diemetradon 51-52."},{"id":"r57","enter":"52–54","zone":"Sunken Temple + level-50 class quest","mobs":"—","priority":"Milestone / dungeon","focus":"Each class gets a quest chain at 50 from its class trainer","notes":"Sunken Temple (Swamp of Sorrows, group): Morphaz is the target of the hunter (Ogtinc, Azshara 42.2, 42.6: Courser Antlers, Wavethrashing, The Green Drake), mage (Archmage Xylem, Azshara 29.6, 40.6: Destroy Morphaz) and priest (Ogtinc: Blood of Morphaz) chains. Other classes, where the chain ends is not checked: rogue (Archmage Xylem: Encoded Fragments, The Azure Key), warlock (Impsy, Felwood 41.6, 44.8), warrior (Fallen Hero of the Horde, Swamp of Sorrows 34.3, 66.2), shaman (Bath'rah the Windwatcher, Alterac 80.4, 66.8), druid (Torwa Pathfinder, Un'Goro 71.6, 76.0), paladin (Commander Ashlam Valorfist, Western Plaguelands 42.7, 84.x: Forging the Mightstone). Fold in In Search of The Temple (Brohann Caskbelly, Stormwind) and Jammal'an the Prophet (Atal'ai Exile, Hinterlands 33.6, 75.2). (Gary 49-60 plan, the player 8 Dec 16:55; docs/plans/gary-49-60.md)","region":"Both","branch":"Dungeon","travel":"Swamp of Sorrows: Stonard is Horde; Alliance comes in from Duskwood or Redridge on foot."},{"id":"r43","enter":"51–54","zone":"Blasted Lands","mobs":"46–51","priority":"Flex","focus":"Nethergarde, consumable turn-ins","notes":"FP; B: Conjurer's Codex","region":"Eastern Kingdoms","branch":"EK finish","travel":"Nethergarde FP; optional detour, don't delay progression."},{"id":"r36","enter":"53–55","zone":"Felwood I","mobs":"49–53","priority":"Core / flex","focus":"Southern / central quests","notes":"FP; Timbermaw reputation; start relevant chains","region":"Kalimdor","branch":"Kalimdor finish","travel":"Southern/central quests, head north; obtain flight path.","grind":"Felpaw Ravager 51-52, Angerclaw Bear 47-48."},{"id":"r44","enter":"54–57","zone":"Burning Steppes","mobs":"50–55","priority":"Flex","focus":"Morgan's Vigil, Blackrock access","notes":"FP; B: Stonewrought + Magma or Lava? (Blackrock Mountain)","region":"Eastern Kingdoms","branch":"EK finish","travel":"Morgan's Vigil FP; Blackrock Mountain book route."},{"id":"r37","enter":"55–57","zone":"Felwood II","mobs":"52–55","priority":"Flex","focus":"Northern quests and Timbermaw Hold","notes":"B: Northern Kalimdor; make passage safe","region":"Kalimdor","branch":"Kalimdor finish","travel":"Timbermaw Hold; safe passage to Winterspring."},{"id":"r45","enter":"55–57","zone":"WPL I","mobs":"52–55","priority":"Core","focus":"Chillwind Camp, cauldron quests","notes":"FP; B: Undead Potatoes / Necromancy 101 if safe","region":"Eastern Kingdoms","branch":"EK finish","travel":"Chillwind Camp FP; cauldron chains.","grind":"Diseased Wolf 53-54, Plaguehound Runt 53-54, Diseased Black Bear 51-52."},{"id":"r38","enter":"56–58","zone":"Winterspring","mobs":"53–57","priority":"Core / flex","focus":"Everlook, wildlife","notes":"FP; B: Ka-Boom!","region":"Kalimdor","branch":"Kalimdor finish","travel":"Everlook FP, via Felwood; skip unnecessary EK return.","grind":"Ice Thistle Yeti 55-56, Chillwind Chimaera 55-57, Frostsaber 56-57, Shardtooth Bear 53-54."},{"id":"r39","enter":"56–58","zone":"Azshara","mobs":"49–54","priority":"Flex","focus":"Talrendis Point, selective quests","notes":"FP; B: Everyday Etiquette; skip low-yield travel","region":"Kalimdor","branch":"Kalimdor finish","travel":"Talrendis Point FP; optional low-yield detour.","grind":"Mosshoof Courser 52-53 (the hunter's Courser Antlers come from them), Thunderhead Stagwing 48-50."},{"id":"r46","enter":"57–59","zone":"WPL II","mobs":"55–58","priority":"Flex","focus":"Later cauldrons / undead","notes":"Finish nearby chains; don't force elites","region":"Eastern Kingdoms","branch":"EK finish","travel":"Stay for higher chains; move to EPL when efficient."},{"id":"r40","enter":"58–60","zone":"Silithus / Mount Hyjal","mobs":"55–60","priority":"Flex / endgame","focus":"Cenarion Hold / Hyjal hubs","notes":"FPs, relevant endgame chains; Hyjal details provisional","region":"Kalimdor","branch":"Kalimdor finish","travel":"Choose suitable endgame content rather than crossing back and forth.","grind":"Rock Stalker 57-58, Stonelash Scorpid 54-55."},{"id":"r47","enter":"58–60","zone":"EPL","mobs":"55–59","priority":"Core","focus":"Light's Hope Chapel, dense undead quests","notes":"FP; B: 3; endgame reputation","region":"Eastern Kingdoms","branch":"EK finish","travel":"Light's Hope Chapel FP; endgame reputation.","grind":"Plaguehound 55-56, Frenzied Plaguehound 57-58; Winterspring Frostsaber Huntress 58-59 / Stalker 59-60."},{"id":"r55","enter":"60","zone":"Capital / endgame","mobs":"—","priority":"Milestone","focus":"Epic riding, attunements, collections","notes":"Check costs and class mount options; finish remaining book pickups and endgame objectives.","region":"Both","branch":"Milestone","travel":"Combine with nearest city or current travel block."}]</script>
 <script>
 "use strict";
 // No game facts are embedded: the local MCP and the published shim share these payloads.
 const D = { meta: { ahead: 2, min_gain: 5, skipped: {}, unscored: [], price_cap: 50000 },
   order: [], chars: {}, recipes: [], buys: [], steps: [], needs: {}, send: [], deliver: [], held: [], holdings: [], avatars: {},
-  route: JSON.parse(document.getElementById("levelRoute").textContent), store: null };
+  store: null };
 const LIVE = { mcp: null, db: null, raw: {}, roster: [], stash: null, recipePayload: null, buyPayload: null,
   watched: new Set(), errors: {}, loaded: new Set(), jots: [], route: [], pending: null, connected: false };
 const SERVER = "host:wow-companion", REFRESH_MS = 30000;
@@ -1058,7 +1156,7 @@ function renderStrip() {
   const pill = (href, id, label, badge, on) => `<a class="pill" role="tab" id="tab-${esc(id)}" href="${href}" aria-selected="${on}">${esc(label)}${badge ? `<span class="n num">${badge}</span>` : ""}</a>`;
   const toSend = mail().now.length;
   document.getElementById("ops").innerHTML = pill("#today", "today", "Today", "", S.view === "today") + pill("#crafting", "crafting", "Crafting", "", S.view === "crafting")
-    + pill("#w3profs", "w3profs", "W3 Profs", XC.deals && XC.deals.totals.items || "", S.view === "w3profs") + pill("#send", "send", "To Send", toSend || "", S.view === "send") + pill("#guide", "guide", "Guide", "", S.view === "guide")
+    + pill("#w3profs", "w3profs", "W3 Profs", XC.deals && XC.deals.totals.items || "", S.view === "w3profs") + pill("#send", "send", "To Send", toSend || "", S.view === "send") + pill("#leveling", "leveling", "Leveling", "", S.view === "leveling")
     + [...STORAGE].filter((n) => D.chars[n]).map((n) => pill(`#char/${esc(n)}`, n, n, "", S.view === "char" && S.sel === n)).join("");
   const strip = document.getElementById("strip"), sel = strip.querySelector('[aria-selected="true"]');
   if (sel) strip.scrollLeft = Math.max(0, sel.offsetLeft - (strip.clientWidth - sel.offsetWidth) / 2);  // the selected tab, centred
@@ -1070,7 +1168,7 @@ function stripEdges() {
   w.classList.toggle("fl", s.scrollLeft > 4);
   w.classList.toggle("fr", s.scrollLeft + s.clientWidth < s.scrollWidth - 4);
 }
-/* Routes: #today[/part][?hl=row], #send[/held|clear|vendor], #guide, #w3profs[/deals|stockpile], #crafting[?q=..&prof=..&who=..], #char/Name[/section[/sub-section]][?hl=row]. hl opens every
+/* Routes: #today[/part][?hl=row], #send[/held|clear|vendor], #leveling[/zones|brackets|Name] (#guide opens #leveling/brackets), #w3profs[/deals|stockpile], #crafting[?q=..&prof=..&who=..], #char/Name[/section[/sub-section]][?hl=row]. hl opens every
    fold around the row named by its data-hl, then scrolls to it and marks it (critic 9 Dec: search hits landed on closed folds). */
 function route() {
   const raw = location.hash.slice(1), qi = raw.indexOf("?");
@@ -1083,7 +1181,7 @@ function route() {
     S.view = "char"; S.sel = parts[1]; S.sec = parts[2] || null; S.sub = parts[3] || null; S.tab = ctabOf(S.sec, S.sub);  // a new character always opens on Next Up
   } else if (parts[0] === "w3profs") { S.view = "w3profs"; S.sec = parts[1] || null;
   } else if (parts[0] === "send") { S.view = "send"; S.sec = parts[1] || null;
-  } else if (parts[0] === "guide") { S.view = "guide"; S.sec = parts[1] || null;
+  } else if (parts[0] === "leveling" || parts[0] === "guide") { S.view = "leveling"; S.lv = parts[0] === "guide" ? "brackets" : parts[1] || "route";
   } else { S.view = "today"; S.sec = parts[1] || null; }
   render();
 }
@@ -1091,7 +1189,7 @@ function render() {
   TIP.clear(); hideTip();
   renderStrip();
   const main = document.getElementById("main");
-  main.innerHTML = S.view === "crafting" ? craftingHtml() : S.view === "w3profs" ? w3profsHtml() : S.view === "char" ? charHtml(S.sel) : S.view === "send" ? sendHtml() : S.view === "guide" ? levelGuideHtml() : todayHtml();
+  main.innerHTML = S.view === "crafting" ? craftingHtml() : S.view === "w3profs" ? w3profsHtml() : S.view === "char" ? charHtml(S.sel) : S.view === "send" ? sendHtml() : S.view === "leveling" ? levelingHtml() : todayHtml();
   if (READONLY()) main.insertAdjacentHTML("afterbegin", `<p class="rovnote" id="rovnote">${RO_NOTE}</p>`);
   bindMain(main);
   applyGlobalFilter(main);
@@ -1109,7 +1207,7 @@ function render() {
   const target = hlEl || subEl || el;
   if (target) requestAnimationFrame(() => target.scrollIntoView({ block: hlEl ? "center" : "start", behavior: "smooth" }));
   else scrollTo(0, 0);
-  document.title = (S.view === "char" ? S.sel : S.view === "crafting" ? "Crafting" : S.view === "w3profs" ? "W3 Profs" : S.view === "send" ? "To Send" : S.view === "guide" ? "Guide" : "Today") + " · Roster board";
+  document.title = (S.view === "char" ? S.sel : S.view === "crafting" ? "Crafting" : S.view === "w3profs" ? "W3 Profs" : S.view === "send" ? "To Send" : S.view === "leveling" ? "Leveling" : "Today") + " · Roster board";
 }
 function bindMain(main) {
   main.querySelectorAll(".clamp").forEach((p) => p.onclick = () => p.classList.toggle("open"));
@@ -1173,7 +1271,7 @@ function bindMain(main) {
   if (S.view === "today" || S.view === "send") bindToday(main);
   if (S.view === "crafting") bindCrafting(main);
   if (S.view === "w3profs") bindXc(main);
-  if (S.view === "guide") bindLevelGuide(main);
+  if (S.view === "leveling") bindLeveling(main);
 }
 
 /* ---------- Guide (11 Dec) ----------
@@ -1195,10 +1293,11 @@ async function loadGuide() {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const d = await r.json();
     GUIDE = d.guide || null;
+    LVL = d.leveling || null;
     XC = { cons: d.consumables || null, stockpile: d.stockpile || null, factories: d.factories || null, food: d.food || null, deals: d.w3deals || null, live: d.live_now || null };
     delete LIVE.errors.guide;
   } catch (e) { if (!GUIDE) LIVE.errors.guide = { message: "The levelling guide did not load (" + (e.message || "error") + ")." }; }
-  if (S.view === "guide" || S.view === "crafting" || S.view === "today" || S.view === "w3profs" || S.view === "char") refreshPage();
+  if (S.view === "leveling" || S.view === "crafting" || S.view === "today" || S.view === "w3profs" || S.view === "char") refreshPage();
 }
 // Waves from the guide; any playable character the guide does not list joins an "Unassigned" group, so a new character shows up by itself.
 function gWaves() {
@@ -1818,7 +1917,7 @@ const STAT_LABEL = { health: "Health", mana: "Mana", rage: "Rage", energy: "Ener
   intellect: "Intellect", spirit: "Spirit", "critical-strike": "Crit", "attack-power": "Attack power", "spell-power": "Spell power", armor: "Armor" };
 /* ---------- Character page tabs (12 Dec, the player: "Next up, level and stats, skills, talents, bags and money" above the fold) ----------
    One tab bar on the right of the paper doll. Every piece of a character's data is drawn once, in its own tab:
-   Next Up (live hand-ins, Now, Up next, then folds: more steps, levelling route, other quests, flights, notes), Level & Stats (XP, stats,
+   Next Up (live hand-ins, Now, Up next, then folds: more steps, a link to the Leveling tab, other quests, flights, notes), Level & Stats (XP, stats,
    reputation, gear upgrades), Skills (professions, other skills, recipes), Talents, Bags & Money (gold, currencies, bags, bank, mailbox, mail on the way).
    Address: #char/Name[/tab[/sub-fold]]; the old section names (plan, gear, profile, world, notes) still open the tab that now holds them. */
 const CTABS = [["next", "Next Up"], ["cons", "Consumables"], ["stats", "Level & Stats"], ["skills", "Skills"], ["talents", "Talents"], ["bags", "Bags & Money"]];
@@ -1956,11 +2055,11 @@ function moreCard(n) {
   const shown = new Set([nowStep(n), ...upNextSteps(n)].filter(Boolean).map((s) => s.id)), rest = D.steps.filter((s) => s.char === n && !shown.has(s.id)), restOpen = rest.filter((s) => !s.done).length;
   const v = XC.live && XC.live[n], onLive = new Set();
   if (v && v.has_save) { for (const g of v.ready_groups || []) for (const q of g.quests) onLive.add(q.id); for (const q of v.in_zone || []) onLive.add(q.id); }
-  const qs = c.quests || [], others = onLive.size ? qs.filter((q) => !onLive.has(q.id)) : qs, rp = routeParts(n);
+  const qs = c.quests || [], others = onLive.size ? qs.filter((q) => !onLive.has(q.id)) : qs;
   const notes = LIVE.jots.filter((j) => j.char === n && !j.done).length;
   return `<section class="card" aria-label="More for ${esc(n)}"><div class="card-head"><h2>Everything else</h2><span class="muted small">each item once, folded</span></div>`
     + (rest.length ? sub("sub-steps", "More route steps", esc(`${restOpen} open · ${rest.length - restOpen} done`), stepsHtml(n, shown)) : "")
-    + sub("sub-route", "Levelling route", esc(`${rp.here ? `${rp.atZone ? "here" : `fits level ${c.level}`}: ${rp.here.st.zone}` : "between stops"}${rp.now.length > 1 ? ` (+${rp.now.length - 1} more fit level ${c.level})` : ""} · ${rp.done.length} of ${rp.total} done`), routeHtml(n))
+    + `<p class="small" style="margin:6px 0"><a href="#leveling/${encodeURIComponent(n)}">Leveling route and zone cards for ${esc(n)} →</a></p>`
     + sub("sub-quests", "Other quests in the log", esc(`${others.length} not shown above · ${qs.length}/40 in the log`), questsHtml(n, others))
     + sub("sub-flights", "Flight paths", esc(fl ? `${cnt(fl.known)} known · ${cnt(fl.missing)} not yet` : "not recorded"), flightsHtml(n))
     + sub("sub-notes", "Notes", esc(`${notes} open`), notesHtml(n)) + `</section>`;
@@ -2043,68 +2142,280 @@ function stepsHtml(n, skip) {
       + (done.length ? `<details class="fold"><summary>Done (${done.length})</summary><ul class="steps">${done.map(li).join("")}</ul></details>` : "");
   }).join("");
 }
-/* Levelling route: the board's own rules (stop bands, auto ticks from levels and quests done per zone, latest entry). */
+/* Quest level colours (from the old levelling route, which moved to the Leveling tab on 14 Dec; they colour the quest lists). */
 function greyLevel(L) { return L <= 5 ? 0 : L < 40 ? L - 5 - Math.floor(L / 10) : L - 1 - Math.floor(L / 5); }
 function questColour(q, L) { const d = q - L; return d >= 5 ? "red" : d >= 3 ? "orange" : d >= -2 ? "yellow" : q > greyLevel(L) ? "green" : "grey"; }
-function stopBand(st) {
-  const nums = (String(st.enter).match(/\d+/g) || []).map(Number);
-  const mile = st.priority === "Milestone" || String(st.enter).includes("/");
-  const lo = nums[0] ?? 0, hi = String(st.enter).includes("+") ? 60 : nums.length > 1 && !mile ? nums[1] : lo;
-  return { nums, mile, lo, hi };
+
+/* ---------- Leveling (14 Dec): one card per zone level band and per dungeon, a tier on each, each character's route and progress.
+   Data: data.json "leveling" (bin/leveling-board, called by bin/board-publish). The saved order is state/leveling-order.json; a drag here is kept in this
+   browser only (localStorage wowboard.levelingOrder) until a bot commits it from the Copy order line. Filters persist in wowboard.levelingFilter.
+   The old levelling route (stops embedded in this page, a fold on each character) and the Guide tab live here now: route notes sit in the zone cards,
+   the guide is the Brackets view. */
+let LVL = null;
+const LV_KEY = "wowboard.levelingOrder", LV_FKEY = "wowboard.levelingFilter";
+const lvRead = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch { return d; } };
+S.lvf = Object.assign({ type: "both", tier: "all", fit: false, who: "" }, lvRead(LV_FKEY, {}));
+S.lvo = lvRead(LV_KEY, {});
+const LV = { drag: false };
+const lvSaveF = () => { try { localStorage.setItem(LV_FKEY, JSON.stringify(S.lvf)); } catch {} };
+const lvSaveO = () => { try { localStorage.setItem(LV_KEY, JSON.stringify(S.lvo)); } catch {} };
+const LV_STATE = { fit: "Fits now", soon: "Soon", high: "Too high", past: "Outleveled", done: "Done", skip: "Skipped", unknown: "No data" };
+const LV_TIERS = { all: "All tiers", SAB: "Hide C–D", SA: "S–A only", S: "S only" };
+const lvCards = () => (LVL && LVL.cards) || [];
+const lvCard = (id) => lvCards().find((c) => c.id === id);
+const lvChars = () => (LVL && LVL.characters) || [];
+const lvChar = (n) => lvChars().find((c) => c.name === n);
+const lvIconSrc = (key) => { const f = LVL && LVL.icons && LVL.icons[key]; return f ? "icons/" + f + ".jpg" : null; };
+const lvImg = (key, cls, alt) => { const s = lvIconSrc(key); return s ? '<img class="' + (cls || "") + '" src="' + esc(s) + '" alt="' + esc(alt || "") + '" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : ""; };
+const lvCardIcon = (c, sm) => { const s = lvIconSrc(c.kind === "other" ? "_other" : c.name);
+  return s ? '<img class="lv-ic' + (sm ? " sm" : "") + '" src="' + esc(s) + '" alt="" loading="lazy">' : '<span class="lv-ic' + (sm ? " sm" : "") + '" aria-hidden="true">' + esc(c.name[0]) + '</span>'; };
+const lvClassKey = (cls) => "_class_" + String(cls || "").toLowerCase();
+const lvRange = (r) => (r && r[0] != null ? (r[0] === r[1] ? String(r[0]) : r[0] + "–" + r[1]) : null);
+const lvUnk = '<span class="lv-unk">unknown</span>';
+const lvK = (n) => n == null ? null : n >= 10000 ? Math.round(n / 1000) + "k" : n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n);
+function lvTierTip(c) {
+  const t = c.tier; if (!t) return "";
+  const p = t.parts || {}, pc = (v) => v == null ? "n/a" : Math.round(v * 100) + "%";
+  const src = t.source === "override" ? "Your call (override" + (t.override_note ? ": " + t.override_note : "") + ")" : t.source === "web" ? "Web tier list" + (t.web_source ? " (" + t.web_source + ")" : "") : "Computed from our numbers";
+  return '<b>Tier ' + esc(t.grade || "?") + '</b> · ' + esc(src) + '<div>Computed ' + esc(t.computed || "?") + ' (score ' + esc(t.score ?? "?") + ')' + (t.web_tier ? ' · web ' + esc(t.web_tier) : '') + (t.override ? ' · override ' + esc(t.override) : '') + '</div>'
+    + '<div class="src">XP ' + pc(p.xp) + ' · quests ' + pc(p.quests) + (c.kind === "zone" ? ' · compact ' + pc(p.compact) : '') + ' · mob fit ' + pc(p.mob_fit) + '</div><div class="src">' + esc(LVL.tier_formula || "") + '</div>';
 }
-const stopNow = (st, L) => { const b = stopBand(st); return L != null && (b.mile ? b.nums.includes(L) : L >= b.lo && L <= b.hi); };
-const ROUTE_ZONE = { "Elwynn / racial start": ["Elwynn Forest", "Dun Morogh", "Teldrassil"], "Southern Barrens": ["The Barrens"], "Redridge": ["Redridge Mountains"],
-  "Stonetalon": ["Stonetalon Mountains"], "Hillsbrad / Southshore": ["Hillsbrad Foothills"], "Arathi": ["Arathi Highlands"], "Northern STV": ["Stranglethorn Vale"],
-  "STV": ["Stranglethorn Vale"], "Desolace II / Shen'dralas": ["Desolace"], "Dustwallow / Theramore": ["Dustwallow Marsh"], "Dustwallow": ["Dustwallow Marsh"],
-  "Alterac / Hillsbrad": ["Alterac Mountains", "Hillsbrad Foothills"], "Hinterlands": ["The Hinterlands"], "Un'Goro": ["Un'Goro Crater"], "WPL": ["Western Plaguelands"],
-  "EPL": ["Eastern Plaguelands"], "Silithus / Mount Hyjal": ["Silithus", "Mount Hyjal"] };
-function autoTick(st, c, L) {
-  const tick = LIVE.route.find((r) => r.char === c.name && r.stop === st.id);
-  if (tick && tick.done) return "ticked on the board";
-  if (L == null) return null;
-  if (st.id === "r48" && L >= 10) return "level 10 reached";
-  if (st.id === "r55" && L >= 60) return "level 60 reached";
-  const max = Number((String(st.mobs).match(/(\d+)\D*$/) || [])[1]);
-  if (!max || L <= max) return null;
-  const base = st.zone.replace(/ (I|II|III)$/, ""), zq = c.zone_quests || {};
-  const n = (ROUTE_ZONE[base] || [base]).reduce((a, z) => a + (zq[z] || 0), 0);
-  return n >= 3 ? `${n} quests done there; level ${L} is past its level-${max} mobs` : null;
+function lvTier(c, sm) {
+  if (!c.tier || !c.tier.grade) return '<span class="tierb unk' + (sm ? " sm" : "") + '" title="No tier">–</span>';
+  TIP.set("lvt:" + c.id, lvTierTip(c));
+  return '<button type="button" class="tierb' + (sm ? " sm" : "") + '" data-tip="lvt:' + esc(c.id) + '" aria-label="Tier ' + esc(c.tier.grade) + ', ' + esc(c.tier.source) + '. Show why">' + esc(c.tier.grade) + '</button>';
 }
-/* now: "here" only when the character's zone is that stop's zone; "best" is the stop that fits the level but not the zone; "fits" the others that also fit this level
-   (11 Dec: Macragge, level 25 in Ashenvale, read "you are here" on Wetlands I). */
-function stopZoneHere(st, c) {
-  const z = (locOf(c).zone || "").toLowerCase(), base = st.zone.replace(/ (I|II|III)$/, "");
-  return !!z && (ROUTE_ZONE[base] || [base]).some((x) => x.toLowerCase() === z);
+function lvSides(c, who) {
+  const all = ((LVL.sides || {})[c.id] || []).filter((s) => !s.char || !who || s.char === who);
+  const ch = who ? lvChar(who) : null;
+  const kinds = {};
+  for (const s of all) if (!(s.kind === "class" && ch && s.class !== ch.class)) (kinds[s.kind] = kinds[s.kind] || []).push(s);
+  return { all, kinds };
 }
-function stopHtml(st, now, L) {
-  const b = stopBand(st);
-  const kv = [["Mob levels", st.mobs], ["Focus", st.focus], ["Grind", st.grind], ["Travel", st.travel], ["Notes", st.notes]].filter(([, v]) => v && v !== "—");
-  const tag = b.mile && now ? `<span class="nowtag">milestone now</span>`
-    : now === "here" ? `<span class="nowtag">you are here</span>` : now === "best" ? `<span class="nowtag">fits level ${esc(L)}</span>` : now === "fits" ? `<span class="nowtag alt">also fits level ${esc(L)}</span>` : "";
-  const box = READONLY() ? "" : `<input type="checkbox" aria-label="Mark ${esc(st.zone)} done" data-tick="route|${esc(S.sel + "__" + st.id)}"> `;
-  return `<li class="stop${now === "here" || now === "best" ? " now" : ""}"><span>${box}<span class="band">${b.mile ? "Milestone " : "L"}${esc(st.enter)}</span><span class="zn">${esc(st.zone)}</span>${tag}</span>`
-    + `<dl class="kv">${kv.slice(0, 2).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${kv.length > 2 ? more(kv.slice(2).map(([k, v]) => `${k}: ${v}`).join(". ")) : ""}</li>`;
+const lvSideDone = (s, ch) => !!ch && ((s.kind === "book" && (ch.books_done || []).includes(s.quest_id)) || (s.kind === "fp" && (ch.fp_known || []).includes(s.fp)));
+function lvSideIcons(c, who) {
+  const { kinds } = lvSides(c, who), ch = who ? lvChar(who) : null;
+  const order = ["class", "step", "book", "fp", "prof", "key", "grind", "travel"];
+  const html = order.filter((k) => kinds[k]).map((k) => {
+    const list = kinds[k], label = (LVL.side_labels || {})[k] || k, left = list.filter((s) => !lvSideDone(s, ch)).length;
+    TIP.set("lvs:" + c.id + ":" + k, '<b>' + esc(label) + (list.length > 1 ? "s" : "") + ' · ' + list.length + '</b>' + list.slice(0, 6).map((s) => '<div>' + (lvSideDone(s, ch) ? "✓ " : "") + esc(String(s.text || "").slice(0, 110)) + (s.char && !who ? ' <span class="src">(' + esc(s.char) + ')</span>' : '') + '</div>').join("") + (list.length > 6 ? '<div class="src">+' + (list.length - 6) + ' more in the card</div>' : ''));
+    return '<span class="lv-side' + (k === "class" ? " cls" : "") + '" tabindex="0" data-tip="lvs:' + esc(c.id + ":" + k) + '" aria-label="' + esc(label + ": " + list.length) + '">' + lvImg("_side_" + k) + (ch ? left + (left !== list.length ? "/" + list.length : "") : list.length) + '</span>';
+  });
+  const cq = c.kind === "dungeon" && (c.class_quests || []).length;
+  if (cq && !who) {
+    TIP.set("lvcq:" + c.id, '<b>Class quests · ' + cq + '</b>' + c.class_quests.slice(0, 10).map((q) => '<div>' + esc(q.class) + ': ' + esc(q.name) + ' (L' + esc(q.level ?? "?") + ')</div>').join(""));
+    html.unshift('<span class="lv-side cls" tabindex="0" data-tip="lvcq:' + esc(c.id) + '">' + lvImg("_side_class") + cq + '</span>');
+  }
+  return html.length ? '<div class="lv-sides">' + html.join("") + '</div>' : "";
 }
-function routeParts(n) {
-  const c = D.chars[n], L = c.level;
-  const all = D.route.map((st) => ({ st, auto: autoTick(st, c, L), now: stopNow(st, L), b: stopBand(st) }));
-  const done = all.filter((x) => x.auto), now = all.filter((x) => !x.auto && x.now);
-  const ahead = all.filter((x) => !x.auto && !x.now && x.b.lo > (L || 0)).sort((a, b) => a.b.lo - b.b.lo);
-  const behind = all.filter((x) => !x.auto && !x.now && x.b.lo <= (L || 0));
-  // the stop that fits this level best: the band that starts highest ("14+" stops stay open to 60)
-  // a stop in the zone the character is standing in beats one that only fits the level
-  const byLevel = now.filter((x) => !x.b.mile).sort((a, b) => b.b.lo - a.b.lo), inZone = byLevel.find((x) => stopZoneHere(x.st, c));
-  const here = inZone || byLevel[0] || now[0] || null;
-  return { done, now, ahead, behind, here, atZone: !!inZone, total: all.length };
+function lvStat(icon, k, v, s, cls) { return '<div class="lv-stat' + (cls ? " " + cls : "") + '"><div class="k">' + (icon ? lvImg(icon) : "") + esc(k) + '</div><div class="v">' + (v == null ? lvUnk : v) + '</div>' + (s ? '<div class="s">' + s + '</div>' : '') + '</div>'; }
+function lvStats(c) {
+  if (c.kind === "other") return "";
+  const mc = c.mob_coverage || {}, ql = lvRange(c.levels), ml = lvRange(c.min_level);
+  return '<div class="lv-stats">'
+    + lvStat("_stat_quests", "Quest levels", ql ? esc(ql) : null, ml ? "min level " + esc(ml) : "min level unknown")
+    + lvStat("_stat_quests", "Quests", esc(c.quests) , c.outliers ? "Alliance · +" + c.outliers + " outside the band (L" + esc(c.outlier_levels.join(", ")) + ")" : "Alliance, in this band")
+    + lvStat("_stat_xp", "Quest XP", c.xp != null ? esc(lvK(c.xp)) : null, c.xp_per_quest != null ? esc(lvK(c.xp_per_quest)) + " per quest" + (c.levels_of_xp != null ? " · ≈" + esc(c.levels_of_xp) + " lv" : "") : "")
+    + lvStat("_stat_mobs", "Mobs to kill", lvRange(c.mob_levels) ? "L" + esc(lvRange(c.mob_levels)) : null, mc.quests_with_targets ? esc(mc.with_level) + " of " + esc(mc.quests_with_targets) + " kill quests known" : "no kill quests on file")
+    + (c.kind === "zone" ? lvStat("_stat_hubs", "Quest hubs", c.hubs != null ? esc(c.hubs) : null, c.spread != null ? "givers " + esc(c.spread) + " apart (avg)" : "")
+      : lvStat("_stat_key", "Keys", (c.keys || []).filter((k) => !k.endgame).length ? esc(c.keys.filter((k) => !k.endgame).map((k) => k.name).join(", ")) : "none", (c.keys || []).some((k) => k.endgame) ? "endgame keys noted" : ""))
+    + lvStat("", "Best at level", lvRange(c.rec) ? "L" + esc(lvRange(c.rec)) : null, "3–5 under quests and mobs", "rec")
+    + '</div>';
 }
-function routeHtml(n) {
-  const p = routeParts(n), L = D.chars[n].level, now = p.here ? [p.here, ...p.now.filter((x) => x !== p.here)] : p.now;
-  return `<ol class="route">${now.map((x) => stopHtml(x.st, x === p.here ? (p.atZone ? "here" : "best") : "fits", L)).join("")}${p.ahead.slice(0, 3).map((x) => stopHtml(x.st, false)).join("")}</ol>`
-    + (p.ahead.length > 3 ? `<details class="fold"><summary>Rest of the route (${p.ahead.length - 3})</summary><ol class="route">${p.ahead.slice(3).map((x) => stopHtml(x.st, false)).join("")}</ol></details>` : "")
-    + (p.behind.length ? `<details class="fold"><summary>Earlier stops not ticked (${p.behind.length})</summary><ol class="route">${p.behind.map((x) => stopHtml(x.st, false)).join("")}</ol></details>` : "")
-    + (p.done.length ? `<details class="fold"><summary>Done (${p.done.length})</summary><ol class="route">${p.done.map((x) => `<li class="stop done">${READONLY() ? `<span class="mk" aria-hidden="true">✓</span>` : `<input type="checkbox" aria-label="${esc(x.st.zone)} done" data-tick="route|${esc(n + "__" + x.st.id)}" checked ${x.auto === "ticked on the board" ? "" : "disabled"}>`} <span class="num">${esc(x.st.enter)}</span> ${esc(x.st.zone)} <span class="muted small">(${esc(x.auto)})</span></li>`).join("")}</ol></details>` : "")
-    + `<p class="rules">Ticks come from saved levels, quests done per zone and the shared board checklist.</p>`;
+function lvMine(c, ch) {
+  if (!ch || c.kind === "other") return "";
+  const s = (ch.cards || {})[c.id];
+  if (!s) return "";
+  if (!ch.has_data) return '<div class="lv-me st-unknown"><div class="row"><span class="lv-state">No data</span><span class="muted">' + esc(ch.name) + ' has no save yet</span></div></div>';
+  const pct = s.total_q ? Math.round(100 * s.done_q / s.total_q) : 0;
+  const why = s.why === "manual" ? "marked " + s.state + " by hand" : s.why === "quests" ? s.done_q + " of " + s.total_q + " quests done (80%+)" : s.why === "level" ? "leveled past L" + c.levels[1] + (s.at_level ? " (L" + s.at_level + (s.when ? ", " + new Date(s.when).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "") + ")" : " (date not recorded)") : "";
+  const cq = (s.class_q || []).length ? ' · <b>' + s.class_q.length + ' ' + esc(ch.class ? ch.class.toLowerCase() : "") + ' class quest' + (s.class_q.length > 1 ? "s" : "") + '</b>' : "";
+  return '<div class="lv-me st-' + esc(s.state) + '"><div class="row"><span class="lv-state">' + esc(LV_STATE[s.state] || s.state) + '</span><span class="num small">' + s.done_q + '/' + s.total_q + ' quests' + (s.ideal != null ? ' · ' + Math.round(s.ideal * 100) + '% of the XP left is 3-5 under L' + esc(ch.level) : '') + '</span></div>'
+    + '<div class="lv-bar"><i style="width:' + pct + '%"></i></div>' + (why || cq ? '<div class="small muted">' + esc(why) + cq + '</div>' : '') + (ch.notes && ch.notes[c.id] ? '<div class="small">Note: ' + esc(ch.notes[c.id]) + '</div>' : '') + '</div>';
 }
+function lvDetails(c, who) {
+  const { all } = lvSides(c, who), ch = who ? lvChar(who) : null;
+  const parts = [];
+  if (all.length) parts.push('<h4>Side steps</h4><ul class="lv-list">' + all.map((s) => '<li class="' + (lvSideDone(s, ch) ? "ok" : "") + '">' + lvImg("_side_" + s.kind) + ' <b>' + esc((LVL.side_labels || {})[s.kind] || s.kind) + ':</b> ' + esc(s.text) + (s.x != null ? ' <span class="num muted">(' + esc(s.x) + ', ' + esc(s.y) + ')</span>' : '') + (s.char && !who ? ' <span class="who">' + esc(s.char) + '</span>' : '') + (s.from === "route.json" && s.where ? ' <span class="who">' + esc(s.where) + '</span>' : '') + '</li>').join("") + '</ul>');
+  const cqs = (c.class_quests || []).filter((q) => !ch || q.class === ch.class);
+  if (cqs.length) parts.push('<h4>Class quests</h4><ul class="lv-list">' + cqs.map((q) => '<li>' + lvImg(lvClassKey(q.class)) + ' ' + esc(q.class) + ': ' + esc(q.name) + ' (L' + esc(q.level ?? "?") + ')' + (q.reward ? ' → ' + esc(q.reward) : '') + '</li>').join("") + '</ul>');
+  if ((c.keys || []).length) parts.push('<h4>Keys</h4><ul class="lv-list">' + c.keys.map((k) => '<li>' + esc(k.name) + (k.endgame ? ' (endgame)' : '') + (k.how ? ' — ' + esc(k.how) : '') + '</li>').join("") + '</ul>');
+  if (c.mob_range && lvRange(c.mob_range) !== lvRange(c.mob_levels)) parts.push('<p class="small muted">Mob levels shown are the middle 80% by quest XP; the full range of kill targets is L' + esc(lvRange(c.mob_range)) + '.</p>');
+  if (!parts.length) return "";
+  return '<details><summary>' + (all.length ? all.length + " side step" + (all.length > 1 ? "s" : "") : "Details") + (cqs.length ? " · " + cqs.length + " class quest" + (cqs.length > 1 ? "s" : "") : "") + '</summary>' + parts.join("") + '</details>';
+}
+function lvCardHtml(c, who) {
+  const ch = who ? lvChar(who) : null, s = ch && (ch.cards || {})[c.id];
+  const tags = [c.kind === "dungeon" ? '<span class="lv-tag dg">Dungeon</span>' : c.kind === "other" ? '<span class="lv-tag">Cities and milestones</span>' : '<span class="lv-tag">Zone</span>',
+    c.forever ? '<span class="lv-tag fv">Forever</span>' : "", c.part ? '<span class="lv-tag sp" title="Split at a gap in its quest levels">part ' + c.part + ' of ' + c.split_of + '</span>' : ""].join("");
+  return '<article class="lvc t-' + esc((c.tier && c.tier.grade) || "x") + (s ? " st-" + esc(s.state) : "") + '" data-hl="' + esc(c.label.toLowerCase()) + '">'
+    + '<header>' + lvCardIcon(c) + '<div><div class="nm">' + esc(c.name) + (c.levels ? '<small>' + esc(lvRange(c.levels)) + '</small>' : '') + '</div><div class="lv-tags">' + tags + '</div></div>' + lvTier(c) + '</header>'
+    + lvStats(c) + lvSideIcons(c, who) + lvMine(c, ch) + lvDetails(c, who) + '</article>';
+}
+function lvRow(c, ch, o) {
+  o = o || {};
+  const s = ch && (ch.cards || {})[c.id], pct = s && s.total_q ? Math.round(100 * s.done_q / s.total_q) : 0;
+  const meta = [c.kind === "dungeon" ? "Dungeon" : null, c.xp != null ? lvK(c.xp) + " XP" : null, c.quests ? c.quests + " q" : null, lvRange(c.mob_levels) ? "mobs " + lvRange(c.mob_levels) : null, s ? LV_STATE[s.state] : null].filter(Boolean).join(" · ");
+  const cq = s && (s.class_q || []).length ? ' <span class="lv-side cls" title="' + s.class_q.length + ' class quest(s) for ' + esc(ch.name) + '">' + lvImg(lvClassKey(ch.class)) + s.class_q.length + '</span>' : "";
+  return '<li class="lvr t-' + esc((c.tier && c.tier.grade) || "x") + (s ? " st-" + esc(s.state) : "") + (o.drag ? "" : " nohandle") + '" data-id="' + esc(c.id) + '" data-hl="' + esc(c.label.toLowerCase()) + '">'
+    + (o.drag ? '<span class="lv-h" role="button" tabindex="-1" aria-hidden="true" title="Drag to reorder">⋮⋮</span>' : '')
+    + lvCardIcon(c, true)
+    + '<div style="min-width:0"><div class="nm">' + esc(c.name) + (c.levels ? '<small>' + esc(lvRange(c.levels)) + '</small>' : '') + cq + '</div><div class="meta">' + esc(meta) + '</div>' + (s ? '<div class="mini"><i style="width:' + pct + '%"></i></div>' : '') + '</div>'
+    + '<div class="end">' + lvTier(c, true) + (o.drag ? '<button type="button" class="mv" data-mv="-1" aria-label="Move ' + esc(c.label) + ' up">▲</button><button type="button" class="mv" data-mv="1" aria-label="Move ' + esc(c.label) + ' down">▼</button>' : '') + '</div>'
+    + (o.more ? '<details class="more"><summary>Show card</summary>' + lvCardHtml(c, ch && ch.name) + '</details>' : '') + '</li>';
+}
+const lvTierOk = (c) => { const g = (c.tier && c.tier.grade) || ""; return S.lvf.tier === "all" || (!!g && S.lvf.tier.includes(g)); };
+const lvTypeOk = (c) => c.kind === "other" ? S.lvf.type === "both" : S.lvf.type === "both" || S.lvf.type === c.kind;
+function lvShow(c, ch) {
+  if (!lvTypeOk(c) || (c.kind !== "other" && !lvTierOk(c))) return false;
+  if (S.lvf.fit && ch && c.kind !== "other") { const s = (ch.cards || {})[c.id]; if (!s || s.state !== "fit") return false; }
+  return true;
+}
+function lvOrder(ch) {
+  const known = new Set(lvCards().map((c) => c.id)), local = S.lvo[ch.name];
+  let ids = local && Array.isArray(local.order) ? local.order.filter((i) => known.has(i)) : ch.order.slice();
+  for (const i of ch.order) if (!ids.includes(i)) ids.push(i);
+  return ids;
+}
+const lvLocal = (ch) => { const l = S.lvo[ch.name]; return !!(l && Array.isArray(l.order) && l.order.join(",") !== ch.order.join(",")); };
+function lvSplit(ch) {
+  const ids = lvOrder(ch), st = ch.cards || {};
+  const future = ids.filter((i) => st[i] && !st[i].locked).map(lvCard).filter(Boolean);
+  const done = lvCards().filter((c) => st[c.id] && st[c.id].locked).sort((a, b) => (a.levels[0] - b.levels[0]) || a.label.localeCompare(b.label));
+  return { future, done };
+}
+function lvFilters(withWho) {
+  const b = (attr, val, on, label) => '<button type="button" class="fchip" data-lv' + attr + '="' + esc(val) + '" aria-pressed="' + on + '">' + label + '</button>';
+  const whoCh = withWho ? lvChar(S.lvf.who) : null;
+  return '<div class="lv-filters" role="group" aria-label="Filters">'
+    + '<div class="seg"><span class="lbl">Type</span>' + b("type", "both", S.lvf.type === "both", "Both") + b("type", "zone", S.lvf.type === "zone", "Zones") + b("type", "dungeon", S.lvf.type === "dungeon", "Dungeons") + '</div>'
+    + '<div class="seg"><span class="lbl">Tier</span>' + Object.entries(LV_TIERS).map(([k, v]) => b("tier", k, S.lvf.tier === k, v)).join("") + '</div>'
+    + '<div class="seg"><span class="lbl">Fit</span>' + b("fit", "1", !!S.lvf.fit, "Fits now" + (withWho ? (whoCh ? " for " + esc(whoCh.name) : " (pick a character)") : "")) + '</div>'
+    + (withWho ? '<div class="seg lv-who"><span class="lbl">For</span>' + b("who", "", !S.lvf.who, "Nobody") + lvChars().map((c) => b("who", c.name, S.lvf.who === c.name, lvImg(lvClassKey(c.class)) + esc(c.name) + (c.level != null ? " " + c.level : ""))).join("") + '</div>' : '')
+    + '</div>';
+}
+const lvLegend = () => '<div class="lv-legend">' + ["fit", "soon", "high", "past", "done"].map((k) => '<span class="st-' + k + '"><i></i>' + LV_STATE[k] + '</span>').join("") + '<span>Tier S–D on each card (hover for why)</span></div>';
+function lvNav() {
+  const p = (href, on, label) => '<a class="fchip" href="' + href + '" aria-pressed="' + on + '">' + label + '</a>';
+  const v = S.lv || "route";
+  return '<nav class="lv-nav" aria-label="Leveling views">' + p("#leveling", v === "route", "Everyone") + p("#leveling/zones", v === "zones", "All cards") + p("#leveling/brackets", v === "brackets", "Brackets &amp; class guide")
+    + lvChars().map((c) => p("#leveling/" + encodeURIComponent(c.name), v === c.name, lvImg(lvClassKey(c.class)) + esc(c.name) + ' <span class="num muted">' + (c.level ?? "–") + '</span>')).join("") + '</nav>';
+}
+function lvLane(ch) {
+  const { future, done } = lvSplit(ch), fits = future.filter((c) => (ch.cards[c.id] || {}).state === "fit");
+  const show = future.filter((c) => lvShow(c, ch)).slice(0, 8);
+  const dn = done.filter((c) => lvTypeOk(c) && lvTierOk(c));
+  return '<section class="lv-lane" style="--cc:' + cc(ch.name) + '"><header>' + ava(ch.name) + '<div><a href="#leveling/' + encodeURIComponent(ch.name) + '">' + esc(ch.name) + '</a><div class="sub">' + esc(ch.class ? ch.class[0] + ch.class.slice(1).toLowerCase() : "") + (ch.has_data ? ' · ' + done.length + ' done · ' + fits.length + ' fit now' : ' · not in the save yet') + (lvLocal(ch) ? ' · <span class="lv-local">local order</span>' : '') + '</div></div><span class="lvl num">' + (ch.level ?? "–") + '</span></header>'
+    + (ch.has_data ? '' : '<p class="lv-empty">No save data yet: the route below is the default order by level.</p>')
+    + '<h4>Up next</h4>' + (show.length ? '<ul class="lv-rows">' + show.map((c) => lvRow(c, ch)).join("") + '</ul>' : '<p class="lv-empty">Nothing matches the filters.</p>')
+    + (dn.length ? '<details><summary class="small">Done (' + dn.length + ')</summary><div class="lv-done">' + dn.map((c) => lvChip(c, ch)).join("") + '</div></details>' : '')
+    + '</section>';
+}
+function lvChip(c, ch) {
+  const s = ch.cards[c.id];
+  TIP.set("lvd:" + ch.name + ":" + c.id, '<b>' + esc(c.label) + '</b><div>' + esc(LV_STATE[s.state]) + ' · ' + s.done_q + '/' + s.total_q + ' quests</div><div class="src">' + esc(s.why === "level" ? "leveled past L" + c.levels[1] + (s.at_level ? " at L" + s.at_level : "") + (s.when ? " on " + new Date(s.when).toLocaleDateString("en-GB") : " (date not recorded)") : s.why === "quests" ? "80%+ of its quests done (date not recorded)" : "marked by hand") + '</div>');
+  return '<span class="lv-chip st-' + esc(s.state) + '" tabindex="0" data-tip="lvd:' + esc(ch.name + ":" + c.id) + '">' + lvCardIcon(c, true).replace('lv-ic sm', 'lv-ic sm" style="width:18px;height:18px;border-radius:50%') + esc(c.label) + '</span>';
+}
+function lvRouteHtml() {
+  return '<section class="card"><div class="card-head"><h2>Leveling · everyone side by side</h2><span class="muted small">' + esc(LVL.rule) + '</span></div>' + lvNav() + lvFilters(false) + lvLegend() + '</section>'
+    + '<div class="lv-lanes">' + lvChars().map(lvLane).join("") + '</div>';
+}
+function lvZonesHtml() {
+  const ch = lvChar(S.lvf.who);
+  const cards = lvCards().filter((c) => lvShow(c, ch)).sort((a, b) => ((a.levels || [99])[0] - (b.levels || [99])[0]) || a.label.localeCompare(b.label));
+  const nz = lvCards().filter((c) => c.kind === "zone").length, nd = lvCards().filter((c) => c.kind === "dungeon").length;
+  return '<section class="card"><div class="card-head"><h2>Leveling · all cards</h2><span class="muted small">' + nz + ' zone cards · ' + nd + ' dungeons · split: ' + esc((LVL.split || []).length) + ' zones</span></div>' + lvNav() + lvFilters(true) + lvLegend()
+    + '<details class="fold"><summary>How cards, tiers and fit work</summary><p class="rules">' + esc(LVL.split_method || "") + '</p><p class="rules">' + esc(LVL.tier_formula || "") + '</p><p class="rules">Fit: ' + esc(LVL.rule) + ' A quest counts at the higher of its level and the highest mob it sends you to kill. Best at level = from 3 over the low end to 5 over the high end of the card\'s quests (middle 80% by XP). Done: 80% of the card\'s quests, or leveled past its top level, or marked by hand in state/leveling-order.json.</p></details></section>'
+    + (cards.length ? '<div class="lv-grid">' + cards.map((c) => lvCardHtml(c, ch && ch.name)).join("") + '</div>' : '<p class="lv-empty card">No card matches the filters.</p>');
+}
+function lvCharHtml(n) {
+  const ch = lvChar(n);
+  if (!ch) return '<p class="lv-empty card">No leveling data for ' + esc(n) + '.</p>';
+  const { future, done } = lvSplit(ch), st = ch.cards || {};
+  const fits = future.filter((c) => (st[c.id] || {}).state === "fit");
+  const step = D.chars[n] && D.steps.some((s) => s.char === n) ? nowStep(n) : null;
+  const shown = future.filter((c) => lvShow(c, ch)), dn = done.filter((c) => lvTypeOk(c) && lvTierOk(c));
+  const local = lvLocal(ch);
+  return '<section class="card" style="--cc:' + cc(n) + '"><div class="lv-head">' + ava(n, "xl") + '<div><div class="big">' + esc(n) + ' <span class="lvl">' + (ch.level != null ? "L" + ch.level : "no save yet") + '</span> ' + lvImg(lvClassKey(ch.class), "lv-ic sm") + '</div>'
+    + '<div class="small muted">' + esc(ch.class ? ch.class[0] + ch.class.slice(1).toLowerCase() : "") + ' · ' + done.length + ' cards done · ' + future.length + ' to go · ' + (ch.has_data ? fits.length + ' fit right now' : 'not in the save yet, so every card shows No data') + '</div>'
+    + (step ? '<div class="lv-step"><b>Current route step:</b> ' + esc(step.text) + (step.detail ? ' <span class="muted">— ' + esc(step.detail) + '</span>' : '') + '</div>' : '')
+    + (fits.length ? '<div class="lv-sides" style="margin-top:6px">' + fits.slice(0, 8).map((c) => '<span class="lv-chip st-fit">' + lvCardIcon(c, true).replace('lv-ic sm', 'lv-ic sm" style="width:18px;height:18px;border-radius:50%') + esc(c.label) + '</span>').join("") + '</div>' : '')
+    + '</div></div>' + lvNav() + lvFilters(false) + lvLegend() + '</section>'
+    + '<section class="card lv-sec"><div class="card-head"><h2>Up next · drag to set the order</h2><div class="lv-tools">' + (local ? '<span class="lv-local" id="lvLocal">Changed in this browser, not committed yet</span>' : '<span class="small muted" id="lvLocal">Saved order (state/leveling-order.json)</span>')
+    + '<button type="button" class="lv-btn" data-lvcopy="' + esc(n) + '">Copy order</button><button type="button" class="lv-btn ghost" data-lvreset="' + esc(n) + '"' + (local ? '' : ' disabled') + '>Reset to saved</button></div></div>'
+    + '<p class="small muted" style="margin:0">Drag the ⋮⋮ handle (or use ▲ ▼). The new order is kept in this browser; Copy order gives a line to paste to a bot, which commits it.' + (S.lvf.fit || S.lvf.type !== "both" || S.lvf.tier !== "all" ? ' Filters hide some cards; moving a card keeps the hidden ones in their slots.' : '') + '</p>'
+    + (shown.length ? '<ol class="lv-rows" id="lv-order" data-who="' + esc(n) + '">' + shown.map((c) => lvRow(c, ch, { drag: true, more: true })).join("") + '</ol>' : '<p class="lv-empty">Nothing matches the filters.</p>') + '</section>'
+    + '<section class="card lv-sec"><div class="card-head"><h2>Done and skipped · locked</h2><span class="muted small">80%+ of its quests, leveled past it, or marked by hand</span></div>'
+    + (dn.length ? '<div class="lv-grid">' + dn.map((c) => lvCardHtml(c, n)).join("") + '</div>' : '<p class="lv-empty">' + (ch.has_data ? 'Nothing locked yet.' : esc(n) + ' has not logged in yet.') + '</p>') + '</section>';
+}
+function levelingHtml() {
+  if (!LVL) return '<section class="card" id="leveling"><div class="card-head"><h2>Leveling</h2></div><p class="empty">' + esc(LIVE.errors.guide ? LIVE.errors.guide.message : "Loading the leveling board…") + '</p></section>';
+  const v = S.lv || "route";
+  if (v === "brackets") return '<section class="card"><div class="card-head"><h2>Leveling · brackets &amp; class guide</h2></div>' + lvNav() + '</section>' + levelGuideHtml();
+  if (v === "zones") return lvZonesHtml();
+  if (v !== "route" && lvChar(v)) return lvCharHtml(v);
+  return lvRouteHtml();
+}
+function lvCommit(list) {
+  const n = list.dataset.who, ch = lvChar(n); if (!ch) return;
+  const visible = [...list.querySelectorAll(".lvr")].map((r) => r.dataset.id), vis = new Set(visible), full = lvOrder(ch);
+  let k = 0; const next = full.map((i) => (vis.has(i) ? visible[k++] : i));
+  if (next.join(",") === ch.order.join(",")) delete S.lvo[n]; else S.lvo[n] = { order: next, at: new Date().toISOString() };
+  lvSaveO();
+  const tag = document.getElementById("lvLocal"), reset = document.querySelector("[data-lvreset]");
+  if (tag) { const local = lvLocal(ch); tag.className = local ? "lv-local" : "small muted"; tag.textContent = local ? "Changed in this browser, not committed yet" : "Saved order (state/leveling-order.json)"; if (reset) reset.disabled = !local; }
+}
+function bindLeveling(main) {
+  main.querySelectorAll("[data-lvtype]").forEach((b) => b.onclick = () => { S.lvf.type = b.dataset.lvtype; lvSaveF(); render(); });
+  main.querySelectorAll("[data-lvtier]").forEach((b) => b.onclick = () => { S.lvf.tier = b.dataset.lvtier; lvSaveF(); render(); });
+  main.querySelectorAll("[data-lvfit]").forEach((b) => b.onclick = () => { S.lvf.fit = !S.lvf.fit; lvSaveF(); render(); });
+  main.querySelectorAll("[data-lvwho]").forEach((b) => b.onclick = () => { S.lvf.who = b.dataset.lvwho; lvSaveF(); render(); });
+  main.querySelectorAll("[data-lvreset]").forEach((b) => b.onclick = () => { delete S.lvo[b.dataset.lvreset]; lvSaveO(); render(); });
+  main.querySelectorAll("[data-lvcopy]").forEach((b) => b.onclick = async () => {
+    const ch = lvChar(b.dataset.lvcopy), ids = lvSplit(ch).future.map((c) => c.id);
+    const text = "# Leveling order for " + ch.name + " from the board (" + ids.length + " cards, first = next)\nbin/leveling-board set-order " + ch.name + " " + ids.join(",");
+    const ok = await copyText(text), was = b.textContent; b.textContent = ok ? "Copied!" : "Select and copy"; setTimeout(() => { b.textContent = was; }, 1600);
+    if (!ok) prompt("Copy this and paste it to a bot", text);
+  });
+  if (S.lv === "brackets") bindLevelGuide(main);
+  const list = main.querySelector("#lv-order");
+  if (!list) return;
+  const renumber = () => {};
+  list.querySelectorAll("[data-mv]").forEach((btn) => btn.onclick = () => {
+    const row = btn.closest(".lvr"), d = Number(btn.dataset.mv), sib = d < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if (!sib) return;
+    if (d < 0) list.insertBefore(row, sib); else list.insertBefore(sib, row);
+    lvCommit(list); btn.focus();
+  });
+  list.querySelectorAll(".lv-h").forEach((h) => h.addEventListener("pointerdown", (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    const row = h.closest(".lvr"); e.preventDefault();
+    try { h.setPointerCapture(e.pointerId); } catch {}
+    LV.drag = true; row.classList.add("drag"); hideTip();
+    let raf = 0, lastY = e.clientY;
+    const place = () => {
+      const after = [...list.querySelectorAll(".lvr:not(.drag)")].find((s) => { const r = s.getBoundingClientRect(); return lastY < r.top + r.height / 2; });
+      if (after !== row.nextElementSibling) list.insertBefore(row, after || null);
+    };
+    const move = (ev) => {
+      lastY = ev.clientY; place();
+      cancelAnimationFrame(raf);
+      const edge = 70, step = lastY < edge ? -12 : lastY > innerHeight - edge ? 12 : 0;
+      if (step) { const tick = () => { scrollBy(0, step); place(); raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); }
+    };
+    let done = false;
+    const up = () => {
+      if (done) return; done = true;
+      cancelAnimationFrame(raf); removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+      row.classList.remove("drag"); LV.drag = false; lvCommit(list);
+    };
+    // on the window, not the handle: the pointer leaves the handle as soon as the row moves
+    addEventListener("pointermove", move);
+    addEventListener("pointerup", up);
+    addEventListener("pointercancel", up);
+  }));
+}
+
 function planParts(n) {
   const lines = D.needs[n] || [], head = `Of the roster plan, what reaches ${n}:`, cut = lines.indexOf(head);
   const needs = cut < 0 ? lines : lines.slice(0, cut), sections = [];
@@ -2414,6 +2725,7 @@ function updateStatus() {
 }
 function refreshPage() {
   clearTimeout(LIVE.pending);
+  if (LV.drag) { LIVE.pending = setTimeout(refreshPage, 1500); return; }  // never redraw under a drag (Leveling tab)
   LIVE.pending = setTimeout(() => {
     const main = document.getElementById("main"), y = scrollY, focused = document.activeElement, note = document.getElementById("jot"), draft = note && note.value;
     const foldKey = (d) => d.id || d.className + "|" + (d.querySelector("summary")?.textContent || "").trim();
