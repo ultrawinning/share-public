@@ -193,7 +193,7 @@ ul.bul { margin: 4px 0 2px; padding-left: 18px; color: var(--muted); font-size: 
 .tab .nm { font-family: var(--display); font-weight: 700; font-size: 14px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tab .grade { grid-row: 1; grid-column: 3; min-width: 20px; height: 20px; padding: 0 3px; font-size: 12px; }
 .tab .meta { grid-column: 2 / -1; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* Rested XP: a thin bar in WoW rested blue plus the percent of a level; the bar is full at 150%, the game's cap. */
+/* Rested XP: a thin bar in WoW rested blue plus the percent of a level; the bar is full at the character's cap: 150%, plus 4% a rank of Well Rested (data.json xp.rested_cap). */
 .tab .rest { grid-column: 2 / -1; display: flex; align-items: center; gap: 6px; }
 .rbar { position: relative; flex: 1; height: 5px; border-radius: 3px; background: var(--panel-2); border: 1px solid var(--line); overflow: hidden; }
 .rbar i { position: absolute; inset: 0 auto 0 0; background: var(--rested); border-radius: 3px; }
@@ -1131,6 +1131,7 @@ function gradeBadge(n, big, inLink) {
 }
 
 /* ---------- strip and routing ---------- */
+const restedCap = (x) => (x && x.rested_cap) || 150;  // percent of a level; 150 until data.json carries the Well Rested cap
 const restedPct = (c) => { const x = c.xp; return x && x.max && typeof x.rested === "number" ? Math.max(0, Math.round(x.rested / x.max * 100)) : 0; };
 const savedTs = (n) => { const at = savedAt(D.chars[n]), t = at ? Date.parse(at) : NaN; return Number.isFinite(t) ? t : -Infinity; };
 // Row 1: playable characters only (never Bank or Guild), newest save on the left; no save yet sorts last, then by level and name.
@@ -1151,7 +1152,7 @@ function renderStrip() {
     return `<a class="tab" role="tab" id="tab-${esc(n)}" href="#char/${esc(n)}" aria-selected="${S.view === "char" && S.sel === n}">${ava(n)}`
       + `<span class="nm">${esc(n)}</span>${gradeBadge(n, false, true)}`
       + `<span class="meta" title="${esc(`Level ${c.level ?? "?"}${fullPlace(c) ? " · " + fullPlace(c) : ""}`)}">L${esc(c.level ?? "?")}${place ? ` · ${esc(shortPlace(place))}` : ""}</span>`
-      + `<span class="rest${pct ? "" : " none"}" role="img" aria-label="Rested XP ${pct} percent" title="Rested XP: ${pct}% of a level (the bar is full at the game's 150% cap)"><span class="rbar"><i style="width:${Math.min(100, pct / 1.5)}%"></i></span><span class="rpct num">${pct}%</span></span></a>`;
+      + `<span class="rest${pct ? "" : " none"}" role="img" aria-label="Rested XP ${pct} percent" title="Rested XP: ${pct}% of a level (the bar is full at its ${restedCap(c.xp)}% cap)"><span class="rbar"><i style="width:${Math.min(100, pct / restedCap(c.xp) * 100)}%"></i></span><span class="rpct num">${pct}%</span></span></a>`;
   }).join("");
   const pill = (href, id, label, badge, on) => `<a class="pill" role="tab" id="tab-${esc(id)}" href="${href}" aria-selected="${on}">${esc(label)}${badge ? `<span class="n num">${badge}</span>` : ""}</a>`;
   const toSend = mail().now.length;
@@ -1450,7 +1451,7 @@ function rosterCard() {
     const c = D.chars[n], k = c.kit, xp = c.xp, loc = c.loc, at = savedAt(c), st = nextStep(n);
     const place = loc ? [loc.subzone, loc.zone].filter((v) => v && v !== "unknown").join(", ") : "";
     const rested = xp && xp.max && typeof xp.rested === "number" ? xp.rested : null;
-    const restTxt = rested != null ? (rested >= 1.5 * xp.max ? "full (1.5 levels)" : `${Math.round(rested / xp.max * 100)}% of a level`) : "";
+    const restTxt = rested != null ? (rested >= restedCap(xp) / 100 * xp.max ? `full (${restedCap(xp) / 100} levels)` : `${Math.round(rested / xp.max * 100)}% of a level`) : "";
     const age = at ? `<span class="age">${esc(shortAge(at))}</span>` : `<span class="age">never</span>`;
     return `<div class="rrow" style="--age:${ageColour(ageDays(c))}">
       <div class="c-who"><a class="who-link" href="#char/${esc(n)}">${ava(n)}<span><b>${esc(n)}</b><small>L${esc(c.level ?? "?")} ${esc(c.class || "")}</small></span></a></div>
