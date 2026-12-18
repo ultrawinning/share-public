@@ -1184,10 +1184,12 @@ function renderStrip() {
   document.getElementById("strip").style.setProperty("--nchars", chars.length);
   document.getElementById("strip").innerHTML = chars.map((n) => {
     const c = D.chars[n], pct = restedPct(c), place = tabPlace(c), cap = restedCap(c.xp);
-    const near = restedNearCap(c), bag = hasSleepingBag(c), rest = restPlace(c), purse = purseGs(c.money);
-    const located = !!(c.loc && ((c.loc.zone && c.loc.zone !== "unknown") || (c.loc.subzone && c.loc.subzone !== "unknown")));
-    const why = rest === "inn" ? "Last save in an inn" : rest === "city" ? "Last save in a city" : located ? "Last save not in an inn or city: probably not resting (sleeping bag use is not recorded)" : "Resting unknown: no saved location";
-    return `<a class="tab${!rest && located ? " norest" : ""}" role="tab" id="tab-${esc(n)}" href="#char/${esc(n)}" aria-selected="${S.view === "char" && S.sel === n}" data-rest="${rest || (located ? "none" : "unknown")}" title="${esc(why)}">${ava(n)}`
+    const near = restedNearCap(c), bag = hasSleepingBag(c), purse = purseGs(c.money);
+    // The addon's IsResting() flag (18 Dec): true = resting, false = not (red glow), missing = saved before the addon recorded it (no glow).
+    const known = typeof c.resting === "boolean", glow = known && c.resting === false;
+    const state = !known ? "unknown" : c.resting ? "resting" : "none";
+    const why = !known ? "Resting status not recorded yet (will update on next login or /reload)" : c.resting ? "Resting at last save (inn, city, or sleeping bag)" : "Not resting at last save";
+    return `<a class="tab${glow ? " norest" : ""}" role="tab" id="tab-${esc(n)}" href="#char/${esc(n)}" aria-selected="${S.view === "char" && S.sel === n}" data-rest="${state}" title="${esc(why)}">${ava(n)}`
       + `<span class="nm">${esc(n)}</span>${gradeBadge(n, false, true)}`
       + `<span class="meta" title="${esc(`Level ${c.level ?? "?"}${fullPlace(c) ? " · " + fullPlace(c) : ""}`)}">L${esc(c.level ?? "?")}${place ? ` · ${esc(shortPlace(place))}` : ""}</span>`
       + `<span class="rest${pct ? "" : " none"}${near ? " near" : ""}" role="img" aria-label="Rested XP ${pct} of ${cap} percent${near ? ", near the cap" : ""}" title="Rested XP: ${pct}% of a level (the bar is full at its ${cap}% cap)${near ? "; under 10% of the bar left" : ""}"><span class="rbar"><i style="width:${Math.min(100, pct / cap * 100)}%"></i></span><span class="rpct num">${pct}<span class="rcap">/${cap}%</span></span></span>`
@@ -2707,7 +2709,7 @@ function normalCharacter(name, sr) {
   const items = (field) => (val(sr[field]) || []).map((g) => ({ ...g, name: g.name || `Item ${g.item_id || "unknown"}` }));
   const guide = u.guide || {};
   return { name, class: sr.class || roster.class, race: sr.race, level: Number.isFinite(val(sr.level)) ? val(sr.level) : Number.isFinite(roster.level) ? roster.level : null,
-    xp: val(sr.xp), loc: val(sr.location), money: (val(sr.money) || {}).copper ?? null, saved: sr.snapshot_captured_at || roster.snapshot_captured_at,
+    xp: val(sr.xp), loc: val(sr.location), resting: typeof sr.resting === "boolean" ? sr.resting : null, money: (val(sr.money) || {}).copper ?? null, saved: sr.snapshot_captured_at || roster.snapshot_captured_at,
     armory_seen: arm.seen, stats: arm.stats || [], gear: items("gear").map((g) => ({ ...g, q: g.quality, min: g.min_level,
       lines: (g.tooltip && g.tooltip.lines || []).map((l) => [l.l, l.r, l.c]) })), bags: items("bags"), bank: items("bank"), quests: val(sr.quests),
     talents: val(sr.talents) || [], talent_build: val(sr.talent_build), profs: val(sr.professions) || [],
