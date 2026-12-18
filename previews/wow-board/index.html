@@ -185,7 +185,7 @@ ul.bul { margin: 4px 0 2px; padding-left: 18px; color: var(--muted); font-size: 
 .sarrow.l { left: 6px; } .sarrow.r { right: 6px; }
 .stripwrap.fl .sarrow.l, .stripwrap.fr .sarrow.r { display: grid; place-items: center; }
 @media (hover: none), (max-width: 640px) { .stripwrap .sarrow { display: none !important; } }  /* phones swipe; the fades stay */
-.tab { flex: 0 0 176px; scroll-snap-align: start; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 8px;
+.tab { position: relative; flex: 0 0 176px; scroll-snap-align: start; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 8px;
   display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; column-gap: 7px; row-gap: 1px; min-width: 0; text-align: left; cursor: pointer; text-decoration: none; color: var(--fg); }
 .tab:hover { border-color: var(--line-2); }
 .tab[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
@@ -199,6 +199,19 @@ ul.bul { margin: 4px 0 2px; padding-left: 18px; color: var(--muted); font-size: 
 .rbar i { position: absolute; inset: 0 auto 0 0; background: var(--rested); border-radius: 3px; }
 .rpct { font-size: 11px; line-height: 1; color: var(--rested); min-width: 32px; text-align: right; }
 .rest.none .rpct { color: var(--muted); }
+/* Character cards (18 Dec): rested shown as X/cap%, a tiny Cozy Sleeping Bag badge top left when the character owns one,
+   the rested bar and number red when under 10% of the bar is left (rested at 90% or more of the cap), a red glow on the
+   card when the last save was not in an inn or a city, and gold + silver bottom left. All overlays, so the card size is unchanged. */
+.rpct .rcap { font-size: .9em; opacity: .85; }
+.rest.near .rpct, .rest.near .rpct .rcap { color: var(--danger, #e5534b); opacity: 1; }
+.rest.near .rbar i { background: var(--danger, #e5534b); }
+.tab.norest { border-color: color-mix(in srgb, var(--danger, #e5534b) 70%, var(--line));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--danger, #e5534b) 45%, transparent), 0 0 9px 1px color-mix(in srgb, var(--danger, #e5534b) 55%, transparent); }
+.tab.norest[aria-selected="true"] { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 1px color-mix(in srgb, var(--danger, #e5534b) 45%, transparent), 0 0 9px 1px color-mix(in srgb, var(--danger, #e5534b) 55%, transparent); }
+.tab .sbag { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 3px; z-index: 1; pointer-events: none;
+  background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAwFBMVEVnzP9ly/95wraAsKRwr5eAn6Vzo4tjm7htn3x2kbNzkItnj4VjjpFgjHFUkdZSjc9Si71mg6pkhHRjepZke2pShLpUep9agGhTdnpYcJFbbnFZcl9Yal1IcaZEaqBObXJQa1lNYoVQYmxRY1tNXVxEY5NGXYREYWBCXVZIWHtLWVxAVmdKWVVIVVU/WFFAVFREUnc/TXE+Sm87SWxCUlM/TU85UFc4S086Rmg5Q2Y+REg0Q1AzPEwtOUonLTcdHyQPaWS+AAACpElEQVR42kVTiYKqOgwFFQQZRgsIsjisCiJLZROq4P//1U1R3zsF0vacpmkaGKKzLMPCS8HOYL5gdUIYxG7/w+5rvx3WJAx7uuGq7vu6H4aLKlIg1YRhDfM6i5l9f8bVQAE0t1gsOAofxjd8wb+Y2Va4f47T1B2kDTDL1fJns9lIz2l81vjye2F2/e0xvaZGkTaSJCgrnhc0zdGer9c0VPj3zGyHapyIpSiSJPOCzEuyBLw9geBRY/Cw7esxp6ws8CteUmTN0ryMZNNXsB8qk5NgKWC1EmRbc7KJREo4fQS7i8hxsDE4EACGZzuEhKFjOU8qODM7tFjS1bwARvY8wzC8PI/CQLGGWbBH3JIXgIcIBMOmHvI2SqPI2ph4DlJdcjxECOeTNcewNSHMmrzJ00hF6EKPaao//PuIsiHLnqbZTpMDH7iiSAV7Dj0SQwHWIIndtp4mOOAiBQUSfXrMn8VhJLZm21MhCC1x2sLRmgYEriqaNAYkckpRQPiJDVkgJAs9r0jKNDjoaBaoomoZMJUksI3jTUUGWq9tQaDTLXYmCCLHhhwphmM77VgknlfG9zIwdZMmyp8FjqYYwHthRKizuxcnsY/eAqQGeRpadhiGUZalJXneuyTuus5Ecz3gWRAZCrBZVpbNWJRlXHZd/M7krkaqlUP2gyBN8xLwKCh9j933XWwHUw0i2MON0+QjuIP/Lp4+twnFaqV5E7tuXJYdPPeE8vfXV9DXvpW2bR671PO1m3FN/i+5uvLdILheA/hSc43jLk6g4iYofBpkhbFvmj68b/gHX3dHwOP2KfszviAR6QiwXq916Jj9AG3+ceA2zzdc30z0hY7W5q0H0F/vdHww/fF8Avwdj8c/MH9/s51xBp4wpD/Nk7TRh3beAF1PyD9UcH9AHwWN7AAAAABJRU5ErkJggg==") center / cover no-repeat; box-shadow: 0 0 0 1px rgba(0, 0, 0, .55); }
+.tab .purse { position: absolute; left: 3px; bottom: 0; z-index: 1; pointer-events: none; font-size: 8.5px; line-height: 9px; padding: 0 1px; letter-spacing: -.2px;
+  border-radius: 3px; white-space: nowrap; color: #e8c36a; background: color-mix(in srgb, var(--panel) 82%, transparent); }
 /* Desktop (>= 1024 px): every playable character shares one row in an even grid, so there is no scrollbar and no arrows (the player 11 Dec).
    --nchars is set from playable().length in renderStrip. Narrower screens keep the swipeable strip above. */
 @media (min-width: 1024px) {
@@ -208,6 +221,7 @@ ul.bul { margin: 4px 0 2px; padding-left: 18px; color: var(--muted); font-size: 
   .stripwrap .sarrow { display: none !important; }
 }
 @media (min-width: 1024px) and (max-width: 1199px) {
+  .tab .purse { font-size: 8px; left: 2px; }
   .tab { padding: 5px 6px; column-gap: 5px; grid-template-columns: 26px minmax(0, 1fr) auto; }
   .tab .ava { width: 26px; height: 26px; font-size: 12px; } .tab .nm { font-size: 13px; } .tab .meta { font-size: 10.5px; }
 }
@@ -1133,6 +1147,25 @@ function gradeBadge(n, big, inLink) {
 /* ---------- strip and routing ---------- */
 const restedCap = (x) => (x && x.rested_cap) || 150;  // percent of a level; 150 until data.json carries the Well Rested cap
 const restedPct = (c) => { const x = c.xp; return x && x.max && typeof x.rested === "number" ? Math.max(0, Math.round(x.rested / x.max * 100)) : 0; };
+// Under 10% of the rested bar left = rested at 90% or more of this character's cap (same unrounded share as the bar width).
+const restedNearCap = (c) => { const x = c.xp; return !!(x && x.max && typeof x.rested === "number" && x.rested / x.max * 100 >= 0.9 * restedCap(x)); };
+const hasSleepingBag = (c) => [...(c.bags || []), ...(c.bank || [])].some((i) => /^cozy sleeping bag$/i.test(String(i.name || "").trim()));
+// Resting is not saved by the addon, so the last save's own location stands in: an inn/tavern name, or a capital city
+// (docs/ROSTER_BRAIN_SPEC: a parked character logs out in an inn or city). c.loc keeps the inn name; the live block maps it to the parent zone.
+const REST_INNS = new Set(["scarlet raven tavern", "darkshire inn", "lion's pride inn", "goldshire inn", "lakeshire inn", "deepwater tavern", "menethil harbor inn",
+  "the blue recluse", "blue recluse", "the pig and whistle tavern", "pig and whistle tavern", "pig and whistle", "the slaughtered lamb", "slaughtered lamb",
+  "stoutlager inn", "thelsamar inn", "thunderbrew distillery", "southshore inn", "salty sailor tavern"]);
+const REST_CITIES = new Set(["stormwind city", "ironforge", "darnassus"]);
+const restPlace = (c) => {
+  const l = c.loc || {}, names = [l.zone, l.subzone].filter((v) => v && v !== "unknown").map((v) => String(v).trim().toLowerCase().replace(/\u2019/g, "'"));
+  if (!names.length) return null;  // no location: unknown, no glow
+  if (names.some((v) => REST_INNS.has(v) || /\b(inn|tavern)\b/.test(v))) return "inn";
+  if (names.some((v) => REST_CITIES.has(v))) return "city";
+  return null;
+};
+// Gold + silver, copper skipped: "4g 15s", "4g" when 0 silver, "15s" under 1 gold, "0s" when empty.
+const purseGs = (copper) => { if (typeof copper !== "number") return ""; const g = Math.floor(copper / 10000), sv = Math.floor(copper % 10000 / 100);
+  return g ? `${g}g${sv ? ` ${sv}s` : ""}` : `${sv}s`; };
 const savedTs = (n) => { const at = savedAt(D.chars[n]), t = at ? Date.parse(at) : NaN; return Number.isFinite(t) ? t : -Infinity; };
 // Row 1: playable characters only (never Bank or Guild), newest save on the left; no save yet sorts last, then by level and name.
 const playable = () => D.order.filter((n) => !STORAGE.has(n))
@@ -1148,11 +1181,16 @@ function renderStrip() {
   const chars = playable();
   document.getElementById("strip").style.setProperty("--nchars", chars.length);
   document.getElementById("strip").innerHTML = chars.map((n) => {
-    const c = D.chars[n], pct = restedPct(c), place = tabPlace(c);
-    return `<a class="tab" role="tab" id="tab-${esc(n)}" href="#char/${esc(n)}" aria-selected="${S.view === "char" && S.sel === n}">${ava(n)}`
+    const c = D.chars[n], pct = restedPct(c), place = tabPlace(c), cap = restedCap(c.xp);
+    const near = restedNearCap(c), bag = hasSleepingBag(c), rest = restPlace(c), purse = purseGs(c.money);
+    const located = !!(c.loc && ((c.loc.zone && c.loc.zone !== "unknown") || (c.loc.subzone && c.loc.subzone !== "unknown")));
+    const why = rest === "inn" ? "Last save in an inn" : rest === "city" ? "Last save in a city" : located ? "Last save not in an inn or city: probably not resting (sleeping bag use is not recorded)" : "Resting unknown: no saved location";
+    return `<a class="tab${!rest && located ? " norest" : ""}" role="tab" id="tab-${esc(n)}" href="#char/${esc(n)}" aria-selected="${S.view === "char" && S.sel === n}" data-rest="${rest || (located ? "none" : "unknown")}" title="${esc(why)}">${ava(n)}`
       + `<span class="nm">${esc(n)}</span>${gradeBadge(n, false, true)}`
       + `<span class="meta" title="${esc(`Level ${c.level ?? "?"}${fullPlace(c) ? " · " + fullPlace(c) : ""}`)}">L${esc(c.level ?? "?")}${place ? ` · ${esc(shortPlace(place))}` : ""}</span>`
-      + `<span class="rest${pct ? "" : " none"}" role="img" aria-label="Rested XP ${pct} percent" title="Rested XP: ${pct}% of a level (the bar is full at its ${restedCap(c.xp)}% cap)"><span class="rbar"><i style="width:${Math.min(100, pct / restedCap(c.xp) * 100)}%"></i></span><span class="rpct num">${pct}%</span></span></a>`;
+      + `<span class="rest${pct ? "" : " none"}${near ? " near" : ""}" role="img" aria-label="Rested XP ${pct} of ${cap} percent${near ? ", near the cap" : ""}" title="Rested XP: ${pct}% of a level (the bar is full at its ${cap}% cap)${near ? "; under 10% of the bar left" : ""}"><span class="rbar"><i style="width:${Math.min(100, pct / cap * 100)}%"></i></span><span class="rpct num">${pct}<span class="rcap">/${cap}%</span></span></span>`
+      + (bag ? `<span class="sbag" role="img" aria-label="Has the Cozy Sleeping Bag" title="Has the Cozy Sleeping Bag"></span>` : "")
+      + (purse ? `<span class="purse num" title="Gold and silver on this character at its last save (copper not shown)">${esc(purse)}</span>` : "") + `</a>`;
   }).join("");
   const pill = (href, id, label, badge, on) => `<a class="pill" role="tab" id="tab-${esc(id)}" href="${href}" aria-selected="${on}">${esc(label)}${badge ? `<span class="n num">${badge}</span>` : ""}</a>`;
   const toSend = mail().now.length;
