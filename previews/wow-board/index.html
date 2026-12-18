@@ -211,7 +211,9 @@ ul.bul { margin: 4px 0 2px; padding-left: 18px; color: var(--muted); font-size: 
 .tab .sbag { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 3px; z-index: 1; pointer-events: none;
   background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAwFBMVEVnzP9ly/95wraAsKRwr5eAn6Vzo4tjm7htn3x2kbNzkItnj4VjjpFgjHFUkdZSjc9Si71mg6pkhHRjepZke2pShLpUep9agGhTdnpYcJFbbnFZcl9Yal1IcaZEaqBObXJQa1lNYoVQYmxRY1tNXVxEY5NGXYREYWBCXVZIWHtLWVxAVmdKWVVIVVU/WFFAVFREUnc/TXE+Sm87SWxCUlM/TU85UFc4S086Rmg5Q2Y+REg0Q1AzPEwtOUonLTcdHyQPaWS+AAACpElEQVR42kVTiYKqOgwFFQQZRgsIsjisCiJLZROq4P//1U1R3zsF0vacpmkaGKKzLMPCS8HOYL5gdUIYxG7/w+5rvx3WJAx7uuGq7vu6H4aLKlIg1YRhDfM6i5l9f8bVQAE0t1gsOAofxjd8wb+Y2Va4f47T1B2kDTDL1fJns9lIz2l81vjye2F2/e0xvaZGkTaSJCgrnhc0zdGer9c0VPj3zGyHapyIpSiSJPOCzEuyBLw9geBRY/Cw7esxp6ws8CteUmTN0ryMZNNXsB8qk5NgKWC1EmRbc7KJREo4fQS7i8hxsDE4EACGZzuEhKFjOU8qODM7tFjS1bwARvY8wzC8PI/CQLGGWbBH3JIXgIcIBMOmHvI2SqPI2ph4DlJdcjxECOeTNcewNSHMmrzJ00hF6EKPaao//PuIsiHLnqbZTpMDH7iiSAV7Dj0SQwHWIIndtp4mOOAiBQUSfXrMn8VhJLZm21MhCC1x2sLRmgYEriqaNAYkckpRQPiJDVkgJAs9r0jKNDjoaBaoomoZMJUksI3jTUUGWq9tQaDTLXYmCCLHhhwphmM77VgknlfG9zIwdZMmyp8FjqYYwHthRKizuxcnsY/eAqQGeRpadhiGUZalJXneuyTuus5Ecz3gWRAZCrBZVpbNWJRlXHZd/M7krkaqlUP2gyBN8xLwKCh9j933XWwHUw0i2MON0+QjuIP/Lp4+twnFaqV5E7tuXJYdPPeE8vfXV9DXvpW2bR671PO1m3FN/i+5uvLdILheA/hSc43jLk6g4iYofBpkhbFvmj68b/gHX3dHwOP2KfszviAR6QiwXq916Jj9AG3+ceA2zzdc30z0hY7W5q0H0F/vdHww/fF8Avwdj8c/MH9/s51xBp4wpD/Nk7TRh3beAF1PyD9UcH9AHwWN7AAAAABJRU5ErkJggg==") center / cover no-repeat; box-shadow: 0 0 0 1px rgba(0, 0, 0, .55); }
 .tab .purse { position: absolute; left: 3px; bottom: 0; z-index: 1; pointer-events: none; font-size: 8.5px; line-height: 9px; padding: 0 1px; letter-spacing: -.2px;
-  border-radius: 3px; white-space: nowrap; color: #e8c36a; background: color-mix(in srgb, var(--panel) 82%, transparent); }
+  border-radius: 3px; white-space: nowrap; background: color-mix(in srgb, var(--panel) 82%, transparent); }
+.tab .purse .pg { color: var(--gold); }
+.tab .purse .ps { color: var(--silver); }
 /* Desktop (>= 1024 px): every playable character shares one row in an even grid, so there is no scrollbar and no arrows (the player 11 Dec).
    --nchars is set from playable().length in renderStrip. Narrower screens keep the swipeable strip above. */
 @media (min-width: 1024px) {
@@ -1165,7 +1167,7 @@ const restPlace = (c) => {
 };
 // Gold + silver, copper skipped: "4g 15s", "4g" when 0 silver, "15s" under 1 gold, "0s" when empty.
 const purseGs = (copper) => { if (typeof copper !== "number") return ""; const g = Math.floor(copper / 10000), sv = Math.floor(copper % 10000 / 100);
-  return g ? `${g}g${sv ? ` ${sv}s` : ""}` : `${sv}s`; };
+  return g ? `<span class="pg">${g}g</span>${sv ? ` <span class="ps">${sv}s</span>` : ""}` : `<span class="ps">${sv}s</span>`; };
 const savedTs = (n) => { const at = savedAt(D.chars[n]), t = at ? Date.parse(at) : NaN; return Number.isFinite(t) ? t : -Infinity; };
 // Row 1: playable characters only (never Bank or Guild), newest save on the left; no save yet sorts last, then by level and name.
 const playable = () => D.order.filter((n) => !STORAGE.has(n))
@@ -1190,7 +1192,7 @@ function renderStrip() {
       + `<span class="meta" title="${esc(`Level ${c.level ?? "?"}${fullPlace(c) ? " · " + fullPlace(c) : ""}`)}">L${esc(c.level ?? "?")}${place ? ` · ${esc(shortPlace(place))}` : ""}</span>`
       + `<span class="rest${pct ? "" : " none"}${near ? " near" : ""}" role="img" aria-label="Rested XP ${pct} of ${cap} percent${near ? ", near the cap" : ""}" title="Rested XP: ${pct}% of a level (the bar is full at its ${cap}% cap)${near ? "; under 10% of the bar left" : ""}"><span class="rbar"><i style="width:${Math.min(100, pct / cap * 100)}%"></i></span><span class="rpct num">${pct}<span class="rcap">/${cap}%</span></span></span>`
       + (bag ? `<span class="sbag" role="img" aria-label="Has the Cozy Sleeping Bag" title="Has the Cozy Sleeping Bag"></span>` : "")
-      + (purse ? `<span class="purse num" title="Gold and silver on this character at its last save (copper not shown)">${esc(purse)}</span>` : "") + `</a>`;
+      + (purse ? `<span class="purse num" title="Gold and silver on this character at its last save (copper not shown)">${purse}</span>` : "") + `</a>`;
   }).join("");
   const pill = (href, id, label, badge, on) => `<a class="pill" role="tab" id="tab-${esc(id)}" href="${href}" aria-selected="${on}">${esc(label)}${badge ? `<span class="n num">${badge}</span>` : ""}</a>`;
   const toSend = mail().now.length;
