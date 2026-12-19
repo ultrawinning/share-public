@@ -606,6 +606,9 @@ ul.qlist > li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 
 .sb-top .lv { font-size: 14px; font-weight: 600; }
 .sb-top .xpp { color: var(--xp); font-weight: 700; }
 .sb-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; }
+.sb-facts .sb-food b { color: var(--fg); font-weight: 600; }
+.sb-facts .sb-food .fb { color: var(--xp); }
+.sb-facts .sb-food .fc { white-space: nowrap; }
 .sb-times { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
 .sb-times b { color: var(--fg); font-weight: 600; }
 /* Live from save (12 Dec): ready hand-ins and the active quests in the current zone, from the newest save */
@@ -1337,7 +1340,7 @@ async function loadGuide() {
     const d = await r.json();
     GUIDE = d.guide || null;
     LVL = d.leveling || null;
-    XC = { cons: d.consumables || null, stockpile: d.stockpile || null, factories: d.factories || null, food: d.food || null, deals: d.w3deals || null, live: d.live_now || null };
+    XC = { cons: d.consumables || null, stockpile: d.stockpile || null, factories: d.factories || null, food: d.food || null, deals: d.w3deals || null, live: d.live_now || null, foodh: d.food_header || null };
     delete LIVE.errors.guide;
   } catch (e) { if (!GUIDE) LIVE.errors.guide = { message: "The levelling guide did not load (" + (e.message || "error") + ")." }; }
   if (S.view === "leveling" || S.view === "crafting" || S.view === "today" || S.view === "w3profs" || S.view === "char") refreshPage();
@@ -1667,7 +1670,7 @@ function catGroups(list) {
 }
 
 /* ---------- Crafting extras (11 Dec): Wave 3 Guild stockpile, craft vs buy factories, food factory. All numbers from data/wow.db via bin/board-publish. ---------- */
-let XC = { stockpile: null, factories: null, food: null, deals: null, live: null };
+let XC = { stockpile: null, factories: null, food: null, deals: null, live: null, foodh: null };
 S.xc = { who: "All", span: "1-300" };
 const xMoney = (c) => c == null ? `<span class="muted">no price</span>` : coins(c);
 function stockpileHtml() {
@@ -2123,13 +2126,24 @@ function errandsFor(n) {
   if (ps) out.push([`<span class="tag">Skill</span>${esc(ps.profession)} ${esc(ps.rank)}/${esc(ps.max)}: ${esc(ps.steps[0].do)}`, "skills", "sub-profs"]);
   return out.slice(0, 4);
 }
+/* Header food (19 Dec): best buff food in the game at this level and the best one the roster can cook, each with this character's bags
+   and the account total (every character's bags, bank and mailbox). Data from bin/board-publish food_header(), ranked like the Consumables tab. */
+function foodHeaderHtml(n) {
+  const h = XC.foodh && XC.foodh[n];
+  if (!h) return "";
+  const one = (f) => `<b>${esc(f.name)}</b> <span class="fb">+${esc(f.amount)} ${esc(f.stat)}</span> <span class="fc muted">· ${fmt(f.bags)} bags · ${fmt(f.acct)} acct</span>`;
+  const a = h.in_game ? one(h.in_game) : `<span class="muted">none yet</span>`;
+  const b = h.same && h.in_game ? `same as in game` : h.make ? one(h.make) : `<span class="muted">none known yet</span>`;
+  return `<span class="muted sb-food" title="Best buff food in the game this character can eat at level ${esc(h.level)}">Best food in game: ${a}</span>`
+    + `<span class="muted sb-food" title="Best buff food cookable from Cooking recipes known on the account">Best we can make: ${b}</span>`;
+}
 function statusBar(n) {
   const c = D.chars[n], xp = c.xp, loc = c.loc && locOf(c), at = savedAt(c), built = boardBuilt();
   const place = loc ? [loc.subzone, loc.zone].filter((v) => v && v !== "unknown").join(", ") : "";
   return `<section class="card statusbar" aria-label="Status"><div class="sb-top">${ava(n)}<span class="nm">${esc(n)}</span>`
     + `<span class="lv">Level ${esc(c.level ?? "?")} ${esc(c.class || "")}</span></div>`
     + `<div class="sb-facts"><span>${place ? `<b>${esc(place)}</b>` : `<span class="muted">Location unknown</span>`}${loc && loc.x != null ? ` <span class="num muted">(${esc(loc.x)}, ${esc(loc.y)})</span>` : ""}</span>`
-    + `<span class="muted">Hearthstone: ${esc(loc && loc.hearth || "unknown")}</span></div>`
+    + `<span class="muted">Hearthstone: ${esc(loc && loc.hearth || "unknown")}</span>${foodHeaderHtml(n)}</div>`
     + `<div class="sb-times"><span>Character saved: ${at ? `<b>${esc(stampLong(at))}</b> <span class="age" style="--age:${ageColour(ageDays(c))}">${esc(ago(at))}</span>` : `<b>never</b>`}</span>`
     + `<span>Board built: ${built ? `<b>${esc(stampLong(built))}</b> <span class="muted">${esc(ago(built))}</span>` : `<b>not known</b>`}</span></div></section>`;
 }
