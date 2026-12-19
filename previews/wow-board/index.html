@@ -900,6 +900,79 @@ details.gd-all > summary { cursor: pointer; font-size: 12.5px; display: flex; fl
   .lv-head .ava.xl { width: 52px; height: 52px; font-size: 22px; }
   .lv-head .big { font-size: 19px; }
 }
+
+/* Route tab (19 Dec): leveling route per character from routes/<char>.json, step status from the save, browser ticks, gear callouts. */
+.rt { display: grid; gap: 12px; min-width: 0; }
+.rt-next { position: sticky; top: var(--rt-top, 56px); z-index: 15; background: var(--panel); border: 1px solid var(--accent); border-radius: 6px; padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.35); }
+.rt-next .k { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+.rt-next .t { font-weight: 700; font-size: 15px; }
+.rt-next .a { color: var(--muted); font-size: 13px; }
+.rt-next .p { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.rt-legs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.rt-leg { flex: 0 0 auto; border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 12.5px; min-height: 36px; }
+.rt-leg[aria-pressed="true"] { border-color: var(--accent); background: var(--panel-2); }
+.rt-leg.done { color: var(--muted); }
+.rt-leg .c { color: var(--muted); margin-left: 4px; }
+.rt-head { display: grid; gap: 8px; }
+.rt-head h2 { margin: 0; font-size: 17px; }
+.rt-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); }
+.rt-meta b { color: var(--fg); font-weight: 600; }
+.rt-bar { height: 6px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+.rt-bar > span { display: block; height: 100%; background: var(--q-green); }
+.rt-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.rt-btn { border: 1px solid var(--line-2); background: var(--panel-2); color: var(--fg); border-radius: 6px; padding: 5px 10px; font-size: 12.5px; cursor: pointer; min-height: 32px; }
+.rt-btn:hover { border-color: var(--accent); }
+.rt-gear { border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 6px; background: var(--panel); }
+.rt-gear > summary { cursor: pointer; padding: 8px 12px; font-weight: 600; font-size: 13.5px; }
+.rt-gear ul { list-style: none; margin: 0; padding: 0 12px 10px; display: grid; gap: 6px; }
+.rt-gear li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; font-size: 13px; align-items: baseline; }
+.rt-gear .src { grid-column: 2; color: var(--muted); font-size: 12px; }
+.rt-step { border: 1px solid var(--line); border-left: 3px solid var(--line-2); border-radius: 6px; background: var(--panel); }
+.rt-step > summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: auto auto auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 10px; min-height: 40px; }
+.rt-step > summary::-webkit-details-marker { display: none; }
+.rt-step .sid { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12.5px; min-width: 26px; }
+.rt-step .st { font-weight: 600; font-size: 14px; }
+.rt-kind { font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; border: 1px solid var(--line-2); color: var(--muted); white-space: nowrap; }
+.rt-step.k-travel { border-left-color: #6f8fb8; } .rt-step.k-quest { border-left-color: #d4a853; } .rt-step.k-turn-in { border-left-color: #5fc17b; }
+.rt-step.k-breakpoint { border-left-color: #b570ff; } .rt-step.k-dungeon { border-left-color: #e0685e; } .rt-step.k-profession { border-left-color: #4aa8ff; }
+.rt-step.k-optional, .rt-step.k-grind { border-left-color: #6b7280; border-left-style: dashed; }
+.rt-step.is-done { opacity: .62; }
+.rt-step.is-done .st { text-decoration: line-through; text-decoration-color: var(--muted); }
+.rt-step.is-current { border-color: var(--accent); border-left-width: 4px; background: color-mix(in srgb, var(--accent) 7%, var(--panel)); opacity: 1; }
+.rt-step.is-current .st { color: var(--accent-2); }
+.rt-step input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--q-green); margin: 0; cursor: pointer; }
+.rt-body { padding: 0 12px 10px 12px; display: grid; gap: 8px; font-size: 13.5px; }
+.rt-body .act { margin: 0; }
+.rt-qs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.rt-qs li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.rt-qs .qid { color: var(--muted); font-size: 11.5px; }
+.rt-pill { font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); white-space: nowrap; }
+.rt-pill.done { color: var(--q-green); border-color: color-mix(in srgb, var(--q-green) 50%, var(--line)); }
+.rt-pill.ready { color: var(--q-yellow); border-color: color-mix(in srgb, var(--q-yellow) 50%, var(--line)); }
+.rt-pill.in-progress { color: var(--fg); }
+.rt-badge { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.rt-badge.bis { background: var(--accent); color: var(--on-accent); }
+.rt-badge.up { background: color-mix(in srgb, var(--q-green) 22%, var(--panel)); color: var(--q-green); border: 1px solid color-mix(in srgb, var(--q-green) 45%, var(--line)); }
+.rt-badge.cur { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.rt-badge.xc { background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-fg); }
+.rt-ways { display: grid; gap: 4px; }
+.rt-way { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--panel-2); color: var(--fg); border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 12.5px; min-height: 36px; }
+.rt-way .num { color: var(--muted); white-space: nowrap; }
+.rt-way .cp { color: var(--accent); font-size: 12px; }
+.rt-way.copied .cp { color: var(--q-green); }
+.rt-fold { border: 1px dashed var(--line-2); border-radius: 6px; }
+.rt-fold > summary { cursor: pointer; padding: 7px 10px; font-size: 13px; color: var(--muted); }
+.rt-fold > div { padding: 0 10px 8px; display: grid; gap: 6px; }
+.rt-skip li { font-size: 12.5px; margin: 2px 0; }
+.rt-note { font-size: 12.5px; color: var(--muted); margin: 0; }
+.rt-warn { font-size: 12.5px; }
+@media (max-width: 640px) {
+  .rt-next { grid-template-columns: minmax(0, 1fr); }
+  .rt-step > summary { grid-template-columns: auto auto minmax(0, 1fr); }
+  .rt-step > summary .rt-kind { grid-column: 3; justify-self: start; }
+  .rt-step > summary .rt-end { grid-column: 3; }
+  .rt-step .st { font-size: 13.5px; }
+}
 </style>
 </head>
 <body>
@@ -1256,6 +1329,7 @@ function render() {
   document.title = (S.view === "char" ? S.sel : S.view === "crafting" ? "Crafting" : S.view === "w3profs" ? "W3 Profs" : S.view === "send" ? "To Send" : S.view === "leveling" ? "Leveling" : "Today") + " · Roster board";
 }
 function bindMain(main) {
+  bindRoute(main);
   main.querySelectorAll(".clamp").forEach((p) => p.onclick = () => p.classList.toggle("open"));
   bindWays(main);
   main.querySelectorAll("input[data-tick]").forEach((b) => b.onchange = () => {
@@ -1340,7 +1414,7 @@ async function loadGuide() {
     const d = await r.json();
     GUIDE = d.guide || null;
     LVL = d.leveling || null;
-    XC = { cons: d.consumables || null, stockpile: d.stockpile || null, factories: d.factories || null, food: d.food || null, deals: d.w3deals || null, live: d.live_now || null, foodh: d.food_header || null };
+    XC = { routes: d.routes || null, cons: d.consumables || null, stockpile: d.stockpile || null, factories: d.factories || null, food: d.food || null, deals: d.w3deals || null, live: d.live_now || null, foodh: d.food_header || null };
     delete LIVE.errors.guide;
   } catch (e) { if (!GUIDE) LIVE.errors.guide = { message: "The levelling guide did not load (" + (e.message || "error") + ")." }; }
   if (S.view === "leveling" || S.view === "crafting" || S.view === "today" || S.view === "w3profs" || S.view === "char") refreshPage();
@@ -1966,7 +2040,7 @@ const STAT_LABEL = { health: "Health", mana: "Mana", rage: "Rage", energy: "Ener
    Next Up (live hand-ins, Now, Up next, then folds: more steps, a link to the Leveling tab, other quests, flights, notes), Level & Stats (XP, stats,
    reputation, gear upgrades), Skills (professions, other skills, recipes), Talents, Bags & Money (gold, currencies, bags, bank, mailbox, mail on the way).
    Address: #char/Name[/tab[/sub-fold]]; the old section names (plan, gear, profile, world, notes) still open the tab that now holds them. */
-const CTABS = [["next", "Next Up"], ["cons", "Consumables"], ["stats", "Level & Stats"], ["skills", "Skills"], ["talents", "Talents"], ["bags", "Bags & Money"]];
+const CTABS = [["next", "Next Up"], ["route", "Route"], ["cons", "Consumables"], ["stats", "Level & Stats"], ["skills", "Skills"], ["talents", "Talents"], ["bags", "Bags & Money"]];
 const CTAB_OLD = { consumables: "cons", food: "cons", plan: "next", world: "next", notes: "next", gear: "stats", profile: "stats" };
 const CSUB_TAB = { "sub-steps": "next", "sub-route": "next", "sub-quests": "next", "sub-flights": "next", "sub-notes": "next", "sub-upg": "stats", "sub-guide": "stats",
   "sub-gear": "stats", "sub-kit": "stats", "sub-profs": "skills", "sub-recipes": "skills", "sub-talents": "talents", "sub-money": "bags", "sub-bagsl": "bags",
@@ -1974,18 +2048,19 @@ const CSUB_TAB = { "sub-steps": "next", "sub-route": "next", "sub-quests": "next
 const ctabOf = (sec, sub) => CSUB_TAB[sub] || (sec && (CTAB_OLD[sec] || (CTABS.some((t) => t[0] === sec) ? sec : null))) || "next";
 function activateTab(key, save) {
   const main = document.getElementById("main");
-  if (!CTABS.some((t) => t[0] === key)) key = "next";
+  if (!CTABS.some((t) => t[0] === key) || (key === "route" && !routeOf(S.sel))) key = "next";
   S.tab = key;
   main.querySelectorAll("[data-ctab]").forEach((b) => { const on = b.dataset.ctab === key; b.setAttribute("aria-selected", on ? "true" : "false"); b.tabIndex = on ? 0 : -1; });
   main.querySelectorAll(".cpanel").forEach((p) => { p.hidden = p.dataset.tab !== key; });
   // replaceState: the address follows the tab without a page change, so the scroll position stays and refreshPage() keeps the tab
   if (save && S.view === "char") try { history.replaceState(null, "", "#char/" + encodeURIComponent(S.sel) + (key === "next" ? "" : "/" + key)); } catch {}
 }
+const ctabsFor = (n) => CTABS.filter(([k]) => k !== "route" || routeOf(n));  // Route tab only for characters with routes/<char>.json
 function tabBar(n) {
   const c = D.chars[n], v = XC.live && XC.live[n], tb = c.talent_build;
   const badge = { next: v && v.ready_total ? v.ready_total : "", stats: Object.keys((D.upg || {})[n] || {}).length || "", talents: tb && tb.free ? tb.free : "" };
   const title = { next: "quests ready to hand in", stats: "gear slots with an upgrade waiting", talents: "free talent points" };
-  return `<div class="ctabs" role="tablist" aria-label="${esc(n)}: pages">${CTABS.map(([k, label]) => `<button type="button" role="tab" class="ctab" id="ct-${k}" data-ctab="${k}" aria-controls="cp-${k}" aria-selected="${S.tab === k}" tabindex="${S.tab === k ? 0 : -1}">${esc(label)}`
+  return `<div class="ctabs" role="tablist" aria-label="${esc(n)}: pages">${ctabsFor(n).map(([k, label]) => `<button type="button" role="tab" class="ctab" id="ct-${k}" data-ctab="${k}" aria-controls="cp-${k}" aria-selected="${S.tab === k}" tabindex="${S.tab === k ? 0 : -1}">${esc(label)}`
     + (badge[k] ? `<span class="n num" title="${esc(badge[k] + " " + title[k])}">${esc(badge[k])}</span>` : "") + `</button>`).join("")}</div>`;
 }
 const withOpen = (html) => html.replace('<details class="subs"', '<details class="subs" open');
@@ -2602,8 +2677,8 @@ function moneyHtml(n) {
 const itemCols = (list) => list.length ? `<div class="cols2">${list.slice().sort((a, b) => a.name.localeCompare(b.name)).map((b) => `<div data-hl="${esc(b.name.toLowerCase())}">${esc(b.name)} <span class="num muted">×${esc(b.count)}</span></div>`).join("")}</div>` : `<p class="empty">Empty or unknown.</p>`;
 function charHtml(n) {
   const doll = !STORAGE.has(n);  // playable characters get the paper-doll hero; Bank and Guild keep one clean column
-  const panels = { next: liveNowCard(n) + nowCard(n) + upNextCard(n) + moreCard(n), cons: consumablesPanel(n), stats: statsPanel(n), skills: skillsPanel(n), talents: talentsPanel(n), bags: bagsPanel(n) };
-  const col = `<div class="herocol">${tabBar(n)}${CTABS.map(([k]) => `<div class="cpanel" id="cp-${k}" data-tab="${k}" role="tabpanel" aria-labelledby="ct-${k}"${S.tab === k ? "" : " hidden"}>${panels[k]}</div>`).join("")}</div>`;
+  const panels = { next: liveNowCard(n) + nowCard(n) + upNextCard(n) + moreCard(n), cons: consumablesPanel(n), stats: statsPanel(n), skills: skillsPanel(n), talents: talentsPanel(n), bags: bagsPanel(n), route: routePanel(n) };
+  const col = `<div class="herocol">${tabBar(n)}${ctabsFor(n).map(([k]) => `<div class="cpanel" id="cp-${k}" data-tab="${k}" role="tabpanel" aria-labelledby="ct-${k}"${S.tab === k ? "" : " hidden"}>${panels[k]}</div>`).join("")}</div>`;
   return toolNote("get_character_sitrep:" + n, LIVE.raw[n] ? 1 : 0) + statusBar(n) + (doll ? `<div class="herogrid">${kitCard(n)}${col}</div>` : col);
 }
 
@@ -2879,6 +2954,141 @@ function applyGlobalFilter(main) {
   if (typeof claude === "undefined") { LIVE.errors.list_characters = { message: "Game data did not load. Open the published board page, or run bin/board-publish --no-push and serve the folder." }; refreshPage(); }
   else { startLive(); startDb(); loadGuide(); setInterval(loadGuide, 10 * 60000); }
 })();
+
+/* ---------- Route tab (19 Dec) ----------
+   data.routes[name] (bin/board-publish via bin/route-gear): legs and steps from routes/<char>.json, each step's status from the
+   newest save plus manual check-offs in state/route-progress/<char>.json, route-check warnings, and verified quest-reward and
+   dungeon-drop callouts scored with bin/plan's gear rules. Browser ticks are kept in localStorage (wowboard.routeTicks). */
+const RT = { leg: {}, open: {} };
+const RT_KIND = { travel: "Travel", quest: "Quest", "turn-in": "Turn-in", breakpoint: "Buff", optional: "Optional", dungeon: "Dungeon", profession: "Profession", grind: "Grind" };
+const RT_QS = { done: "Done", ready: "Ready", "in-progress": "In log", open: "Not picked up" };
+const routeOf = (n) => XC.routes && XC.routes[n];
+function rtTicks() { try { return JSON.parse(localStorage.getItem("wowboard.routeTicks") || "{}"); } catch { return {}; } }
+function rtSetTick(n, id, on) {
+  const t = rtTicks(), k = n + "|" + id;
+  if (on) t[k] = 1; else delete t[k];
+  try { localStorage.setItem("wowboard.routeTicks", JSON.stringify(t)); } catch {}
+}
+const rtTicked = (n, id) => !!rtTicks()[n + "|" + id];
+const rtDone = (n, s) => s.status === "done" || rtTicked(n, s.id);
+const rtNum = (x) => Math.round(x * 10) / 10;
+function rtBadge(b) {
+  if (!b) return "";
+  const label = b.badge === "BiS" ? "BiS" : b.badge === "Earlier BiS" ? "BiS (earlier bracket)" : "Upgrade" + (b.gain ? " +" + rtNum(b.gain) : "");
+  return '<span class="rt-badge ' + (b.badge === "BiS" ? "bis" : "up") + '" title="' + esc(b.item + " (" + b.slot + ")") + '">' + esc(label) + "</span>";
+}
+function rtQuestList(s) {
+  if (!s.quests || !s.quests.length) return "";
+  return '<ul class="rt-qs">' + s.quests.map((q) => '<li><b>' + esc(q.name) + '</b><span class="qid">' + esc(q.quest_id) + '</span><span class="rt-pill ' + esc(q.status) + '">' + esc(RT_QS[q.status] || q.status) + "</span>"
+    + (q.reward || []).map((r) => '<span class="small">' + esc(r.item) + (r.choice ? ' <span class="qid">(choice)</span>' : "") + " " + rtBadge(r) + "</span>").join("") + "</li>").join("") + "</ul>";
+}
+function rtWays(s) {
+  if (!s.waypoints || !s.waypoints.length) return "";
+  return '<div class="rt-ways">' + s.waypoints.map((w) => '<button type="button" class="rt-way" data-way="' + esc(w.cmd) + '" title="' + esc(w.cmd) + '"><span class="wl">' + esc(w.label) + '</span><span class="num">' + esc(w.zone) + " " + esc(w.x) + ", " + esc(w.y) + '</span><span class="cp wt">Copy /way</span></button>').join("") + "</div>";
+}
+function rtStep(n, s) {
+  const done = rtDone(n, s), local = rtTicked(n, s.id) && s.status !== "done", key = n + "|" + s.id;
+  const open = key in RT.open ? RT.open[key] : !!s.current;
+  const gear = (s.gear || []).length ? '<p class="rt-note">Gear: ' + s.gear.map((r) => esc(r.item) + " " + rtBadge(r)).join(" · ") + "</p>" : "";
+  return '<details class="rt-step k-' + esc(s.kind) + (done ? " is-done" : "") + (s.current ? " is-current" : "") + '" data-rtstep="' + esc(s.id) + '"' + (open ? " open" : "") + ">"
+    + '<summary><input type="checkbox" data-rtcheck="' + esc(s.id) + '" data-rtwho="' + esc(n) + '"' + (done ? " checked" : "") + ' aria-label="Mark step ' + esc(s.id) + ' done"><span class="sid">' + esc(s.id) + "</span>"
+    + '<span class="rt-kind">' + esc(RT_KIND[s.kind] || s.kind) + '</span><span class="st">' + esc(s.title) + "</span>"
+    + '<span class="rt-end">' + (s.current ? '<span class="rt-badge cur">Now</span>' : "") + (s.cross_check ? '<span class="rt-badge xc" title="' + esc(s.cross_check) + '">Cross-check</span>' : "")
+    + (local ? '<span class="rt-pill" title="Ticked in this browser; paste Copy checked status to a bot to save it">ticked here</span>' : "")
+    + (s.status === "ready" && !done ? '<span class="rt-pill ready">Ready</span>' : "") + (s.status === "in-progress" && !done ? '<span class="rt-pill in-progress">In progress</span>' : "") + "</span></summary>"
+    + '<div class="rt-body">' + (s.action ? '<p class="act">' + esc(s.action) + "</p>" : "") + rtQuestList(s) + gear + (s.notes ? '<p class="rt-note">' + esc(s.notes) + "</p>" : "")
+    + (s.cross_check ? '<p class="rt-note">Cross-check: ' + esc(s.cross_check) + "</p>" : "") + rtWays(s) + "</div></details>";
+}
+function rtStats(b) {
+  // Short stat summary: keep stat lines and short Equip bonuses, drop long Use/proc text.
+  return (b.stats || []).map(function (t) { return String(t).replace(/\.$/, ""); }).filter(function (t) { return t && !/^Use:/.test(t) && t.length <= 48; });
+}
+function rtGear(leg) {
+  const g = leg.gear || {}, rw = g.rewards || [], dr = g.drops || [], total = rw.length + dr.length;
+  if (!total) return "";
+  const row = (b, src) => "<li>" + rtBadge(b) + "<span><b>" + esc(b.item) + '</b> <span class="muted small">' + esc(b.slot) + "</span>"
+    + (rtStats(b).length ? ' <span class="muted small">' + esc(rtStats(b).join(", ")) + "</span>" : "") + '</span><span class="src">' + esc(src)
+    + (b.worn !== undefined ? " · worn: " + esc(b.worn || "empty slot") : "") + (b.stats_known === false ? " · stats not stored locally, listed from the class guide" : "") + "</span></li>";
+  return '<details class="rt-gear" open><summary>Gear on this leg: ' + total + " upgrade" + (total === 1 ? "" : "s") + " vs your gear"
+    + (g.spec ? ' <span class="muted small">· class guide ' + esc(g.spec) + ", bracket " + esc((g.bracket || []).join("/")) + "</span>" : "") + "</summary><ul>"
+    + rw.map((b) => row(b, "Quest reward: " + b.quest + " (" + b.quest_id + ")" + (b.choice ? ", one of the choices" : ""))).join("")
+    + dr.map((b) => row(b, b.dungeon + (b.boss ? ", " + b.boss : "") + " · class guide bracket " + b.bracket)).join("") + "</ul></details>";
+}
+function rtCurrentLeg(n, R) {
+  if (RT.leg[n] != null) return RT.leg[n];
+  const l = R.legs.find((x) => x.steps.some((s) => s.id === R.current_step));
+  return l ? l.id : R.legs[0].id;
+}
+function routePanel(n) {
+  const R = routeOf(n);
+  if (!R) return '<section class="card"><div class="card-head"><h2>Route</h2></div><p class="empty">No structured route for ' + esc(n) + " yet.</p></section>";
+  const all = R.legs.flatMap((l) => l.steps);
+  const cur = all.find((s) => s.id === R.current_step);
+  const curLeg = cur ? R.legs.find((l) => l.steps.includes(cur)) : null;
+  const legDone = (l) => l.steps.filter((s) => !s.optional && rtDone(n, s)).length;
+  const legTotal = (l) => l.steps.filter((s) => !s.optional).length;
+  const nextWay = cur && cur.waypoints && cur.waypoints[0];
+  const next = cur
+    ? '<div class="rt-next" role="region" aria-label="Next step"><div><div class="k">Next step · ' + esc(cur.id) + (curLeg ? " · Leg " + esc(curLeg.id) : "") + '</div><div class="t">' + esc(cur.title) + "</div>"
+      + (cur.action ? '<div class="a">' + esc(cur.action) + "</div>" : "") + '</div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
+      + (nextWay ? '<button type="button" class="way big" data-way="' + esc(nextWay.cmd) + '" title="' + esc(nextWay.cmd) + '"><span class="wt">Copy /way</span></button>' : "")
+      + (curLeg ? '<span class="p">' + legDone(curLeg) + "/" + legTotal(curLeg) + " done in leg</span>" : "") + "</div></div>"
+    : '<div class="rt-next"><div><div class="k">Route</div><div class="t">All steps done</div></div></div>';
+  const lid = rtCurrentLeg(n, R), leg = R.legs.find((l) => l.id === lid) || R.legs[0];
+  const switcher = '<div class="rt-legs" role="group" aria-label="Legs">' + R.legs.map((l) => {
+    const d = legDone(l), t = legTotal(l);
+    return '<button type="button" class="rt-leg' + (t && d === t ? " done" : "") + '" data-rtleg="' + esc(l.id) + '" data-rtwho="' + esc(n) + '" aria-pressed="' + (l.id === leg.id) + '">Leg ' + esc(l.id) + '<span class="c">' + d + "/" + t + (t && d === t ? " ✓" : "") + "</span></button>";
+  }).join("") + "</div>";
+  const pct = legTotal(leg) ? Math.round(legDone(leg) / legTotal(leg) * 100) : 0;
+  const stamp = R.captured_at ? new Date(R.captured_at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "unknown";
+  const head = '<section class="card rt-head"><div class="card-head"><h2>Leg ' + esc(leg.id) + " · " + esc(leg.title || "") + '</h2><span class="muted small">' + legDone(leg) + "/" + legTotal(leg) + " ✓</span></div>"
+    + '<div class="rt-meta">' + (leg.level_band ? "<span>Level <b>" + esc(leg.level_band) + "</b></span>" : "") + (leg.mob_levels ? "<span>Mobs <b>" + esc(leg.mob_levels) + "</b></span>" : "")
+    + (leg.hearth ? "<span>Hearth / buff: <b>" + esc(leg.hearth) + "</b></span>" : "") + "</div>"
+    + (leg.summary ? '<p class="rt-note">' + esc(leg.summary) + "</p>" : "") + '<div class="rt-bar" role="img" aria-label="' + pct + '% of leg done"><span style="width:' + pct + '%"></span></div>'
+    + '<div class="rt-tools"><button type="button" class="rt-btn" data-rtall="' + esc(n) + '">Expand all</button><button type="button" class="rt-btn" data-rtcollapse="' + esc(n) + '">Collapse done</button>'
+    + '<button type="button" class="rt-btn" data-rtways="' + esc(n) + '">Copy remaining /way</button><button type="button" class="rt-btn" data-rtchecks="' + esc(n) + '">Copy checked status</button></div>'
+    + '<p class="rt-note">Save ' + esc(stamp) + (R.location ? " · " + esc(R.location) : "") + ". Ticks you make here stay in this browser; Copy checked status gives a line to paste to a bot.</p></section>";
+  const mainS = leg.steps.filter((s) => !s.optional), opt = leg.steps.filter((s) => s.optional);
+  const steps = mainS.map((s) => rtStep(n, s)).join("")
+    + (opt.length ? '<details class="rt-fold"><summary>Optional, dungeon and side steps (' + opt.length + ")</summary><div>" + opt.map((s) => rtStep(n, s)).join("") + "</div></details>" : "")
+    + ((leg.skipped || []).length ? '<details class="rt-fold"><summary>Skipped quests (' + leg.skipped.length + ')</summary><div><ul class="rt-skip">' + leg.skipped.map((k) => "<li><b>" + esc(k.name) + '</b> <span class="muted">' + esc(k.quest_id) + "</span>: " + esc(k.reason) + "</li>").join("") + "</ul></div></details>" : "");
+  const warns = R.findings || [], ms = R.milestones || [];
+  const foot = '<details class="rt-fold"><summary>Route check: ' + warns.length + " warning" + (warns.length === 1 ? "" : "s") + (ms.length ? " · milestones" : "") + "</summary><div>"
+    + (warns.length ? '<ul class="rt-skip">' + warns.map((f) => "<li>" + esc(f.message) + "</li>").join("") + "</ul>" : '<p class="rt-note">No route-check warnings.</p>')
+    + (ms.length ? '<ul class="rt-skip">' + ms.map((m) => "<li>Leg " + esc(m.leg) + " · " + esc(m.text) + "</li>").join("") + "</ul>" : "") + "</div></details>";
+  return '<div class="rt" data-rtroot="' + esc(n) + '">' + next + switcher + head + rtGear(leg) + '<div class="rt-steps" style="display:grid;gap:6px">' + steps + "</div>" + foot + "</div>";
+}
+function rtRerender(n) {
+  const root = document.querySelector('[data-rtroot="' + CSS.escape(n) + '"]');
+  if (!root) return;
+  root.querySelectorAll("details[data-rtstep]").forEach((d) => { RT.open[n + "|" + d.dataset.rtstep] = d.open; });
+  const panel = root.parentElement;
+  panel.innerHTML = routePanel(n);
+  bindWays(panel); bindRoute(panel);
+}
+function bindRoute(main) {
+  const top = document.querySelector(".top");
+  if (top) document.documentElement.style.setProperty("--rt-top", (top.offsetHeight + 6) + "px");
+  main.querySelectorAll("[data-rtleg]").forEach((b) => b.onclick = () => { RT.leg[b.dataset.rtwho] = Number(b.dataset.rtleg); RT.open = {}; rtRerender(b.dataset.rtwho); });
+  main.querySelectorAll("[data-rtcheck]").forEach((c) => {
+    c.onclick = (e) => e.stopPropagation();
+    c.onchange = () => { rtSetTick(c.dataset.rtwho, c.dataset.rtcheck, c.checked); rtRerender(c.dataset.rtwho); };
+  });
+  const flash = (b, ok, text) => { const was = b.dataset.was || b.textContent; b.dataset.was = was; b.textContent = ok ? (text || "Copied!") : "Nothing to copy"; setTimeout(() => { b.textContent = was; }, 1500); };
+  main.querySelectorAll("[data-rtall]").forEach((b) => b.onclick = () => { main.querySelectorAll(".rt-step, .rt-fold").forEach((d) => d.open = true); });
+  main.querySelectorAll("[data-rtcollapse]").forEach((b) => b.onclick = () => { main.querySelectorAll(".rt-step.is-done").forEach((d) => d.open = false); });
+  main.querySelectorAll("[data-rtways]").forEach((b) => b.onclick = async () => {
+    const n = b.dataset.rtways, R = routeOf(n), leg = R.legs.find((l) => l.id === rtCurrentLeg(n, R));
+    const cmds = leg.steps.filter((s) => !s.optional && !rtDone(n, s)).flatMap((s) => (s.waypoints || []).map((w) => w.cmd));
+    flash(b, cmds.length ? await copyText(cmds.join("\n")) : false, "Copied " + cmds.length);
+  });
+  main.querySelectorAll("[data-rtchecks]").forEach((b) => b.onclick = async () => {
+    const n = b.dataset.rtchecks, R = routeOf(n);
+    const ids = R.legs.flatMap((l) => l.steps).filter((s) => rtDone(n, s)).map((s) => s.id + "✓");
+    flash(b, await copyText(n.toLowerCase() + " checks: " + ids.join(" ")));
+  });
+}
+
 </script>
 </body>
 </html>
